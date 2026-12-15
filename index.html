@@ -413,14 +413,87 @@
       15% { opacity: 1; }
       100% { transform: translate(4px, -70px); opacity: 0; }
     }
+    /* ===== Bầu trời nhỏ trong bubble xám: mặt trời, mặt trăng, sao ===== */
+    .bubble-sky {
+      position: absolute;
+      inset: -1px;
+      z-index: -1;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .bubble.no-bubble .bubble-sky {
+      display: none;
+    }
+    /* Mặt trời: trôi chậm, tia nắng xoay */
+    .sky-sun {
+      position: absolute;
+      top: var(--y, 20%);
+      width: 24px;
+      height: 24px;
+      display: block;
+      animation: sunBob 4s ease-in-out infinite;
+    }
+    .sky-sun svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .sky-sun .sun-rays {
+      animation: sunSpin 14s linear infinite;
+    }
+    @keyframes sunSpin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes sunBob {
+      0%, 100% { transform: translateY(2px); }
+      50% { transform: translateY(-3px); }
+    }
+    /* Mặt trăng lưỡi liềm: đung đưa nhẹ */
+    .sky-moon {
+      position: absolute;
+      top: var(--y, 40%);
+      width: 17px;
+      height: 19px;
+      display: block;
+      animation: moonRock 5s ease-in-out infinite;
+      filter: drop-shadow(0 0 2px rgba(255, 236, 160, 0.9));
+    }
+    @keyframes moonRock {
+      0%, 100% { transform: translateY(0) rotate(-12deg); }
+      50% { transform: translateY(-3px) rotate(10deg); }
+    }
+    /* Sao: đứng yên, lấp lánh */
+    .sky-star {
+      position: absolute;
+      left: var(--x, 50%);
+      top: var(--y, 50%);
+      width: var(--s, 9px);
+      height: var(--s, 9px);
+      display: block;
+      animation: starTwinkle var(--dur, 2.4s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes starTwinkle {
+      0%, 100% { transform: scale(0.55) rotate(0deg); opacity: 0.35; }
+      50% { transform: scale(1.1) rotate(25deg); opacity: 1; }
+    }
+
     /* Bubble đang khuất khỏi màn hình -> tạm dừng chuyển động */
     .bubble-sea.paused .sea-lane,
     .bubble-sea.paused .sea-creature,
-    .bubble-sea.paused .sea-bubble-dot {
+    .bubble-sea.paused .sea-bubble-dot,
+    .bubble-sky.paused .sea-lane,
+    .bubble-sky.paused .sky-sun,
+    .bubble-sky.paused .sun-rays,
+    .bubble-sky.paused .sky-moon,
+    .bubble-sky.paused .sky-star {
       animation-play-state: paused;
     }
     @media (prefers-reduced-motion: reduce) {
-      .sea-lane, .sea-creature, .sea-bubble-dot { animation: none !important; }
+      .sea-lane, .sea-creature, .sea-bubble-dot,
+      .sky-sun, .sun-rays, .sky-moon, .sky-star { animation: none !important; }
       .sea-lane { transform: translateX(45%); }
     }
 
@@ -1148,6 +1221,43 @@
       <path d="M6.5 13.5 C5.5 17 7.5 20 6.5 24 M10.5 13.8 C9.5 18 11.5 22 10.5 28 M14 13.8 C15 18 13 22 14 27 M17.5 13.5 C18.5 16.5 16.5 19.5 17.5 23" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
     </symbol>
 
+    <!-- Mặt trời: tia nắng (xoay) + lõi -->
+    <symbol id="sky-sun-rays" viewBox="0 0 24 24">
+      <g fill="#ffb238" opacity="0.85">
+        <path d="M12 0.5 L13.4 5.2 L10.6 5.2 Z"/>
+        <path d="M12 23.5 L10.6 18.8 L13.4 18.8 Z"/>
+        <path d="M0.5 12 L5.2 10.6 L5.2 13.4 Z"/>
+        <path d="M23.5 12 L18.8 13.4 L18.8 10.6 Z"/>
+        <path d="M3.9 3.9 L8.2 6.2 L6.2 8.2 Z"/>
+        <path d="M20.1 20.1 L15.8 17.8 L17.8 15.8 Z"/>
+        <path d="M20.1 3.9 L17.8 8.2 L15.8 6.2 Z"/>
+        <path d="M3.9 20.1 L6.2 15.8 L8.2 17.8 Z"/>
+      </g>
+    </symbol>
+    <symbol id="sky-sun-core" viewBox="0 0 24 24">
+      <defs>
+        <radialGradient id="skySunGrad" cx="0.4" cy="0.35" r="0.7">
+          <stop offset="0" stop-color="#fff6c2"/>
+          <stop offset="0.55" stop-color="#ffd447"/>
+          <stop offset="1" stop-color="#ffaa22"/>
+        </radialGradient>
+      </defs>
+      <circle cx="12" cy="12" r="5.6" fill="url(#skySunGrad)" stroke="#f0a020" stroke-width="0.7"/>
+      <circle cx="10.2" cy="10.2" r="1.4" fill="#ffffff" opacity="0.8"/>
+    </symbol>
+
+    <!-- Mặt trăng lưỡi liềm -->
+    <symbol id="sky-moon" viewBox="0 0 18 20">
+      <path d="M12.5 1.5 C6.5 1.8 2.5 6 2.5 10.6 C2.5 15.6 6.6 18.8 11.4 18.6 C13.4 18.5 15 17.8 16.2 16.7 C10.4 17 7.4 13.6 7.4 9.8 C7.4 6 9.6 2.9 12.5 1.5 Z" fill="#fff4c4" stroke="#d9b54a" stroke-width="0.8" stroke-linejoin="round"/>
+      <circle cx="6.2" cy="12.2" r="0.9" fill="#e8d28a" opacity="0.8"/>
+      <circle cx="8.4" cy="15.4" r="0.6" fill="#e8d28a" opacity="0.8"/>
+    </symbol>
+
+    <!-- Ngôi sao 5 cánh -->
+    <symbol id="sky-star" viewBox="0 0 20 20">
+      <path d="M10 1 L12.3 7 L18.6 7.3 L13.7 11.3 L15.4 17.5 L10 14 L4.6 17.5 L6.3 11.3 L1.4 7.3 L7.7 7 Z" fill="#ffe27a" stroke="#d8a92e" stroke-width="0.8" stroke-linejoin="round"/>
+    </symbol>
+
     <!-- Mực nhỏ quay đầu sang phải (màu theo currentColor) -->
     <symbol id="sea-squid" viewBox="0 0 34 20">
       <path d="M33 10 C30 5.5 24 4.8 17 6 L17 14 C24 15.2 30 14.5 33 10 Z" fill="currentColor"/>
@@ -1816,7 +1926,7 @@
             <div class="sender-name">${escapeHtml(sender || 'Ẩn danh')}</div>
             ${quoteHtml}
             <div class="bubble-wrap">
-              <div class="bubble ${isNoBubble ? 'no-bubble' : ''}">${formatMessageContent(body)}${isNoBubble ? '' : '<span class="bubble-bg"></span>' + (isMine ? seaLayerHtml(id) : '') + '<span class="bubble-gloss"></span>'}</div>
+              <div class="bubble ${isNoBubble ? 'no-bubble' : ''}">${formatMessageContent(body)}${isNoBubble ? '' : '<span class="bubble-bg"></span>' + (isMine ? seaLayerHtml(id) : skyLayerHtml(id)) + '<span class="bubble-gloss"></span>'}</div>
               ${actionBtn}
             </div>
             ${renderReactionRow(id)}
@@ -1857,12 +1967,36 @@
       return `<span class="bubble-sea paused">${jelly}${jelly2}${squid}${dots}</span>`;
     }
 
+    // ===== Bầu trời nhỏ trong bubble xám: vị trí / tốc độ cố định theo ID =====
+    function skyLayerHtml(id) {
+      let h = (parseInt(hashStr('sky' + id), 36) || 7) >>> 0;
+      const rnd = () => {
+        h = (Math.imul(h ^ (h >>> 15), 2246822507) + 0x6d2b79f5) >>> 0;
+        return (h % 10000) / 10000;
+      };
+      const sunDur = 26 + rnd() * 10;
+      const moonDur = 20 + rnd() * 8;
+      const sun = `<span class="sea-lane" style="--dur:${sunDur.toFixed(1)}s;--delay:-${(rnd() * sunDur).toFixed(1)}s">
+          <span class="sky-sun" style="--y:${Math.round(30 + rnd() * 22)}%">
+            <svg class="sun-rays" viewBox="0 0 24 24"><use href="#sky-sun-rays"/></svg>
+            <svg class="sun-core" viewBox="0 0 24 24"><use href="#sky-sun-core"/></svg>
+          </span></span>`;
+      const moon = `<span class="sea-lane reverse" style="--dur:${moonDur.toFixed(1)}s;--delay:-${(rnd() * moonDur).toFixed(1)}s">
+          <svg class="sky-moon" viewBox="0 0 18 20" style="--y:${Math.round(30 + rnd() * 35)}%"><use href="#sky-moon"/></svg></span>`;
+      let stars = '';
+      for (let i = 0; i < 4; i++) {
+        const d = 1.8 + rnd() * 1.8;
+        stars += `<svg class="sky-star" viewBox="0 0 20 20" style="--x:${Math.round(6 + i * 23 + rnd() * 14)}%;--y:${Math.round(12 + rnd() * 62)}%;--s:${(6 + rnd() * 5).toFixed(1)}px;--dur:${d.toFixed(1)}s;--delay:-${(rnd() * d).toFixed(1)}s"><use href="#sky-star"/></svg>`;
+      }
+      return `<span class="bubble-sky paused">${stars}${sun}${moon}</span>`;
+    }
+
     // Chỉ cho sứa & mực bơi ở những bubble đang hiện trên màn hình
     let seaObserver = null;
     function watchSeaLayers() {
       const box = document.getElementById('chat-box');
       if (seaObserver) seaObserver.disconnect();
-      const layers = box.querySelectorAll('.bubble-sea');
+      const layers = box.querySelectorAll('.bubble-sea, .bubble-sky');
       if (!('IntersectionObserver' in window)) {
         layers.forEach(l => l.classList.remove('paused'));
         return;

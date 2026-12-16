@@ -323,9 +323,9 @@
       display: none;
     }
 
-    /* ===== Nhân vật lơ lửng trong bubble =====
-       Bubble xanh (gửi đi): phù thủy cưỡi chổi bay ngang + sao lấp lánh.
-       Bubble xám (nhận được): ông già Noel lắc lư trôi chậm + tuyết rơi.
+    /* ===== Họa tiết sống động trong bubble =====
+       Bubble xanh (gửi đi): đàn cá nhỏ bơi ngoe nguẩy + vòng gợn nước lăn tăn.
+       Bubble xám (nhận được): hoa cúc, hoa đào, hoa tulip đung đưa + cánh hoa rơi.
        Nằm giữa lớp nền và dải gloss, dưới chữ; bị cắt gọn theo hình bubble.
        Chỉ chuyển động khi bubble đang hiện trên màn hình để không tốn máy. */
     .bubble-fx {
@@ -339,14 +339,14 @@
     .bubble.no-bubble .bubble-fx {
       display: none;
     }
-    /* Làn bay ngang (dùng chung) */
+    /* Làn bơi ngang (dùng chung) */
     .fx-lane {
       position: absolute;
       top: 0;
       bottom: 0;
-      left: -46px;
+      left: -34px;
       width: 100%;
-      animation: fxDrift var(--dur, 12s) linear infinite;
+      animation: fxDrift var(--dur, 9s) linear infinite;
       animation-delay: var(--delay, 0s);
     }
     .fx-lane.reverse {
@@ -354,108 +354,121 @@
     }
     @keyframes fxDrift {
       from { transform: translateX(0); }
-      to { transform: translateX(calc(100% + 92px)); }
+      to { transform: translateX(calc(100% + 68px)); }
     }
 
-    /* Phù thủy cưỡi chổi: chao lên xuống khi bay */
-    .fx-witch {
+    /* Cá nhỏ: thân ngoe nguẩy, nhấp nhô */
+    .fx-fish {
       position: absolute;
-      top: var(--y, 10%);
-      width: 36px;
-      height: 30px;
+      top: var(--y, 30%);
+      width: var(--w, 22px);
+      height: calc(var(--w, 22px) * 0.6);
       display: block;
-      opacity: 0.72;
-      filter: drop-shadow(0 1px 1px rgba(20, 50, 0, 0.3));
-      animation: witchFly 2.2s ease-in-out infinite;
-    }
-    .fx-lane.reverse .fx-witch {
-      animation-name: witchFlyRev;
-    }
-    @keyframes witchFly {
-      0%, 100% { transform: translateY(2px) rotate(-5deg); }
-      50% { transform: translateY(-3px) rotate(4deg); }
-    }
-    @keyframes witchFlyRev {
-      0%, 100% { transform: scaleX(-1) translateY(2px) rotate(-5deg); }
-      50% { transform: scaleX(-1) translateY(-3px) rotate(4deg); }
-    }
-
-    /* Ông già Noel: lắc lư qua lại */
-    .fx-santa {
-      position: absolute;
-      top: var(--y, 12%);
-      width: 23px;
-      height: 29px;
-      display: block;
-      transform-origin: 50% 95%;
       opacity: 0.8;
-      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.22));
-      animation: santaSway 1.7s ease-in-out infinite;
+      filter: drop-shadow(0 1px 0.8px rgba(20, 60, 0, 0.3));
+      animation: fishWiggle 0.7s ease-in-out infinite alternate;
     }
-    @keyframes santaSway {
-      0%, 100% { transform: rotate(-14deg) translateY(0); }
-      50% { transform: rotate(14deg) translateY(-2px); }
+    .fx-lane.reverse .fx-fish {
+      animation-name: fishWiggleRev;
+    }
+    @keyframes fishWiggle {
+      from { transform: translateY(1.5px) rotate(-6deg) skewY(3deg); }
+      to { transform: translateY(-1.5px) rotate(5deg) skewY(-3deg); }
+    }
+    @keyframes fishWiggleRev {
+      from { transform: scaleX(-1) translateY(1.5px) rotate(-6deg) skewY(3deg); }
+      to { transform: scaleX(-1) translateY(-1.5px) rotate(5deg) skewY(-3deg); }
     }
 
-    /* Tuyết rơi trong bubble xám */
-    .fx-snow-lane {
+    /* Vòng gợn nước lăn tăn */
+    .fx-ripple {
+      position: absolute;
+      left: var(--x, 50%);
+      top: var(--y, 50%);
+      width: 18px;
+      height: 8px;
+      margin: -4px 0 0 -9px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      opacity: 0;
+      animation: rippleGrow var(--dur, 2.6s) ease-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes rippleGrow {
+      0% { transform: scale(0.15); opacity: 0.95; }
+      100% { transform: scale(1.7); opacity: 0; }
+    }
+
+    /* Hoa: đung đưa / xoay nhẹ */
+    .fx-flower {
+      position: absolute;
+      left: var(--x, 50%);
+      top: var(--y, 50%);
+      width: var(--w, 16px);
+      height: var(--w, 16px);
+      display: block;
+      opacity: 0.82;
+      filter: drop-shadow(0 1px 0.8px rgba(0, 0, 0, 0.18));
+      animation: flowerSpin var(--dur, 6s) ease-in-out infinite alternate;
+      animation-delay: var(--delay, 0s);
+    }
+    .fx-flower.tulip {
+      height: calc(var(--w, 16px) * 1.6);
+      transform-origin: 50% 100%;
+      animation-name: tulipSway;
+    }
+    @keyframes flowerSpin {
+      from { transform: rotate(-25deg) scale(0.92); }
+      to { transform: rotate(25deg) scale(1.06); }
+    }
+    @keyframes tulipSway {
+      from { transform: rotate(-12deg); }
+      to { transform: rotate(12deg); }
+    }
+
+    /* Cánh hoa đào rơi */
+    .fx-petal-lane {
       position: absolute;
       top: -8px;
       left: var(--x, 50%);
       width: 8px;
       height: 100%;
-      animation: snowFall var(--dur, 5s) linear infinite;
+      animation: petalFall var(--dur, 5s) linear infinite;
       animation-delay: var(--delay, 0s);
     }
-    .fx-snow {
+    .fx-petal {
       display: block;
-      width: var(--s, 4px);
-      height: var(--s, 4px);
-      border-radius: 50%;
-      background: #ffffff;
-      box-shadow: 0 0 0 0.6px rgba(150, 168, 190, 0.9);
-      animation: snowSway 2s ease-in-out infinite alternate;
+      width: 5px;
+      height: 7px;
+      border-radius: 60% 60% 60% 60% / 80% 80% 40% 40%;
+      background: linear-gradient(180deg, #ffd0e1 0%, #ff9cc1 100%);
+      box-shadow: 0 0 0 0.5px rgba(214, 100, 145, 0.6);
+      animation: petalTumble 1.8s ease-in-out infinite alternate;
     }
-    @keyframes snowFall {
+    @keyframes petalFall {
       0% { transform: translateY(0); opacity: 0; }
       12% { opacity: 1; }
       85% { opacity: 1; }
       100% { transform: translateY(calc(100% + 16px)); opacity: 0; }
     }
-    @keyframes snowSway {
-      from { transform: translateX(-2px); }
-      to { transform: translateX(3px); }
-    }
-
-    /* Sao lấp lánh quanh phù thủy */
-    .sky-star {
-      position: absolute;
-      left: var(--x, 50%);
-      top: var(--y, 50%);
-      width: var(--s, 9px);
-      height: var(--s, 9px);
-      display: block;
-      animation: starTwinkle var(--dur, 2.4s) ease-in-out infinite;
-      animation-delay: var(--delay, 0s);
-    }
-    @keyframes starTwinkle {
-      0%, 100% { transform: scale(0.55) rotate(0deg); opacity: 0.35; }
-      50% { transform: scale(1.1) rotate(25deg); opacity: 1; }
+    @keyframes petalTumble {
+      from { transform: translateX(-3px) rotate(-40deg); }
+      to { transform: translateX(4px) rotate(50deg); }
     }
 
     /* Bubble đang khuất khỏi màn hình -> tạm dừng chuyển động */
     .bubble-fx.paused .fx-lane,
-    .bubble-fx.paused .fx-witch,
-    .bubble-fx.paused .fx-santa,
-    .bubble-fx.paused .fx-snow-lane,
-    .bubble-fx.paused .fx-snow,
-    .bubble-fx.paused .sky-star {
+    .bubble-fx.paused .fx-fish,
+    .bubble-fx.paused .fx-ripple,
+    .bubble-fx.paused .fx-flower,
+    .bubble-fx.paused .fx-petal-lane,
+    .bubble-fx.paused .fx-petal {
       animation-play-state: paused;
     }
     @media (prefers-reduced-motion: reduce) {
-      .fx-lane, .fx-witch, .fx-santa, .fx-snow-lane, .fx-snow, .sky-star { animation: none !important; }
+      .fx-lane, .fx-fish, .fx-ripple, .fx-flower, .fx-petal-lane, .fx-petal { animation: none !important; }
       .fx-lane { transform: translateX(55%); }
-      .fx-snow-lane { display: none; }
+      .fx-ripple, .fx-petal-lane { display: none; }
     }
 
     /* Đuôi móc bên trái: nét viền nối tiếp viền bubble */
@@ -1175,53 +1188,49 @@
       <path d="M60 82 C58 85 58 88 60 89 C62 90 64 88 63.5 86 C63 85 61.5 83.5 60 82 Z" fill="url(#crocTear)" stroke="#2a8fd0" stroke-width="1"/>
     </symbol>
 
-    <!-- Ngôi sao 5 cánh -->
-    <symbol id="sky-star" viewBox="0 0 20 20">
-      <path d="M10 1 L12.3 7 L18.6 7.3 L13.7 11.3 L15.4 17.5 L10 14 L4.6 17.5 L6.3 11.3 L1.4 7.3 L7.7 7 Z" fill="#ffe27a" stroke="#d8a92e" stroke-width="0.8" stroke-linejoin="round"/>
+    <!-- Cá nhỏ quay đầu sang phải (màu thân theo currentColor) -->
+    <symbol id="fx-fish" viewBox="0 0 30 18">
+      <path d="M8 9 L1.5 3 C2.6 6.6 2.6 11.4 1.5 15 Z" fill="currentColor" stroke="rgba(0,0,0,0.35)" stroke-width="0.6" stroke-linejoin="round"/>
+      <path d="M7 9 C9 3.6 15 1.6 21 2.4 C25.5 3 28.6 6 29 9 C28.6 12 25.5 15 21 15.6 C15 16.4 9 14.4 7 9 Z" fill="currentColor" stroke="rgba(0,0,0,0.35)" stroke-width="0.6"/>
+      <path d="M14 3.2 C13 6.8 13 11.2 14 14.8" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.85"/>
+      <path d="M19.6 2.6 C18.8 6.6 18.8 11.4 19.6 15.4" fill="none" stroke="#ffffff" stroke-width="1.3" opacity="0.7"/>
+      <path d="M15 2.8 C16.5 0.6 19.5 0.4 21 2.4 Z" fill="currentColor" stroke="rgba(0,0,0,0.3)" stroke-width="0.5"/>
+      <circle cx="24.4" cy="7.4" r="1.7" fill="#ffffff"/>
+      <circle cx="24.8" cy="7.5" r="0.95" fill="#1d1d1d"/>
+      <path d="M26.6 10.4 C27.3 10.8 27.9 10.6 28.3 10.2" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="0.6" stroke-linecap="round"/>
     </symbol>
 
-    <!-- Phù thủy cưỡi chổi, bay sang phải -->
-    <symbol id="fx-witch" viewBox="0 0 48 40">
-      <path d="M5 31 L44 24.5" stroke="#8a5a2b" stroke-width="1.8" stroke-linecap="round"/>
-      <path d="M1 27 C3 26 6 27.5 8 29 L8.6 33 C6 34.2 3 35 0.5 34.6 C2 33 2.6 31 1 27 Z" fill="#e8b84e" stroke="#a5761f" stroke-width="0.8" stroke-linejoin="round"/>
-      <path d="M2.4 29 L7.6 31 M2.2 31.6 L7.8 32.2 M2.6 33.6 L8 32.8" stroke="#a5761f" stroke-width="0.6"/>
-      <path d="M9 31.3 L9.6 28.6" stroke="#6b3f1a" stroke-width="1.6"/>
-      <path d="M23 18 C17 17.5 13 21 10 26 C14 24.8 17 25.4 19.5 27 Z" fill="#3b2463" stroke="#24123f" stroke-width="0.6" stroke-linejoin="round"/>
-      <path d="M19 29 L23.5 15.5 L30.5 27.5 Z" fill="#6a3fa0" stroke="#3b2463" stroke-width="0.8" stroke-linejoin="round"/>
-      <path d="M29 27 L33.5 31 L36.5 30.5" fill="none" stroke="#24123f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M25.5 19 L31.5 24.8" stroke="#6a3fa0" stroke-width="1.8" stroke-linecap="round"/>
-      <circle cx="31.8" cy="25.2" r="1.1" fill="#ffd9b8"/>
-      <path d="M21.6 11.5 C19 13 18 16 17.4 19.5 C19.5 18 21 16.5 22.4 14.5 Z" fill="#ff8a3d"/>
-      <circle cx="24.6" cy="13" r="3.4" fill="#ffd9b8" stroke="#c48b62" stroke-width="0.6"/>
-      <path d="M27.6 12.6 L30 13.8 L27.6 14.4 Z" fill="#ffd9b8" stroke="#c48b62" stroke-width="0.5" stroke-linejoin="round"/>
-      <circle cx="25.8" cy="12.4" r="0.55" fill="#2a1a3a"/>
-      <path d="M24.8 15 C25.6 15.6 26.6 15.5 27.2 15" fill="none" stroke="#a0522d" stroke-width="0.5" stroke-linecap="round"/>
-      <path d="M18.6 10.6 C22 9.4 27 9.2 30.6 10.4 C27 11.4 22 11.6 18.6 10.6 Z" fill="#2a1a3a"/>
-      <path d="M21 10.2 L24 1.5 C24.6 0.2 22.6 0.4 22 2 L19.6 3.4 C21.4 3.6 22.4 3.2 23.2 2.6 L27.6 10.1 Z" fill="#2a1a3a"/>
-      <path d="M21.6 8.4 L27 8.6" stroke="#ffcc33" stroke-width="1"/>
+    <!-- Hoa cúc trắng -->
+    <symbol id="fx-daisy" viewBox="0 0 20 20">
+      <g fill="#ffffff" stroke="#c9cfd8" stroke-width="0.4">
+        <ellipse cx="10" cy="4.2" rx="2" ry="3.8"/><ellipse cx="10" cy="15.8" rx="2" ry="3.8"/>
+        <ellipse cx="4.2" cy="10" rx="3.8" ry="2"/><ellipse cx="15.8" cy="10" rx="3.8" ry="2"/>
+        <ellipse cx="5.9" cy="5.9" rx="2" ry="3.8" transform="rotate(-45 5.9 5.9)"/><ellipse cx="14.1" cy="14.1" rx="2" ry="3.8" transform="rotate(-45 14.1 14.1)"/>
+        <ellipse cx="14.1" cy="5.9" rx="2" ry="3.8" transform="rotate(45 14.1 5.9)"/><ellipse cx="5.9" cy="14.1" rx="2" ry="3.8" transform="rotate(45 5.9 14.1)"/>
+      </g>
+      <circle cx="10" cy="10" r="3.2" fill="#ffc928" stroke="#e09a12" stroke-width="0.5"/>
     </symbol>
 
-    <!-- Ông già Noel -->
-    <symbol id="fx-santa" viewBox="0 0 32 40">
-      <path d="M6.5 39.5 C6.5 31 10 27.5 16 27.5 C22 27.5 25.5 31 25.5 39.5 Z" fill="#d7262e" stroke="#8e1219" stroke-width="0.8"/>
-      <rect x="6.6" y="33.4" width="18.8" height="2.6" fill="#2b2b2b"/>
-      <rect x="14.2" y="32.9" width="3.6" height="3.6" rx="0.6" fill="none" stroke="#f2c230" stroke-width="1"/>
-      <path d="M16 27.5 L16 39.5" stroke="#ffffff" stroke-width="1.6" opacity="0.9"/>
-      <path d="M6.6 30.5 C4 31.5 2.6 29 3.6 26.6" fill="none" stroke="#d7262e" stroke-width="2.6" stroke-linecap="round"/>
-      <circle cx="3.6" cy="25.8" r="1.6" fill="#2b2b2b"/>
-      <path d="M25.4 30.5 C28 31.5 29.4 29 28.4 26.6" fill="none" stroke="#d7262e" stroke-width="2.6" stroke-linecap="round"/>
-      <circle cx="28.4" cy="25.8" r="1.6" fill="#2b2b2b"/>
-      <circle cx="16" cy="18.5" r="6" fill="#ffd9c0" stroke="#d29a7a" stroke-width="0.6"/>
-      <path d="M9.4 18.5 C8.6 25.5 11.5 30.5 16 30.5 C20.5 30.5 23.4 25.5 22.6 18.5 C21 21.6 18.6 22.6 16 22.6 C13.4 22.6 11 21.6 9.4 18.5 Z" fill="#ffffff" stroke="#c9d1db" stroke-width="0.6"/>
-      <path d="M12.4 22 C13.8 20.6 15.2 21.2 16 22 C16.8 21.2 18.2 20.6 19.6 22 C18.2 23.2 16.8 22.8 16 22.4 C15.2 22.8 13.8 23.2 12.4 22 Z" fill="#ffffff" stroke="#c9d1db" stroke-width="0.5"/>
-      <circle cx="16" cy="20.6" r="1.1" fill="#f08a8a"/>
-      <circle cx="13.7" cy="18.2" r="0.75" fill="#2b2b2b"/>
-      <circle cx="18.3" cy="18.2" r="0.75" fill="#2b2b2b"/>
-      <ellipse cx="12" cy="20" rx="1.2" ry="0.8" fill="#f6a0a0" opacity="0.7"/>
-      <ellipse cx="20" cy="20" rx="1.2" ry="0.8" fill="#f6a0a0" opacity="0.7"/>
-      <path d="M9 13.5 C9.5 6.5 14.5 2.5 20 3.2 C24.5 3.8 27.4 6.6 27.6 10.4 C25.4 8.6 23 8.8 22.4 10.8 L23.4 13.5 Z" fill="#d7262e" stroke="#8e1219" stroke-width="0.7" stroke-linejoin="round"/>
-      <rect x="8" y="12.4" width="16" height="3.4" rx="1.7" fill="#ffffff" stroke="#c9d1db" stroke-width="0.5"/>
-      <circle cx="27.6" cy="11" r="2.2" fill="#ffffff" stroke="#c9d1db" stroke-width="0.5"/>
+    <!-- Hoa đào hồng -->
+    <symbol id="fx-blossom" viewBox="0 0 20 20">
+      <g fill="#ffb3cf" stroke="#e57aa3" stroke-width="0.5">
+        <path id="fx-petal-shape" d="M10 10 C7 7.5 7.2 3 9.2 1.6 L10 3 L10.8 1.6 C12.8 3 13 7.5 10 10 Z"/>
+        <use href="#fx-petal-shape" transform="rotate(72 10 10)"/>
+        <use href="#fx-petal-shape" transform="rotate(144 10 10)"/>
+        <use href="#fx-petal-shape" transform="rotate(216 10 10)"/>
+        <use href="#fx-petal-shape" transform="rotate(288 10 10)"/>
+      </g>
+      <circle cx="10" cy="10" r="2" fill="#e0467a"/>
+      <g fill="#ffe27a"><circle cx="10" cy="7.2" r="0.6"/><circle cx="12.6" cy="9.2" r="0.6"/><circle cx="11.6" cy="12.2" r="0.6"/><circle cx="8.4" cy="12.2" r="0.6"/><circle cx="7.4" cy="9.2" r="0.6"/></g>
+    </symbol>
+
+    <!-- Hoa tulip đỏ -->
+    <symbol id="fx-tulip" viewBox="0 0 16 26">
+      <path d="M8 12 C8 17 8.4 21 8 25.5" fill="none" stroke="#3f9a3a" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M8 21 C4 20 2 17 2.2 14 C5 15 7 17.5 8 21 Z" fill="#5cb84e" stroke="#3f8a35" stroke-width="0.5"/>
+      <path d="M8.2 19 C12 18.2 13.8 15.6 13.6 13 C11 14 9 16 8.2 19 Z" fill="#5cb84e" stroke="#3f8a35" stroke-width="0.5"/>
+      <path d="M3 4.5 L5.4 7 L8 2.5 L10.6 7 L13 4.5 C13.6 9.5 11.6 12.6 8 12.6 C4.4 12.6 2.4 9.5 3 4.5 Z" fill="#f2475a" stroke="#b8243a" stroke-width="0.6" stroke-linejoin="round"/>
+      <path d="M5.2 8 C5.4 10 6.2 11.2 7.2 11.6" fill="none" stroke="#ffffff" stroke-width="0.7" opacity="0.6" stroke-linecap="round"/>
     </symbol>
   </svg>
 
@@ -1898,7 +1907,7 @@
             <div class="sender-name">${escapeHtml(sender || 'Ẩn danh')}</div>
             ${quoteHtml}
             <div class="bubble-wrap">
-              <div class="bubble ${isNoBubble ? 'no-bubble' : ''}">${formatMessageContent(body)}${isNoBubble ? '' : '<span class="bubble-bg"></span>' + (isMine ? witchLayerHtml(id) : santaLayerHtml(id)) + '<span class="bubble-gloss"></span>'}</div>
+              <div class="bubble ${isNoBubble ? 'no-bubble' : ''}">${formatMessageContent(body)}${isNoBubble ? '' : '<span class="bubble-bg"></span>' + (isMine ? fishLayerHtml(id) : flowerLayerHtml(id)) + '<span class="bubble-gloss"></span>'}</div>
               ${actionBtn}
             </div>
             ${renderReactionRow(id)}
@@ -1924,32 +1933,46 @@
       };
     }
 
-    // Bubble xanh: phù thủy cưỡi chổi bay ngang + vài ngôi sao lấp lánh
-    function witchLayerHtml(id) {
-      const rnd = seededRandom('witch' + id);
-      const dur = 9 + rnd() * 5;
-      const witch = `<span class="fx-lane${rnd() > 0.7 ? ' reverse' : ''}" style="--dur:${dur.toFixed(1)}s;--delay:-${(rnd() * dur).toFixed(1)}s">
-          <svg class="fx-witch" viewBox="0 0 48 40" style="--y:${Math.round(4 + rnd() * 34)}%"><use href="#fx-witch"/></svg></span>`;
-      let stars = '';
-      for (let i = 0; i < 3; i++) {
-        const d = 1.8 + rnd() * 1.6;
-        stars += `<svg class="sky-star" viewBox="0 0 20 20" style="--x:${Math.round(8 + i * 30 + rnd() * 18)}%;--y:${Math.round(15 + rnd() * 60)}%;--s:${(6 + rnd() * 4).toFixed(1)}px;--dur:${d.toFixed(1)}s;--delay:-${(rnd() * d).toFixed(1)}s"><use href="#sky-star"/></svg>`;
+    // Bubble xanh: 2–3 chú cá nhiều màu bơi ngoe nguẩy + gợn nước lăn tăn
+    const FISH_COLORS = ['#ff8c1a', '#3aa0ff', '#ff5a7a', '#ffd23f', '#a46bff'];
+    function fishLayerHtml(id) {
+      const rnd = seededRandom('fish' + id);
+      let fish = '';
+      const count = 2 + (rnd() > 0.5 ? 1 : 0);
+      for (let i = 0; i < count; i++) {
+        const dur = 7 + rnd() * 6;
+        const color = FISH_COLORS[Math.floor(rnd() * FISH_COLORS.length)];
+        const w = Math.round(16 + rnd() * 8);
+        fish += `<span class="fx-lane${rnd() > 0.5 ? ' reverse' : ''}" style="--dur:${dur.toFixed(1)}s;--delay:-${(rnd() * dur).toFixed(1)}s">
+          <svg class="fx-fish" viewBox="0 0 30 18" style="color:${color};--w:${w}px;--y:${Math.round(12 + i * 24 + rnd() * 14)}%"><use href="#fx-fish"/></svg></span>`;
       }
-      return `<span class="bubble-fx paused">${stars}${witch}</span>`;
+      let ripples = '';
+      for (let i = 0; i < 3; i++) {
+        const d = 2.2 + rnd() * 1.6;
+        ripples += `<span class="fx-ripple" style="--x:${Math.round(12 + i * 30 + rnd() * 16)}%;--y:${Math.round(30 + rnd() * 50)}%;--dur:${d.toFixed(1)}s;--delay:-${(rnd() * d).toFixed(1)}s"></span>`;
+      }
+      return `<span class="bubble-fx paused">${ripples}${fish}</span>`;
     }
 
-    // Bubble xám: ông già Noel lắc lư trôi chậm + tuyết rơi
-    function santaLayerHtml(id) {
-      const rnd = seededRandom('santa' + id);
-      const dur = 26 + rnd() * 12;
-      const santa = `<span class="fx-lane${rnd() > 0.5 ? ' reverse' : ''}" style="--dur:${dur.toFixed(1)}s;--delay:-${(rnd() * dur).toFixed(1)}s">
-          <svg class="fx-santa" viewBox="0 0 32 40" style="--y:${Math.round(6 + rnd() * 30)}%"><use href="#fx-santa"/></svg></span>`;
-      let snow = '';
-      for (let i = 0; i < 5; i++) {
-        const d = 3.5 + rnd() * 3;
-        snow += `<span class="fx-snow-lane" style="--x:${Math.round(4 + i * 19 + rnd() * 12)}%;--dur:${d.toFixed(1)}s;--delay:-${(rnd() * d).toFixed(1)}s"><span class="fx-snow" style="--s:${(2.5 + rnd() * 2.5).toFixed(1)}px"></span></span>`;
+    // Bubble xám: hoa cúc, hoa đào, hoa tulip đung đưa + cánh hoa đào rơi
+    const FLOWER_TYPES = ['daisy', 'blossom', 'tulip'];
+    function flowerLayerHtml(id) {
+      const rnd = seededRandom('flower' + id);
+      let flowers = '';
+      const start = Math.floor(rnd() * 3);
+      for (let i = 0; i < 3; i++) {
+        const type = FLOWER_TYPES[(start + i) % 3];
+        const d = 4 + rnd() * 4;
+        const w = Math.round(12 + rnd() * 5);
+        const isTulip = type === 'tulip';
+        flowers += `<svg class="fx-flower${isTulip ? ' tulip' : ''}" viewBox="${isTulip ? '0 0 16 26' : '0 0 20 20'}" style="--x:${Math.round(4 + i * 31 + rnd() * 18)}%;--y:${Math.round(isTulip ? 35 + rnd() * 25 : 10 + rnd() * 55)}%;--w:${w}px;--dur:${d.toFixed(1)}s;--delay:-${(rnd() * d).toFixed(1)}s"><use href="#fx-${type}"/></svg>`;
       }
-      return `<span class="bubble-fx paused">${snow}${santa}</span>`;
+      let petals = '';
+      for (let i = 0; i < 3; i++) {
+        const d = 4.5 + rnd() * 3;
+        petals += `<span class="fx-petal-lane" style="--x:${Math.round(10 + i * 30 + rnd() * 15)}%;--dur:${d.toFixed(1)}s;--delay:-${(rnd() * d).toFixed(1)}s"><span class="fx-petal"></span></span>`;
+      }
+      return `<span class="bubble-fx paused">${flowers}${petals}</span>`;
     }
 
     // Chỉ cho nhân vật chuyển động ở những bubble đang hiện trên màn hình

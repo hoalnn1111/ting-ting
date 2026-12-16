@@ -1283,10 +1283,10 @@
 
     <div id="sticker-tray">
       <div class="sticker-tabs">
-        <button class="sticker-tab active" onclick="switchStickerTab('meme', this)">Meme</button>
+        <button class="sticker-tab active" onclick="switchStickerTab('meme', this)">Bựa</button>
         <button class="sticker-tab" onclick="switchStickerTab('work', this)">Công sở</button>
-        <button class="sticker-tab" onclick="switchStickerTab('pet', this)">Thú cưng</button>
-        <button class="sticker-tab" onclick="switchStickerTab('party', this)">Tiệc tùng</button>
+        <button class="sticker-tab" onclick="switchStickerTab('pet', this)">Thú bựa</button>
+        <button class="sticker-tab" onclick="switchStickerTab('party', this)">Nhậu</button>
       </div>
       <div id="sticker-grid"></div>
     </div>
@@ -1348,51 +1348,51 @@
     const BG_MODES = ['bg-plain', 'bg-doodle', 'bg-dots', 'bg-grid', 'bg-stripes'];
     let currentBgIndex = parseInt(localStorage.getItem('ios6_bg_idx') || '0', 10);
 
-    // Bộ Sticker chuẩn Unicode cũ (tương thích 100% Windows 10 trở xuống)
+    // Bộ Sticker "bựa" — CHỈ dùng emoji Unicode 6.0 (2010): Windows 7, 8, 8.1, 10 đều hiển thị được
     const STICKER_PACKS = {
       meme: [
-        { icon: '🤡', label: 'Hề chúa' },
-        { icon: '💀', label: 'Hết cứu' },
-        { icon: '🤣', label: 'Cười xỉu' },
-        { icon: '👀', label: 'Hóng biến' },
-        { icon: '💅', label: 'Sang chảnh' },
-        { icon: '🤥', label: 'Xạo đi' },
-        { icon: '🤦', label: 'Chịu thua' },
-        { icon: '🤷', label: 'Bó tay' },
-        { icon: '😭', label: 'Khóc ròng' },
-        { icon: '🙄', label: 'Liếc xéo' },
-        { icon: '👻', label: 'Tàng hình' },
-        { icon: '😎', label: 'Ngầu lòi' }
+        { icon: '💩', label: 'Cục cưng' },
+        { icon: '😂', label: 'Cười té ghế' },
+        { icon: '😜', label: 'Lêu lêu' },
+        { icon: '😝', label: 'Nhe lưỡi trêu' },
+        { icon: '😏', label: 'Nhếch mép' },
+        { icon: '😈', label: 'Ý đồ đen tối' },
+        { icon: '🌚', label: 'Mặt dày' },
+        { icon: '🙈', label: 'Không thấy gì hết' },
+        { icon: '🙊', label: 'Lỡ mồm' },
+        { icon: '💨', label: 'Xì hơi chuồn' },
+        { icon: '😱', label: 'Hú hồn' },
+        { icon: '💀', label: 'Chết cười' }
       ],
       work: [
         { icon: '💤', label: 'Ngủ gật' },
-        { icon: '💸', label: 'Ví rỗng' },
-        { icon: '☕', label: 'Cứu nét' },
-        { icon: '🔥', label: 'Chạy KPI' },
+        { icon: '💸', label: 'Lương bay màu' },
         { icon: '😵', label: 'Tiền đình' },
-        { icon: '🔋', label: 'Sắp sập nguồn' },
-        { icon: '🏃', label: 'Tan làm!' },
-        { icon: '🙏', label: 'Đa tạ sếp' }
+        { icon: '😤', label: 'Tức anh ách' },
+        { icon: '🔥', label: 'Cháy deadline' },
+        { icon: '🙏', label: 'Lạy sếp' },
+        { icon: '🏃', label: 'Tan làm chạy' },
+        { icon: '🚽', label: 'Trốn việc trong WC' }
       ],
       pet: [
-        { icon: '🐸', label: 'Ếch ngồi đáy' },
-        { icon: '🦆', label: 'Vịt quạc' },
-        { icon: '🐢', label: 'Chậm mà chắc' },
-        { icon: '🐵', label: 'Ủa gì zợ?' },
-        { icon: '🐷', label: 'Ăn ngủ' },
-        { icon: '🐶', label: 'Gâu gâu' },
-        { icon: '🐱', label: 'Meow~' },
-        { icon: '🦄', label: 'Ảo mộng' }
+        { icon: '🐷', label: 'Ăn rồi ngủ' },
+        { icon: '🐽', label: 'Mũi heo' },
+        { icon: '🐸', label: 'Ếch ngồi đáy giếng' },
+        { icon: '🐒', label: 'Khỉ gió' },
+        { icon: '🐔', label: 'Gà mờ' },
+        { icon: '🐌', label: 'Chậm như sên' },
+        { icon: '🐍', label: 'Thâm như rắn' },
+        { icon: '🙉', label: 'Bịt tai không nghe' }
       ],
       party: [
-        { icon: '🍻', label: 'Lên đồ!' },
-        { icon: '🍹', label: 'Giải nhiệt' },
-        { icon: '🍗', label: 'Nhức nách' },
+        { icon: '🍺', label: 'Dô!' },
+        { icon: '🍻', label: 'Trăm phần trăm' },
+        { icon: '🍗', label: 'Đùi gà' },
+        { icon: '💃', label: 'Lắc lư' },
         { icon: '🎉', label: 'Quẩy lên' },
-        { icon: '🍷', label: 'Say rồi nha' },
-        { icon: '❤️', label: 'Mãi yêu' },
-        { icon: '💔', label: 'Tan vỡ' },
-        { icon: '🎂', label: 'Chúc mừng' }
+        { icon: '🌝', label: 'Say mặt trăng' },
+        { icon: '💔', label: 'Thất tình' },
+        { icon: '🎂', label: 'Sinh nhật' }
       ]
     };
 
@@ -1482,7 +1482,7 @@
       const grid = document.getElementById('sticker-grid');
       const list = STICKER_PACKS[packKey] || [];
       grid.innerHTML = list.map(item => `
-        <button class="tray-item" onclick="sendSticker('${item.icon}')">
+        <button class="tray-item" title="${item.label}" onclick="sendSticker('${item.icon}')">
           <span>${item.icon}</span>
         </button>
       `).join('');
@@ -1581,7 +1581,7 @@
     let inflightReactions = 0;  // số lệnh thả cảm xúc đang chờ máy chủ
     let replyTarget = null;     // { id, sender, preview }
 
-    const REACTION_SET = ['❤️', '😆', '😮', '😢', '😡', '👍'];
+    const REACTION_SET = ['❤️', '😆', '😲', '😢', '😡', '👍'];   // toàn emoji Unicode 6.0
     const REPLY_PREFIX = '__REPLY__';
     const REACT_PREFIX = '__REACT__';
 

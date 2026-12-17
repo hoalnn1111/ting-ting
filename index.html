@@ -170,7 +170,7 @@
       background-color: #a9dcf5;
       animation: skySeason var(--season) linear infinite;
     }
-    .chat-stage.scenery-on #scenery {
+    .chat-stage.forest-on #scenery {
       display: block;
     }
     /* Lớp sáng dần về chân trời */
@@ -379,6 +379,170 @@
     @keyframes winterOnly { 0%, 70% { opacity: 0; } 75%, 95% { opacity: 1; } 100% { opacity: 0; } }
     @keyframes warmOnly { 0%, 45% { opacity: 1; } 50%, 95% { opacity: 0; } 100% { opacity: 1; } }
 
+    /* ===== Chủ đề "Hồ bơi": cô gái đội nón rộng vành thả nổi trên phao, tự trôi chậm khắp mặt hồ ===== */
+    #chat-box.bg-pool {
+      background: transparent;
+    }
+    #pool {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      display: none;
+      pointer-events: none;
+      background: linear-gradient(160deg, #62d8ef 0%, #2ebbe2 50%, #1aa0d2 100%);
+    }
+    .chat-stage.pool-on #pool {
+      display: block;
+    }
+    /* Vân sáng lung linh dưới đáy hồ (2 lớp trôi ngược chiều) */
+    .pool-caustic {
+      position: absolute;
+      top: -320px;
+      left: -320px;
+      right: -320px;
+      bottom: -320px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-opacity='0.75'%3E%3Cpath d='M0 40 C30 30 50 55 80 45 C110 35 130 60 160 40'/%3E%3Cpath d='M0 110 C25 100 55 125 85 112 C115 100 135 125 160 110'/%3E%3Cpath d='M40 0 C30 30 55 50 45 80 C35 110 60 130 40 160'/%3E%3Cpath d='M115 0 C105 35 130 55 118 85 C108 115 132 135 115 160'/%3E%3C/g%3E%3C/svg%3E") repeat 0 0 / 160px 160px;
+      opacity: 0.35;
+      animation: causticA 16s linear infinite;
+    }
+    .pool-caustic.b {
+      background-size: 230px 230px;
+      opacity: 0.22;
+      animation: causticB 23s linear infinite;
+    }
+    @keyframes causticA {
+      from { transform: translate(0, 0); }
+      to { transform: translate(160px, 160px); }
+    }
+    @keyframes causticB {
+      from { transform: translate(0, 0); }
+      to { transform: translate(-230px, 230px); }
+    }
+    /* Viền gạch hồ bơi */
+    .pool-edge {
+      position: absolute;
+      background-color: #d9f2fa;
+      background-image:
+        linear-gradient(90deg, rgba(120, 175, 200, 0.55) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(120, 175, 200, 0.55) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .pool-edge.top { top: 0; left: 0; right: 0; height: 12px; box-shadow: 0 3px 6px rgba(0, 60, 100, 0.25); }
+    .pool-edge.bottom { bottom: 0; left: 0; right: 0; height: 12px; box-shadow: 0 -3px 6px rgba(0, 60, 100, 0.25); }
+    .pool-edge.left { top: 0; bottom: 0; left: 0; width: 10px; box-shadow: 3px 0 6px rgba(0, 60, 100, 0.25); }
+    .pool-edge.right { top: 0; bottom: 0; right: 0; width: 10px; box-shadow: -3px 0 6px rgba(0, 60, 100, 0.25); }
+    .pool-ladder {
+      position: absolute;
+      top: 8px;
+      right: 34px;
+      width: 34px;
+      height: 70px;
+    }
+    /* Ánh nắng lấp lánh trên mặt nước */
+    .pool-glint {
+      position: absolute;
+      left: var(--x, 50%);
+      top: var(--y, 50%);
+      width: 12px;
+      height: 12px;
+      animation: glint var(--dur, 3s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes glint {
+      0%, 100% { transform: scale(0.2) rotate(0deg); opacity: 0; }
+      50% { transform: scale(1) rotate(45deg); opacity: 0.95; }
+    }
+    /* Đường trôi của phao (cả khung hồ) */
+    .pool-drift {
+      position: absolute;
+      inset: 14px 12px;
+      animation: boyDrift 120s ease-in-out infinite;
+    }
+    @keyframes boyDrift {
+      0.0% { transform: translate(calc(6% - 7.7px), calc(12% - 12.8px)); }
+      12.5% { transform: translate(calc(50% - 64.0px), calc(8% - 8.6px)); }
+      25.0% { transform: translate(calc(78% - 99.8px), calc(30% - 32.1px)); }
+      37.5% { transform: translate(calc(70% - 89.6px), calc(66% - 70.6px)); }
+      50.0% { transform: translate(calc(36% - 46.1px), calc(74% - 79.2px)); }
+      62.5% { transform: translate(calc(6% - 7.7px), calc(56% - 59.9px)); }
+      75.0% { transform: translate(calc(26% - 33.3px), calc(36% - 38.5px)); }
+      87.5% { transform: translate(calc(52% - 66.6px), calc(44% - 47.1px)); }
+      100.0% { transform: translate(calc(6% - 7.7px), calc(12% - 12.8px)); }
+    }
+    .pool-boy {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 128px;
+      height: 107px;
+      animation: boySpin 70s ease-in-out infinite;
+    }
+    @keyframes boySpin {
+      0% { transform: rotate(-8deg); }
+      20% { transform: rotate(60deg); }
+      40% { transform: rotate(15deg); }
+      60% { transform: rotate(150deg); }
+      80% { transform: rotate(95deg); }
+      100% { transform: rotate(352deg); }
+    }
+    .pool-boy svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(-12px 10px 0 rgba(0, 70, 100, 0.22));
+      animation: boyBob 3.6s ease-in-out infinite alternate;
+    }
+    @keyframes boyBob {
+      from { transform: scale(1) translateY(0); }
+      to { transform: scale(1.02) translateY(1.5px); }
+    }
+    /* Gợn nước loang quanh phao */
+    .pool-ring {
+      position: absolute;
+      left: 55%;
+      top: 51%;
+      width: 74px;
+      height: 74px;
+      margin: -37px 0 0 -37px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      opacity: 0;
+      animation: poolRing 4s ease-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes poolRing {
+      0% { transform: scale(0.8); opacity: 0.8; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    /* Quả bóng bãi biển trôi */
+    .pool-ball-drift {
+      position: absolute;
+      inset: 14px 12px;
+      animation: ballDrift 52s ease-in-out infinite;
+      animation-delay: -12s;
+    }
+    @keyframes ballDrift {
+      0.0% { transform: translate(calc(84% - 25.2px), calc(78% - 23.4px)); }
+      20.0% { transform: translate(calc(40% - 12.0px), calc(84% - 25.2px)); }
+      40.0% { transform: translate(calc(12% - 3.6px), calc(52% - 15.6px)); }
+      60.0% { transform: translate(calc(42% - 12.6px), calc(18% - 5.4px)); }
+      80.0% { transform: translate(calc(86% - 25.8px), calc(30% - 9.0px)); }
+      100.0% { transform: translate(calc(84% - 25.2px), calc(78% - 23.4px)); }
+    }
+    .pool-ball {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 30px;
+      height: 30px;
+      animation: ballSpin 9s linear infinite;
+      filter: drop-shadow(2px 4px 2px rgba(0, 60, 100, 0.3));
+    }
+    @keyframes ballSpin {
+      to { transform: rotate(360deg); }
+    }
+
     /* Chữ phụ (tên, giờ) đổi sang sáng để đọc được trên nền phong cảnh */
     .chat-stage.scenery-on .sender-name,
     .chat-stage.scenery-on .msg-time {
@@ -393,7 +557,8 @@
       opacity: 0.93;
     }
     @media (prefers-reduced-motion: reduce) {
-      #scenery, #scenery * { animation: none !important; }
+      #scenery, #scenery *, #pool, #pool * { animation: none !important; }
+      .pool-ring, .pool-glint { display: none; }
       .sc-fall, .sc-birds, .sc-tree-snow { display: none; }
     }
 
@@ -1585,6 +1750,76 @@
       <div class="sc-drop-lane" style="--x:92.2%;--dur:8.9s;--delay:-3.1s;--s:4.8px"><span class="sc-drop"></span></div>
       </div>
     </div>
+    <!-- Chủ đề "Hồ bơi" (chỉ hiện khi chọn nền Hồ bơi) -->
+    <div id="pool" aria-hidden="true">
+      <div class="pool-caustic"></div>
+      <div class="pool-caustic b"></div>
+      <svg class="pool-glint" viewBox="0 0 12 12" style="--x:14%;--y:22%;--dur:3.2s;--delay:-1s"><path d="M6 0 L7 5 L12 6 L7 7 L6 12 L5 7 L0 6 L5 5 Z" fill="#ffffff"/></svg>
+      <svg class="pool-glint" viewBox="0 0 12 12" style="--x:38%;--y:58%;--dur:2.6s;--delay:-2s"><path d="M6 0 L7 5 L12 6 L7 7 L6 12 L5 7 L0 6 L5 5 Z" fill="#ffffff"/></svg>
+      <svg class="pool-glint" viewBox="0 0 12 12" style="--x:62%;--y:18%;--dur:3.6s;--delay:-0.5s"><path d="M6 0 L7 5 L12 6 L7 7 L6 12 L5 7 L0 6 L5 5 Z" fill="#ffffff"/></svg>
+      <svg class="pool-glint" viewBox="0 0 12 12" style="--x:80%;--y:64%;--dur:2.9s;--delay:-1.8s"><path d="M6 0 L7 5 L12 6 L7 7 L6 12 L5 7 L0 6 L5 5 Z" fill="#ffffff"/></svg>
+      <svg class="pool-glint" viewBox="0 0 12 12" style="--x:24%;--y:82%;--dur:3.4s;--delay:-2.6s"><path d="M6 0 L7 5 L12 6 L7 7 L6 12 L5 7 L0 6 L5 5 Z" fill="#ffffff"/></svg>
+      <svg class="pool-glint" viewBox="0 0 12 12" style="--x:55%;--y:86%;--dur:2.4s;--delay:-0.8s"><path d="M6 0 L7 5 L12 6 L7 7 L6 12 L5 7 L0 6 L5 5 Z" fill="#ffffff"/></svg>
+      <svg class="pool-glint" viewBox="0 0 12 12" style="--x:88%;--y:44%;--dur:3.1s;--delay:-2.2s"><path d="M6 0 L7 5 L12 6 L7 7 L6 12 L5 7 L0 6 L5 5 Z" fill="#ffffff"/></svg>
+      <svg class="pool-glint" viewBox="0 0 12 12" style="--x:46%;--y:32%;--dur:2.8s;--delay:-1.4s"><path d="M6 0 L7 5 L12 6 L7 7 L6 12 L5 7 L0 6 L5 5 Z" fill="#ffffff"/></svg>
+      <div class="pool-ball-drift">
+        <svg class="pool-ball" viewBox="0 0 30 30">
+          <circle cx="15" cy="15" r="14" fill="#ffffff" stroke="#9aa8b5" stroke-width="0.8"/>
+          <path d="M15 15 L15 1 A14 14 0 0 1 27.1 8 Z" fill="#e63946"/>
+          <path d="M15 15 L27.1 22 A14 14 0 0 1 15 29 Z" fill="#2b7de9"/>
+          <path d="M15 15 L2.9 22 A14 14 0 0 1 2.9 8 Z" fill="#ffd23f"/>
+          <circle cx="15" cy="15" r="3" fill="#ffffff" stroke="#9aa8b5" stroke-width="0.6"/>
+          <ellipse cx="10" cy="8" rx="4" ry="2" fill="#ffffff" opacity="0.55"/>
+        </svg>
+      </div>
+      <div class="pool-drift">
+        <div class="pool-boy">
+          <span class="pool-ring"></span>
+          <span class="pool-ring" style="--delay:-2s"></span>
+          <svg viewBox="0 0 120 100">
+            <ellipse cx="11.6" cy="35.7" rx="5.2" ry="2.5" transform="rotate(8 11.6 35.7)" fill="#c98a5e" stroke="#a8693f" stroke-width="0.6"/>
+            <ellipse cx="13.6" cy="67.4" rx="5.2" ry="2.5" transform="rotate(-18 13.6 67.4)" fill="#c98a5e" stroke="#a8693f" stroke-width="0.6"/>
+            <path d="M56 40.4 C45 38.6 30 35.8 14 33.6 L14 37.8 C30 41 45 45.4 55.6 49.6 Z" fill="#c98a5e" stroke="#a8693f" stroke-width="0.6" stroke-linejoin="round"/>
+            <path d="M55.4 52.2 C44 54.2 30 59 15.4 64.6 L17 68.8 C31 64.8 45 61.4 56 61 Z" fill="#c98a5e" stroke="#a8693f" stroke-width="0.6" stroke-linejoin="round"/>
+            <path d="M44 41.6 C38 40.6 33 40 28 39.4 M44 57.8 C38 59 33 60.4 28.6 61.8" fill="none" stroke="#a8693f" stroke-width="0.7" opacity="0.4" stroke-linecap="round"/>
+            <circle cx="66" cy="51" r="17" fill="none" stroke="#3fa9ec" stroke-width="12"/>
+            <circle cx="66" cy="51" r="23" fill="none" stroke="#1f7fc0" stroke-width="1" opacity="0.7"/>
+            <circle cx="66" cy="51" r="11" fill="none" stroke="#1f7fc0" stroke-width="1" opacity="0.7"/>
+            <path d="M50 41 A19 19 0 0 1 62 33" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+            <path d="M54 60 A16 16 0 0 0 70 67" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.35"/>
+            <path d="M50 44 C54 40 60 41 63 45 L63 57 C60 61 54 61 50 57 C48 53 48 48 50 44 Z" fill="#c98a5e" stroke="#a8693f" stroke-width="0.6"/>
+            <path d="M53 44.5 C56 42.6 60 43 62 45.4 L62 56.6 C60 59 56 59.4 53 57.5 C55 54 55 48 53 44.5 Z" fill="#e8505b" stroke="#b83440" stroke-width="0.7" stroke-linejoin="round"/>
+            <path d="M77 36 C80 28 84 20 88 10" fill="none" stroke="#c98a5e" stroke-width="5" stroke-linecap="round"/>
+            <path d="M73 66 C70 74 66 82 60 91" fill="none" stroke="#c98a5e" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="89" cy="7.6" rx="2.4" ry="3.6" transform="rotate(20 89 7.6)" fill="#c98a5e" stroke="#a8693f" stroke-width="0.6"/>
+            <ellipse cx="58.6" cy="93" rx="2.4" ry="3.6" transform="rotate(35 58.6 93)" fill="#c98a5e" stroke="#a8693f" stroke-width="0.6"/>
+            <circle cx="76" cy="51" r="20" fill="#f3d9a0" stroke="#c9a663" stroke-width="1"/>
+            <circle cx="76" cy="51" r="15.5" fill="none" stroke="#e3c27e" stroke-width="0.8" opacity="0.9"/>
+            <circle cx="76" cy="51" r="18" fill="none" stroke="#e3c27e" stroke-width="0.6" opacity="0.7"/>
+            <circle cx="76" cy="51" r="10.6" fill="#e8505b" stroke="#b83440" stroke-width="0.8"/>
+            <circle cx="76" cy="51" r="8.6" fill="#f6e2b4" stroke="#c9a663" stroke-width="0.8"/>
+            <path d="M70.6 47 A7 7 0 0 1 79 45" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+            <path d="M84.8 55.4 C88 58.6 90.4 62.6 91.4 67.2 C88.6 64.4 86 61.6 83.6 58.6 Z" fill="#e8505b" stroke="#b83440" stroke-width="0.6" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+      <div class="pool-edge top"></div>
+      <div class="pool-edge bottom"></div>
+      <div class="pool-edge left"></div>
+      <div class="pool-edge right"></div>
+      <svg class="pool-ladder" viewBox="0 0 34 70">
+        <defs>
+          <linearGradient id="poolSteel" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#9aa6b2"/>
+            <stop offset="0.5" stop-color="#f4f7fa"/>
+            <stop offset="1" stop-color="#8794a1"/>
+          </linearGradient>
+        </defs>
+        <path d="M6 0 V62 M28 0 V62" stroke="url(#poolSteel)" stroke-width="4" stroke-linecap="round"/>
+        <path d="M6 24 H28 M6 42 H28" stroke="#c9d3dc" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+        <path d="M6 58 H28" stroke="#c9d3dc" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+      </svg>
+    </div>
     <div id="chat-box" class="bg-plain"></div>
     </div>
 
@@ -1652,8 +1887,8 @@
     const NOTIFY_SHOW_CONTENT = false;
     let lastBuzzTimestamp = localStorage.getItem('ios6_last_buzz') || '';
 
-    // 6 kiểu nền chat (kiểu cuối là "Núi rừng" chuyển mùa)
-    const BG_MODES = ['bg-plain', 'bg-doodle', 'bg-dots', 'bg-grid', 'bg-stripes', 'bg-forest'];
+    // 7 kiểu nền chat (2 kiểu cuối có chuyển động: "Núi rừng" chuyển mùa, "Hồ bơi")
+    const BG_MODES = ['bg-plain', 'bg-doodle', 'bg-dots', 'bg-grid', 'bg-stripes', 'bg-forest', 'bg-pool'];
     let currentBgIndex = parseInt(localStorage.getItem('ios6_bg_idx') || '0', 10);
 
     // Bộ Sticker "bựa" — CHỈ dùng emoji Unicode 6.0 (2010): Windows 7, 8, 8.1, 10 đều hiển thị được
@@ -1778,7 +2013,7 @@
     }
 
     // Đổi 5 kiểu hình nền
-    const BG_NAMES = ['Trơn', 'Họa tiết', 'Chấm bi', 'Ô kẻ', 'Sọc', 'Núi rừng 🌲'];
+    const BG_NAMES = ['Trơn', 'Họa tiết', 'Chấm bi', 'Ô kẻ', 'Sọc', 'Núi rừng 🌲', 'Hồ bơi 🏊'];
     function cycleBackground() {
       currentBgIndex = (currentBgIndex + 1) % BG_MODES.length;
       localStorage.setItem('ios6_bg_idx', String(currentBgIndex));
@@ -1790,7 +2025,10 @@
       const box = document.getElementById('chat-box');
       const mode = BG_MODES[currentBgIndex] || 'bg-plain';
       box.className = mode;
-      document.getElementById('chat-stage').classList.toggle('scenery-on', mode === 'bg-forest');
+      const stage = document.getElementById('chat-stage');
+      stage.classList.toggle('forest-on', mode === 'bg-forest');
+      stage.classList.toggle('pool-on', mode === 'bg-pool');
+      stage.classList.toggle('scenery-on', mode === 'bg-forest' || mode === 'bg-pool');
     }
 
     // Khay Sticker

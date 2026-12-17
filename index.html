@@ -144,199 +144,257 @@
       );
     }
 
-    /* ===== Chủ đề "Bể cá": nền chuyển động đứng yên phía sau, tin nhắn cuộn phía trước ===== */
+    /* ===== Chủ đề "Núi rừng": rừng lá kim đổi màu theo 4 mùa, đứng yên phía sau tin nhắn =====
+       Một vòng 4 mùa = 60 giây (mỗi mùa ~15 giây, chuyển màu từ từ). */
     .chat-stage {
       flex: 1;
       min-height: 0;
       position: relative;
       display: flex;
       flex-direction: column;
+      --season: 60s;
     }
     .chat-stage #chat-box {
       position: relative;
       z-index: 1;
     }
-    #chat-box.bg-aquarium {
+    #chat-box.bg-forest {
       background: transparent;
     }
-    #aquarium {
+    #scenery {
       position: absolute;
       inset: 0;
       overflow: hidden;
       display: none;
       pointer-events: none;
-      background: linear-gradient(180deg, #8fd3f5 0%, #4fb3e8 12%, #2b8fd1 45%, #1a6fb4 75%, #135d9c 100%);
+      background-color: #a9dcf5;
+      animation: skySeason var(--season) linear infinite;
     }
-    .chat-stage.aquarium-on #aquarium {
+    .chat-stage.scenery-on #scenery {
       display: block;
     }
-    /* Tia nắng chiếu xuống nước */
-    .aq-ray {
+    /* Lớp sáng dần về chân trời */
+    .sc-haze {
       position: absolute;
-      top: -6%;
-      left: var(--x, 30%);
-      width: var(--w, 60px);
-      height: 85%;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 100%);
-      filter: blur(5px);
-      transform-origin: 50% 0;
-      animation: rayShimmer var(--dur, 7s) ease-in-out infinite alternate;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.35) 55%, rgba(255, 255, 255, 0) 100%);
+    }
+    /* Mặt trời */
+    .sc-sun {
+      position: absolute;
+      top: 7%;
+      right: 12%;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #fff4b8;
+      box-shadow: 0 0 30px 12px rgba(255, 236, 150, 0.55);
+      animation: sunSeason var(--season) linear infinite;
+    }
+    /* Mây trôi */
+    .sc-cloud-lane {
+      position: absolute;
+      top: var(--y, 10%);
+      left: -140px;
+      width: 100%;
+      height: 50px;
+      animation: cloudDrift var(--dur, 70s) linear infinite;
       animation-delay: var(--delay, 0s);
     }
-    @keyframes rayShimmer {
-      from { opacity: 0.25; transform: skewX(-20deg) translateX(-12px); }
-      to { opacity: 0.75; transform: skewX(-12deg) translateX(14px); }
-    }
-    /* Mặt nước gợn sóng */
-    .aq-surface {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: calc(100% + 200px);
-      height: 34px;
-      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='34' viewBox='0 0 200 34'%3E%3Cpath d='M0 22 C25 17 50 27 100 22 C150 17 175 27 200 22 L200 0 L0 0 Z' fill='%23dff3ff' fill-opacity='0.55'/%3E%3Cpath d='M0 22 C25 17 50 27 100 22 C150 17 175 27 200 22' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-opacity='0.9'/%3E%3Cpath d='M0 26 C25 22 50 30 100 26 C150 22 175 30 200 26' fill='none' stroke='%23ffffff' stroke-width='0.8' stroke-opacity='0.35'/%3E%3C/svg%3E") repeat-x 0 0 / 200px 34px;
-      animation: waveMove 7s linear infinite;
-    }
-    @keyframes waveMove {
+    @keyframes cloudDrift {
       from { transform: translateX(0); }
-      to { transform: translateX(-200px); }
+      to { transform: translateX(calc(100% + 280px)); }
     }
-    /* Cá bơi phía xa */
-    .aq-fish-lane {
+    .sc-cloud {
       position: absolute;
-      top: var(--y, 40%);
+      width: var(--w, 110px);
+      height: calc(var(--w, 110px) * 0.36);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      filter: blur(1px);
+    }
+    .sc-cloud::before,
+    .sc-cloud::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: inherit;
+    }
+    .sc-cloud::before { width: 46%; height: 120%; left: 16%; top: -55%; }
+    .sc-cloud::after { width: 34%; height: 95%; left: 52%; top: -38%; }
+    /* Chim bay (xuân, hạ) */
+    .sc-birds {
+      position: absolute;
+      top: 16%;
       left: -60px;
       width: 100%;
       height: 30px;
-      animation: aqSwim var(--dur, 24s) linear infinite;
-      animation-delay: var(--delay, 0s);
+      animation: birdFly 22s linear infinite, warmOnly var(--season) linear infinite;
     }
-    .aq-fish-lane.reverse {
-      animation-direction: reverse;
-    }
-    @keyframes aqSwim {
+    @keyframes birdFly {
       from { transform: translateX(0); }
       to { transform: translateX(calc(100% + 120px)); }
     }
-    .aq-fish {
-      display: block;
-      width: var(--w, 34px);
-      height: calc(var(--w, 34px) * 0.6);
-      opacity: 0.55;
-      filter: blur(0.4px);
-      animation: fishWiggle 0.9s ease-in-out infinite alternate;
-    }
-    .aq-fish-lane.reverse .aq-fish {
-      animation-name: fishWiggleRev;
-    }
-    /* Bọt khí nổi lên */
-    .aq-bubble-lane {
+    .sc-bird {
       position: absolute;
-      left: var(--x, 50%);
-      bottom: -14px;
-      width: 14px;
-      height: 100%;
-      animation: aqRise var(--dur, 9s) linear infinite;
-      animation-delay: var(--delay, 0s);
+      width: 16px;
+      height: 8px;
+      animation: birdFlap 0.5s ease-in-out infinite alternate;
     }
-    .aq-bubble {
-      display: block;
-      width: var(--s, 7px);
-      height: var(--s, 7px);
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.75);
-      background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.85) 0 18%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0.05) 100%);
-      animation: aqWobble 1.6s ease-in-out infinite alternate;
+    @keyframes birdFlap {
+      from { transform: scaleY(1); }
+      to { transform: scaleY(0.35); }
     }
-    @keyframes aqRise {
-      0% { transform: translateY(0); opacity: 0; }
-      8% { opacity: 1; }
-      90% { opacity: 1; }
-      100% { transform: translateY(calc(-100% + 20px)); opacity: 0; }
-    }
-    @keyframes aqWobble {
-      from { transform: translateX(-3px); }
-      to { transform: translateX(3px); }
-    }
-    /* Đáy cát + rong biển */
-    .aq-floor {
+    /* Núi + rừng (SVG) */
+    .sc-land {
       position: absolute;
       left: 0;
       bottom: 0;
       width: 100%;
-      height: 64px;
+      height: 62%;
       display: block;
     }
-    .aq-weed {
-      position: absolute;
-      bottom: 14px;
-      left: var(--x, 20%);
-      width: 26px;
-      height: var(--h, 90px);
+    .sc-far { animation: farSeason var(--season) linear infinite; }
+    .sc-cap { animation: capSeason var(--season) linear infinite; }
+    .sc-hill { animation: hillSeason var(--season) linear infinite; }
+    .sc-ground { animation: groundSeason var(--season) linear infinite; }
+    .sc-row-back { animation: backTreeSeason var(--season) linear infinite; }
+    .sc-row-front { animation: frontTreeSeason var(--season) linear infinite; }
+    .sc-tree-snow { animation: winterOnly var(--season) linear infinite; }
+    .sc-sway {
+      transform-box: fill-box;
       transform-origin: 50% 100%;
-      animation: weedSway var(--dur, 4s) ease-in-out infinite alternate;
+      animation: treeSway var(--dur, 4s) ease-in-out infinite alternate;
       animation-delay: var(--delay, 0s);
     }
-    @keyframes weedSway {
-      from { transform: rotate(-7deg) skewX(4deg); }
-      to { transform: rotate(7deg) skewX(-4deg); }
+    @keyframes treeSway {
+      from { transform: rotate(-2.2deg); }
+      to { transform: rotate(2.2deg); }
     }
-    /* Cá mập: lâu lâu lướt qua mặt nước, vây và đuôi nhấp nhô */
-    .aq-shark {
+    /* Hạt rơi theo mùa */
+    .sc-fall {
       position: absolute;
-      top: -6px;
-      left: 0;
-      width: 100%;
-      height: 34px;
-      animation: sharkPass 30s linear infinite;
-      animation-delay: -18s;
+      inset: 0;
     }
-    @keyframes sharkPass {
-      0% { transform: translateX(calc(100% + 30px)); }
-      45% { transform: translateX(-150px); }
-      100% { transform: translateX(-150px); }
-    }
-    .aq-fin, .aq-tail {
+    .sc-fall.spring { animation: springOnly var(--season) linear infinite; }
+    .sc-fall.autumn { animation: autumnOnly var(--season) linear infinite; }
+    .sc-fall.winter { animation: winterOnly var(--season) linear infinite; }
+    .sc-drop-lane {
       position: absolute;
-      top: 0;
-      height: 30px;
-      transform-origin: 50% 100%;
+      top: -14px;
+      left: var(--x, 50%);
+      width: 12px;
+      height: 100%;
+      animation: dropFall var(--dur, 9s) linear infinite;
+      animation-delay: var(--delay, 0s);
     }
-    .aq-fin {
-      left: 0;
-      width: 36px;
-      animation: finBob 1.5s ease-in-out infinite alternate;
+    @keyframes dropFall {
+      from { transform: translateY(0); }
+      to { transform: translateY(calc(100% + 28px)); }
     }
-    .aq-tail {
-      left: 78px;
-      width: 28px;
-      animation: tailFlick 0.8s ease-in-out infinite alternate;
+    .sc-drop {
+      display: block;
+      animation: dropTumble 2.2s ease-in-out infinite alternate;
     }
-    @keyframes finBob {
-      from { transform: translateY(1px) rotate(-3deg); }
-      to { transform: translateY(5px) rotate(3deg); }
+    @keyframes dropTumble {
+      from { transform: translateX(-6px) rotate(-50deg); }
+      to { transform: translateX(7px) rotate(60deg); }
     }
-    @keyframes tailFlick {
-      from { transform: translateY(3px) rotate(-16deg); }
-      to { transform: translateY(6px) rotate(14deg); }
+    .spring .sc-drop {
+      width: 6px; height: 8px;
+      border-radius: 60% 60% 60% 60% / 80% 80% 40% 40%;
+      background: linear-gradient(180deg, #ffd6e6, #ff9cc1);
     }
-    /* Chữ phụ (tên, giờ) đổi sang sáng để đọc được trên nền nước */
-    .chat-stage.aquarium-on .sender-name,
-    .chat-stage.aquarium-on .msg-time {
-      color: #eef8ff;
-      text-shadow: 0 1px 2px rgba(0, 35, 70, 0.75);
+    .autumn .sc-drop {
+      width: 3px; height: 11px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #ffcf4a, #e3782a);
     }
-    .chat-stage.aquarium-on .msg-failed {
+    .winter .sc-drop {
+      width: var(--s, 5px); height: var(--s, 5px);
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 2px rgba(255, 255, 255, 0.9);
+    }
+    /* ---- Bảng màu 4 mùa: Xuân 0–20% · Hạ 25–45% · Thu 50–70% · Đông 75–95% ---- */
+    @keyframes skySeason {
+      0%, 20% { background-color: #a9dcf5; }
+      25%, 45% { background-color: #5fb8ee; }
+      50%, 70% { background-color: #f2bf86; }
+      75%, 95% { background-color: #b9c8d6; }
+      100% { background-color: #a9dcf5; }
+    }
+    @keyframes sunSeason {
+      0%, 20% { background: #fff4b8; opacity: 0.9; transform: scale(0.9); }
+      25%, 45% { background: #fff27a; opacity: 1; transform: scale(1.08); }
+      50%, 70% { background: #ffb259; opacity: 0.95; transform: scale(1); }
+      75%, 95% { background: #f4f6f8; opacity: 0.55; transform: scale(0.8); }
+      100% { background: #fff4b8; opacity: 0.9; transform: scale(0.9); }
+    }
+    @keyframes farSeason {
+      0%, 20% { fill: #86aec4; }
+      25%, 45% { fill: #6f9fbe; }
+      50%, 70% { fill: #a6878d; }
+      75%, 95% { fill: #9fb1c2; }
+      100% { fill: #86aec4; }
+    }
+    @keyframes capSeason {
+      0%, 20% { opacity: 0.55; }
+      25%, 45% { opacity: 0.15; }
+      50%, 70% { opacity: 0.3; }
+      75%, 95% { opacity: 1; }
+      100% { opacity: 0.55; }
+    }
+    @keyframes hillSeason {
+      0%, 20% { fill: #79b874; }
+      25%, 45% { fill: #4b955a; }
+      50%, 70% { fill: #b98447; }
+      75%, 95% { fill: #dbe5ee; }
+      100% { fill: #79b874; }
+    }
+    @keyframes groundSeason {
+      0%, 20% { fill: #8fd17a; }
+      25%, 45% { fill: #5ea957; }
+      50%, 70% { fill: #c7934a; }
+      75%, 95% { fill: #f3f7fa; }
+      100% { fill: #8fd17a; }
+    }
+    @keyframes backTreeSeason {
+      0%, 20% { color: #7cc576; }
+      25%, 45% { color: #3c8d4e; }
+      50%, 70% { color: #e6b23a; }
+      75%, 95% { color: #4b6556; }
+      100% { color: #7cc576; }
+    }
+    @keyframes frontTreeSeason {
+      0%, 20% { color: #57a952; }
+      25%, 45% { color: #2a773b; }
+      50%, 70% { color: #dc7a2c; }
+      75%, 95% { color: #33503f; }
+      100% { color: #57a952; }
+    }
+    @keyframes springOnly { 0%, 20% { opacity: 1; } 25%, 95% { opacity: 0; } 100% { opacity: 1; } }
+    @keyframes summerOnly { 0%, 20% { opacity: 0; } 25%, 45% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @keyframes autumnOnly { 0%, 45% { opacity: 0; } 50%, 70% { opacity: 1; } 75%, 100% { opacity: 0; } }
+    @keyframes winterOnly { 0%, 70% { opacity: 0; } 75%, 95% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes warmOnly { 0%, 45% { opacity: 1; } 50%, 95% { opacity: 0; } 100% { opacity: 1; } }
+
+    /* Chữ phụ (tên, giờ) đổi sang sáng để đọc được trên nền phong cảnh */
+    .chat-stage.scenery-on .sender-name,
+    .chat-stage.scenery-on .msg-time {
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+    }
+    .chat-stage.scenery-on .msg-failed {
       color: #ffd6d1;
       text-shadow: 0 1px 2px rgba(60, 0, 0, 0.7);
     }
-    .chat-stage.aquarium-on .bubble-bg {
+    .chat-stage.scenery-on .bubble-bg {
       opacity: 0.93;
     }
     @media (prefers-reduced-motion: reduce) {
-      .aq-ray, .aq-surface, .aq-fish-lane, .aq-fish, .aq-bubble-lane, .aq-bubble,
-      .aq-weed, .aq-shark, .aq-fin, .aq-tail { animation: none !important; }
-      .aq-bubble-lane, .aq-shark { display: none; }
+      #scenery, #scenery * { animation: none !important; }
+      .sc-fall, .sc-birds, .sc-tree-snow { display: none; }
     }
 
     /* Dòng tin nhắn */
@@ -519,7 +577,7 @@
     }
 
     /* ===== Họa tiết sống động trong bubble =====
-       Bubble xanh (gửi đi): đàn cá nhỏ bơi ngoe nguẩy + vòng gợn nước lăn tăn.
+       Bubble xanh (gửi đi): lá thường & lá phong màu thu rơi, xoay lật trong gió.
        Bubble xám (nhận được): hoa cúc, hoa đào, hoa tulip đung đưa + cánh hoa rơi.
        Nằm giữa lớp nền và dải gloss, dưới chữ; bị cắt gọn theo hình bubble.
        Chỉ chuyển động khi bubble đang hiện trên màn hình để không tốn máy. */
@@ -552,46 +610,33 @@
       to { transform: translateX(calc(100% + 68px)); }
     }
 
-    /* Cá nhỏ: thân ngoe nguẩy, nhấp nhô */
-    .fx-fish {
+    /* Lá rơi: rơi chéo xuống, vừa rơi vừa xoay lật */
+    .fx-leaf-lane {
       position: absolute;
-      top: var(--y, 30%);
-      width: var(--w, 22px);
-      height: calc(var(--w, 22px) * 0.6);
-      display: block;
-      opacity: 0.8;
-      filter: drop-shadow(0 1px 0.8px rgba(20, 60, 0, 0.3));
-      animation: fishWiggle 0.7s ease-in-out infinite alternate;
-    }
-    .fx-lane.reverse .fx-fish {
-      animation-name: fishWiggleRev;
-    }
-    @keyframes fishWiggle {
-      from { transform: translateY(1.5px) rotate(-6deg) skewY(3deg); }
-      to { transform: translateY(-1.5px) rotate(5deg) skewY(-3deg); }
-    }
-    @keyframes fishWiggleRev {
-      from { transform: scaleX(-1) translateY(1.5px) rotate(-6deg) skewY(3deg); }
-      to { transform: scaleX(-1) translateY(-1.5px) rotate(5deg) skewY(-3deg); }
-    }
-
-    /* Vòng gợn nước lăn tăn */
-    .fx-ripple {
-      position: absolute;
+      top: -16px;
       left: var(--x, 50%);
-      top: var(--y, 50%);
-      width: 18px;
-      height: 8px;
-      margin: -4px 0 0 -9px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      opacity: 0;
-      animation: rippleGrow var(--dur, 2.6s) ease-out infinite;
+      width: 16px;
+      height: 100%;
+      animation: leafFall var(--dur, 4s) linear infinite;
       animation-delay: var(--delay, 0s);
     }
-    @keyframes rippleGrow {
-      0% { transform: scale(0.15); opacity: 0.95; }
-      100% { transform: scale(1.7); opacity: 0; }
+    @keyframes leafFall {
+      0% { transform: translate(0, 0); opacity: 0; }
+      10% { opacity: 1; }
+      88% { opacity: 1; }
+      100% { transform: translate(var(--dx, 10px), calc(100% + 30px)); opacity: 0; }
+    }
+    .fx-leaf {
+      display: block;
+      width: var(--w, 13px);
+      height: var(--w, 13px);
+      opacity: 0.88;
+      filter: drop-shadow(0 1px 0.8px rgba(40, 60, 0, 0.3));
+      animation: leafTumble var(--t, 1.8s) ease-in-out infinite alternate;
+    }
+    @keyframes leafTumble {
+      from { transform: translateX(-6px) rotate(-50deg) rotateY(0deg); }
+      to { transform: translateX(7px) rotate(60deg) rotateY(40deg); }
     }
 
     /* Hoa: đung đưa / xoay nhẹ */
@@ -653,17 +698,18 @@
 
     /* Bubble đang khuất khỏi màn hình -> tạm dừng chuyển động */
     .bubble-fx.paused .fx-lane,
-    .bubble-fx.paused .fx-fish,
-    .bubble-fx.paused .fx-ripple,
+    .bubble-fx.paused .fx-leaf-lane,
+    .bubble-fx.paused .fx-leaf,
     .bubble-fx.paused .fx-flower,
     .bubble-fx.paused .fx-petal-lane,
     .bubble-fx.paused .fx-petal {
       animation-play-state: paused;
     }
     @media (prefers-reduced-motion: reduce) {
-      .fx-lane, .fx-fish, .fx-ripple, .fx-flower, .fx-petal-lane, .fx-petal { animation: none !important; }
+      .fx-lane, .fx-leaf-lane, .fx-leaf, .fx-flower, .fx-petal-lane, .fx-petal { animation: none !important; }
       .fx-lane { transform: translateX(55%); }
-      .fx-ripple, .fx-petal-lane { display: none; }
+      .fx-leaf-lane { transform: translateY(35%); }
+      .fx-petal-lane { display: none; }
     }
 
     /* Đuôi móc bên trái: nét viền nối tiếp viền bubble */
@@ -1383,16 +1429,17 @@
       <path d="M60 82 C58 85 58 88 60 89 C62 90 64 88 63.5 86 C63 85 61.5 83.5 60 82 Z" fill="url(#crocTear)" stroke="#2a8fd0" stroke-width="1"/>
     </symbol>
 
-    <!-- Cá nhỏ quay đầu sang phải (màu thân theo currentColor) -->
-    <symbol id="fx-fish" viewBox="0 0 30 18">
-      <path d="M8 9 L1.5 3 C2.6 6.6 2.6 11.4 1.5 15 Z" fill="currentColor" stroke="rgba(0,0,0,0.35)" stroke-width="0.6" stroke-linejoin="round"/>
-      <path d="M7 9 C9 3.6 15 1.6 21 2.4 C25.5 3 28.6 6 29 9 C28.6 12 25.5 15 21 15.6 C15 16.4 9 14.4 7 9 Z" fill="currentColor" stroke="rgba(0,0,0,0.35)" stroke-width="0.6"/>
-      <path d="M14 3.2 C13 6.8 13 11.2 14 14.8" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.85"/>
-      <path d="M19.6 2.6 C18.8 6.6 18.8 11.4 19.6 15.4" fill="none" stroke="#ffffff" stroke-width="1.3" opacity="0.7"/>
-      <path d="M15 2.8 C16.5 0.6 19.5 0.4 21 2.4 Z" fill="currentColor" stroke="rgba(0,0,0,0.3)" stroke-width="0.5"/>
-      <circle cx="24.4" cy="7.4" r="1.7" fill="#ffffff"/>
-      <circle cx="24.8" cy="7.5" r="0.95" fill="#1d1d1d"/>
-      <path d="M26.6 10.4 C27.3 10.8 27.9 10.6 28.3 10.2" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="0.6" stroke-linecap="round"/>
+    <!-- Lá thường (màu theo currentColor) -->
+    <symbol id="fx-leaf" viewBox="0 0 20 20">
+      <path d="M3 17 C2.5 10 6 3.5 17.5 2.5 C17 12 11 17.5 3 17 Z" fill="currentColor" stroke="rgba(0,0,0,0.28)" stroke-width="0.6" stroke-linejoin="round"/>
+      <path d="M3 17 C7 13 11 8.5 15.5 4.5 M7.4 12.8 L6.6 8.6 M10 10.2 L9.6 6.4 M8.6 11.6 L12.4 12.2 M11.4 9 L15 9.4" fill="none" stroke="rgba(0,0,0,0.3)" stroke-width="0.6" stroke-linecap="round"/>
+      <path d="M3 17 L1 19" stroke="rgba(80,40,10,0.7)" stroke-width="0.9" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Lá phong (màu theo currentColor) -->
+    <symbol id="fx-maple" viewBox="0 0 24 24">
+      <path d="M12 1.5 L13.8 6 L16.4 4.6 L15.6 9.4 L19.6 7.2 L18.8 10.6 L22.5 11.2 L19.6 13.6 L20.6 15 L15.6 15.6 L16.2 18 L12.6 16.6 L12.6 22.5 L11.4 22.5 L11.4 16.6 L7.8 18 L8.4 15.6 L3.4 15 L4.4 13.6 L1.5 11.2 L5.2 10.6 L4.4 7.2 L8.4 9.4 L7.6 4.6 L10.2 6 Z" fill="currentColor" stroke="rgba(0,0,0,0.28)" stroke-width="0.6" stroke-linejoin="round"/>
+      <path d="M12 16.4 L12 5.5 M12 13 L17.6 9.6 M12 13 L6.4 9.6 M12 14.8 L18 13.6 M12 14.8 L6 13.6" fill="none" stroke="rgba(0,0,0,0.25)" stroke-width="0.55" stroke-linecap="round"/>
     </symbol>
 
     <!-- Hoa cúc trắng -->
@@ -1441,54 +1488,101 @@
     </div>
 
     <div class="chat-stage" id="chat-stage">
-    <!-- Chủ đề "Bể cá" (chỉ hiện khi chọn nền Bể cá) -->
-    <div id="aquarium" aria-hidden="true">
-      <div class="aq-ray" style="--x:12%;--w:70px;--dur:7s;--delay:-2s"></div>
-      <div class="aq-ray" style="--x:38%;--w:46px;--dur:9s;--delay:-5s"></div>
-      <div class="aq-ray" style="--x:62%;--w:80px;--dur:8s;--delay:-1s"></div>
-      <div class="aq-ray" style="--x:84%;--w:40px;--dur:6s;--delay:-4s"></div>
-      <div class="aq-fish-lane" style="--y:30%;--dur:26s;--delay:-4s"><svg class="aq-fish" viewBox="0 0 30 18" style="color:#ffb347;--w:38px"><use href="#fx-fish"/></svg></div>
-      <div class="aq-fish-lane reverse" style="--y:48%;--dur:34s;--delay:-20s"><svg class="aq-fish" viewBox="0 0 30 18" style="color:#7fd1ff;--w:30px"><use href="#fx-fish"/></svg></div>
-      <div class="aq-fish-lane" style="--y:62%;--dur:22s;--delay:-11s"><svg class="aq-fish" viewBox="0 0 30 18" style="color:#ffe066;--w:26px"><use href="#fx-fish"/></svg></div>
-      <div class="aq-fish-lane reverse" style="--y:40%;--dur:40s;--delay:-30s"><svg class="aq-fish" viewBox="0 0 30 18" style="color:#ff8fa3;--w:34px"><use href="#fx-fish"/></svg></div>
-      <div class="aq-bubble-lane" style="--x:8%;--dur:9s;--delay:-2s"><span class="aq-bubble" style="--s:6px"></span></div>
-      <div class="aq-bubble-lane" style="--x:14%;--dur:11s;--delay:-7s"><span class="aq-bubble" style="--s:9px"></span></div>
-      <div class="aq-bubble-lane" style="--x:31%;--dur:8s;--delay:-5s"><span class="aq-bubble" style="--s:5px"></span></div>
-      <div class="aq-bubble-lane" style="--x:47%;--dur:12s;--delay:-1s"><span class="aq-bubble" style="--s:8px"></span></div>
-      <div class="aq-bubble-lane" style="--x:63%;--dur:10s;--delay:-6s"><span class="aq-bubble" style="--s:6px"></span></div>
-      <div class="aq-bubble-lane" style="--x:72%;--dur:13s;--delay:-9s"><span class="aq-bubble" style="--s:10px"></span></div>
-      <div class="aq-bubble-lane" style="--x:86%;--dur:9s;--delay:-3s"><span class="aq-bubble" style="--s:7px"></span></div>
-      <div class="aq-bubble-lane" style="--x:93%;--dur:11s;--delay:-8s"><span class="aq-bubble" style="--s:5px"></span></div>
-      <svg class="aq-floor" viewBox="0 0 400 64" preserveAspectRatio="none">
+    <!-- Chủ đề "Núi rừng" (chỉ hiện khi chọn nền Núi rừng) -->
+    <div id="scenery" aria-hidden="true">
+      <div class="sc-haze"></div>
+      <div class="sc-sun"></div>
+      <div class="sc-cloud-lane" style="--y:8%;--dur:80s;--delay:-20s"><span class="sc-cloud" style="--w:120px"></span></div>
+      <div class="sc-cloud-lane" style="--y:20%;--dur:110s;--delay:-70s"><span class="sc-cloud" style="--w:84px"></span></div>
+      <div class="sc-cloud-lane" style="--y:4%;--dur:95s;--delay:-50s"><span class="sc-cloud" style="--w:64px"></span></div>
+      <div class="sc-birds">
+        <svg class="sc-bird" style="left:0;top:4px" viewBox="0 0 16 8"><path d="M0 6 C3 1 6 1 8 6 C10 1 13 1 16 6" fill="none" stroke="#3b4b5c" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <svg class="sc-bird" style="left:22px;top:0;animation-delay:-0.25s" viewBox="0 0 16 8"><path d="M0 6 C3 1 6 1 8 6 C10 1 13 1 16 6" fill="none" stroke="#3b4b5c" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <svg class="sc-bird" style="left:40px;top:10px;animation-delay:-0.1s;width:12px" viewBox="0 0 16 8"><path d="M0 6 C3 1 6 1 8 6 C10 1 13 1 16 6" fill="none" stroke="#3b4b5c" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <svg class="sc-land" viewBox="0 0 400 210" preserveAspectRatio="xMidYMax slice">
         <defs>
-          <linearGradient id="aqSand" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#f3e0ad"/>
-            <stop offset="1" stop-color="#cfae6a"/>
-          </linearGradient>
+          <symbol id="sc-pine" viewBox="0 0 40 64">
+            <path d="M20 1 L30 17 L25.5 17 L34 30 L28 30 L38 46 L2 46 L12 30 L6 30 L14.5 17 L10 17 Z" fill="currentColor"/>
+            <path d="M20 1 L30 17 L25.5 17 L34 30 L28 30 L38 46 L20 46 Z" fill="#000000" opacity="0.12"/>
+            <rect x="18" y="46" width="4" height="12" fill="#6b4a2b"/>
+          </symbol>
+          <symbol id="sc-pine-snow" viewBox="0 0 40 64">
+            <path d="M20 1 L24 7.4 L21.5 6.6 L20 8 L18.5 6.6 L16 7.4 Z" fill="#ffffff"/>
+            <path d="M10 17 L30 17 L27.5 19 L22 18.2 L19 19.4 L15 18.2 L12.4 19 Z" fill="#ffffff"/>
+            <path d="M6 30 L34 30 L31 32.2 L25 31.2 L20 32.6 L14 31.2 L9 32.2 Z" fill="#ffffff"/>
+            <path d="M2 46 L38 46 L35 48.4 L27 47.2 L20 48.8 L13 47.2 L5 48.4 Z" fill="#ffffff"/>
+          </symbol>
         </defs>
-        <path d="M0 30 C40 22 80 34 130 28 C180 22 220 36 270 30 C320 24 360 34 400 26 L400 64 L0 64 Z" fill="url(#aqSand)"/>
-        <ellipse cx="300" cy="34" rx="34" ry="16" fill="#7d8a96"/>
-        <ellipse cx="292" cy="28" rx="18" ry="7" fill="#9aa7b2" opacity="0.7"/>
-        <ellipse cx="80" cy="38" rx="16" ry="8" fill="#8a96a1"/>
-        <g fill="#b99556" opacity="0.7"><circle cx="40" cy="48" r="2"/><circle cx="150" cy="44" r="1.6"/><circle cx="210" cy="52" r="2.2"/><circle cx="350" cy="50" r="1.8"/><circle cx="250" cy="46" r="1.4"/></g>
-        <path d="M180 36 C176 26 184 18 178 8 M180 36 C186 28 192 24 196 14 M180 36 C172 30 166 26 164 18" fill="none" stroke="#ff7a8a" stroke-width="4" stroke-linecap="round"/>
+        <!-- dãy núi xa + tuyết đỉnh núi -->
+        <path class="sc-far" d="M-20 150 L40 70 L75 105 L130 40 L175 95 L210 70 L265 120 L320 50 L365 100 L420 75 L420 210 L-20 210 Z"/>
+        <path class="sc-cap" d="M40 70 L52 86 L44 84 L36 90 L30 83 Z M130 40 L146 60 L136 57 L128 64 L120 56 L114 60 Z M320 50 L336 70 L326 66 L318 72 L310 65 L305 68 Z M210 70 L220 82 L212 80 L206 84 L201 80 Z" fill="#ffffff"/>
+        <!-- đồi giữa -->
+        <path class="sc-hill" d="M-20 170 C40 130 90 140 140 150 C200 162 240 128 300 138 C350 146 390 140 420 132 L420 210 L-20 210 Z"/>
+        <!-- hàng cây phía sau -->
+        <g class="sc-row-back">
+          <g><use href="#sc-pine" x="-9" y="105" width="30" height="48"/><use class="sc-tree-snow" href="#sc-pine-snow" x="-9" y="105" width="30" height="48"/></g>
+          <g><use href="#sc-pine" x="22" y="101" width="30" height="48"/><use class="sc-tree-snow" href="#sc-pine-snow" x="22" y="101" width="30" height="48"/></g>
+          <g><use href="#sc-pine" x="48" y="105" width="30" height="48"/><use class="sc-tree-snow" href="#sc-pine-snow" x="48" y="105" width="30" height="48"/></g>
+          <g><use href="#sc-pine" x="87" y="109" width="24" height="38"/><use class="sc-tree-snow" href="#sc-pine-snow" x="87" y="109" width="24" height="38"/></g>
+          <g><use href="#sc-pine" x="115" y="107" width="26" height="41"/><use class="sc-tree-snow" href="#sc-pine-snow" x="115" y="107" width="26" height="41"/></g>
+          <g><use href="#sc-pine" x="140" y="98" width="30" height="48"/><use class="sc-tree-snow" href="#sc-pine-snow" x="140" y="98" width="30" height="48"/></g>
+          <g><use href="#sc-pine" x="179" y="109" width="28" height="44"/><use class="sc-tree-snow" href="#sc-pine-snow" x="179" y="109" width="28" height="44"/></g>
+          <g><use href="#sc-pine" x="211" y="108" width="24" height="38"/><use class="sc-tree-snow" href="#sc-pine-snow" x="211" y="108" width="24" height="38"/></g>
+          <g><use href="#sc-pine" x="240" y="110" width="23" height="36"/><use class="sc-tree-snow" href="#sc-pine-snow" x="240" y="110" width="23" height="36"/></g>
+          <g><use href="#sc-pine" x="263" y="109" width="25" height="40"/><use class="sc-tree-snow" href="#sc-pine-snow" x="263" y="109" width="25" height="40"/></g>
+          <g><use href="#sc-pine" x="303" y="118" width="22" height="35"/><use class="sc-tree-snow" href="#sc-pine-snow" x="303" y="118" width="22" height="35"/></g>
+          <g><use href="#sc-pine" x="330" y="103" width="29" height="46"/><use class="sc-tree-snow" href="#sc-pine-snow" x="330" y="103" width="29" height="46"/></g>
+          <g><use href="#sc-pine" x="364" y="110" width="25" height="40"/><use class="sc-tree-snow" href="#sc-pine-snow" x="364" y="110" width="25" height="40"/></g>
+          <g><use href="#sc-pine" x="394" y="112" width="22" height="35"/><use class="sc-tree-snow" href="#sc-pine-snow" x="394" y="112" width="22" height="35"/></g>
+        </g>
+        <!-- mặt đất -->
+        <path class="sc-ground" d="M-20 196 C60 184 140 192 200 188 C270 184 340 194 420 186 L420 210 L-20 210 Z"/>
+        <!-- hàng cây phía trước (đung đưa) -->
+        <g class="sc-row-front">
+          <g class="sc-sway" style="--dur:3.8s;--delay:-3.0s"><use href="#sc-pine" x="-10" y="126" width="50" height="80"/><use class="sc-tree-snow" href="#sc-pine-snow" x="-10" y="126" width="50" height="80"/></g>
+          <g class="sc-sway" style="--dur:3.7s;--delay:-2.3s"><use href="#sc-pine" x="34" y="125" width="51" height="81"/><use class="sc-tree-snow" href="#sc-pine-snow" x="34" y="125" width="51" height="81"/></g>
+          <g class="sc-sway" style="--dur:3.3s;--delay:-1.7s"><use href="#sc-pine" x="104" y="136" width="44" height="70"/><use class="sc-tree-snow" href="#sc-pine-snow" x="104" y="136" width="44" height="70"/></g>
+          <g class="sc-sway" style="--dur:3.4s;--delay:-0.9s"><use href="#sc-pine" x="147" y="133" width="46" height="73"/><use class="sc-tree-snow" href="#sc-pine-snow" x="147" y="133" width="46" height="73"/></g>
+          <g class="sc-sway" style="--dur:4.9s;--delay:-0.0s"><use href="#sc-pine" x="202" y="142" width="40" height="64"/><use class="sc-tree-snow" href="#sc-pine-snow" x="202" y="142" width="40" height="64"/></g>
+          <g class="sc-sway" style="--dur:4.1s;--delay:-2.9s"><use href="#sc-pine" x="262" y="142" width="40" height="64"/><use class="sc-tree-snow" href="#sc-pine-snow" x="262" y="142" width="40" height="64"/></g>
+          <g class="sc-sway" style="--dur:3.3s;--delay:-1.9s"><use href="#sc-pine" x="324" y="133" width="46" height="73"/><use class="sc-tree-snow" href="#sc-pine-snow" x="324" y="133" width="46" height="73"/></g>
+          <g class="sc-sway" style="--dur:3.4s;--delay:-1.0s"><use href="#sc-pine" x="376" y="134" width="45" height="72"/><use class="sc-tree-snow" href="#sc-pine-snow" x="376" y="134" width="45" height="72"/></g>
+        </g>
       </svg>
-      <svg class="aq-weed" viewBox="0 0 26 100" preserveAspectRatio="none" style="--x:4%;--h:96px;--dur:4.2s;--delay:-1s"><path d="M13 100 C6 85 18 72 11 58 C5 46 17 34 11 20 C9 13 12 6 14 0 C17 8 16 15 18 22 C22 36 10 46 16 58 C22 70 10 84 17 100 Z" fill="#2fae5a" stroke="#1d7a3c" stroke-width="1"/></svg>
-      <svg class="aq-weed" viewBox="0 0 26 100" preserveAspectRatio="none" style="--x:11%;--h:70px;--dur:3.6s;--delay:-2s"><path d="M13 100 C6 85 18 72 11 58 C5 46 17 34 11 20 C9 13 12 6 14 0 C17 8 16 15 18 22 C22 36 10 46 16 58 C22 70 10 84 17 100 Z" fill="#45c16b" stroke="#25854a" stroke-width="1"/></svg>
-      <svg class="aq-weed" viewBox="0 0 26 100" preserveAspectRatio="none" style="--x:58%;--h:84px;--dur:4.8s;--delay:-3s"><path d="M13 100 C6 85 18 72 11 58 C5 46 17 34 11 20 C9 13 12 6 14 0 C17 8 16 15 18 22 C22 36 10 46 16 58 C22 70 10 84 17 100 Z" fill="#2fae5a" stroke="#1d7a3c" stroke-width="1"/></svg>
-      <svg class="aq-weed" viewBox="0 0 26 100" preserveAspectRatio="none" style="--x:82%;--h:110px;--dur:5.2s;--delay:-1.5s"><path d="M13 100 C6 85 18 72 11 58 C5 46 17 34 11 20 C9 13 12 6 14 0 C17 8 16 15 18 22 C22 36 10 46 16 58 C22 70 10 84 17 100 Z" fill="#3bb864" stroke="#20803f" stroke-width="1"/></svg>
-      <svg class="aq-weed" viewBox="0 0 26 100" preserveAspectRatio="none" style="--x:90%;--h:64px;--dur:3.8s;--delay:-2.5s"><path d="M13 100 C6 85 18 72 11 58 C5 46 17 34 11 20 C9 13 12 6 14 0 C17 8 16 15 18 22 C22 36 10 46 16 58 C22 70 10 84 17 100 Z" fill="#58c97a" stroke="#2c8e50" stroke-width="1"/></svg>
-      <div class="aq-surface"></div>
-      <div class="aq-shark">
-        <svg class="aq-fin" viewBox="0 0 36 30">
-          <path d="M2 27 C9 21 14 9 25 2.5 C23.5 10.5 25.5 19.5 33 27 Z" fill="#5d7287" stroke="#33465a" stroke-width="0.8" stroke-linejoin="round"/>
-          <path d="M8 24 C12 18 16 11 22 6.5" fill="none" stroke="#8ea3b8" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
-          <path d="M0 27.6 C3 26.4 6 28.4 9 27.2 M27 28 C30 26.8 33 28.6 36 27.6" fill="none" stroke="#ffffff" stroke-width="0.9" stroke-linecap="round"/>
-        </svg>
-        <svg class="aq-tail" viewBox="0 0 28 30">
-          <path d="M14 27 C13.6 21 11 13 4 5.5 C10.5 8 13.5 11.5 14.6 15.5 C16.4 10.6 20 6 26.5 2.5 C21.5 10 17.6 19 16.6 27 Z" fill="#5d7287" stroke="#33465a" stroke-width="0.8" stroke-linejoin="round"/>
-          <path d="M8 27.6 C11 26.4 15 28.6 20 27.4" fill="none" stroke="#ffffff" stroke-width="0.9" stroke-linecap="round"/>
-        </svg>
+      <div class="sc-fall spring">
+      <div class="sc-drop-lane" style="--x:3.8%;--dur:13.2s;--delay:-10.1s"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:18.0%;--dur:11.5s;--delay:-5.2s"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:33.8%;--dur:12.9s;--delay:-1.2s"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:43.5%;--dur:13.2s;--delay:-5.7s"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:61.3%;--dur:9.0s;--delay:-4.0s"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:74.5%;--dur:10.1s;--delay:-9.5s"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:89.0%;--dur:9.2s;--delay:-0.2s"><span class="sc-drop"></span></div>
+      </div>
+      <div class="sc-fall autumn">
+      <div class="sc-drop-lane" style="--x:8.7%;--dur:13.7s;--delay:-0.8s"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:14.0%;--dur:13.2s;--delay:-9.7s"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:27.9%;--dur:10.5s;--delay:-6.4s"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:38.0%;--dur:11.9s;--delay:-1.9s"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:47.4%;--dur:11.0s;--delay:-8.0s"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:61.2%;--dur:13.7s;--delay:-7.5s"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:68.3%;--dur:10.3s;--delay:-0.4s"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:76.3%;--dur:11.3s;--delay:-3.6s"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:88.8%;--dur:13.5s;--delay:-7.1s"><span class="sc-drop"></span></div>
+      </div>
+      <div class="sc-fall winter">
+      <div class="sc-drop-lane" style="--x:4.4%;--dur:9.7s;--delay:-3.6s;--s:4.8px"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:14.6%;--dur:7.3s;--delay:-0.1s;--s:5.5px"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:20.2%;--dur:8.2s;--delay:-8.2s;--s:4.4px"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:31.5%;--dur:9.4s;--delay:-6.0s;--s:3.5px"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:38.1%;--dur:11.3s;--delay:-5.9s;--s:5.2px"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:46.2%;--dur:7.3s;--delay:-5.5s;--s:4.8px"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:51.8%;--dur:7.2s;--delay:-6.2s;--s:4.4px"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:62.1%;--dur:11.4s;--delay:-8.1s;--s:5.8px"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:68.0%;--dur:11.0s;--delay:-4.9s;--s:5.8px"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:78.8%;--dur:7.5s;--delay:-1.0s;--s:3.7px"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:87.1%;--dur:9.2s;--delay:-5.8s;--s:3.9px"><span class="sc-drop"></span></div>
+      <div class="sc-drop-lane" style="--x:92.2%;--dur:8.9s;--delay:-3.1s;--s:4.8px"><span class="sc-drop"></span></div>
       </div>
     </div>
     <div id="chat-box" class="bg-plain"></div>
@@ -1558,8 +1652,8 @@
     const NOTIFY_SHOW_CONTENT = false;
     let lastBuzzTimestamp = localStorage.getItem('ios6_last_buzz') || '';
 
-    // 6 kiểu nền chat (kiểu cuối là "Bể cá" có chuyển động)
-    const BG_MODES = ['bg-plain', 'bg-doodle', 'bg-dots', 'bg-grid', 'bg-stripes', 'bg-aquarium'];
+    // 6 kiểu nền chat (kiểu cuối là "Núi rừng" chuyển mùa)
+    const BG_MODES = ['bg-plain', 'bg-doodle', 'bg-dots', 'bg-grid', 'bg-stripes', 'bg-forest'];
     let currentBgIndex = parseInt(localStorage.getItem('ios6_bg_idx') || '0', 10);
 
     // Bộ Sticker "bựa" — CHỈ dùng emoji Unicode 6.0 (2010): Windows 7, 8, 8.1, 10 đều hiển thị được
@@ -1684,7 +1778,7 @@
     }
 
     // Đổi 5 kiểu hình nền
-    const BG_NAMES = ['Trơn', 'Họa tiết', 'Chấm bi', 'Ô kẻ', 'Sọc', 'Bể cá 🐟'];
+    const BG_NAMES = ['Trơn', 'Họa tiết', 'Chấm bi', 'Ô kẻ', 'Sọc', 'Núi rừng 🌲'];
     function cycleBackground() {
       currentBgIndex = (currentBgIndex + 1) % BG_MODES.length;
       localStorage.setItem('ios6_bg_idx', String(currentBgIndex));
@@ -1696,7 +1790,7 @@
       const box = document.getElementById('chat-box');
       const mode = BG_MODES[currentBgIndex] || 'bg-plain';
       box.className = mode;
-      document.getElementById('chat-stage').classList.toggle('aquarium-on', mode === 'bg-aquarium');
+      document.getElementById('chat-stage').classList.toggle('scenery-on', mode === 'bg-forest');
     }
 
     // Khay Sticker
@@ -2158,7 +2252,7 @@
             <div class="sender-name">${escapeHtml(sender || 'Ẩn danh')}</div>
             ${quoteHtml}
             <div class="bubble-wrap">
-              <div class="bubble ${isNoBubble ? 'no-bubble' : ''}">${formatMessageContent(body)}${isNoBubble ? '' : '<span class="bubble-bg"></span>' + (isMine ? fishLayerHtml(id) : flowerLayerHtml(id)) + '<span class="bubble-gloss"></span>'}</div>
+              <div class="bubble ${isNoBubble ? 'no-bubble' : ''}">${formatMessageContent(body)}${isNoBubble ? '' : '<span class="bubble-bg"></span>' + (isMine ? leafLayerHtml(id) : flowerLayerHtml(id)) + '<span class="bubble-gloss"></span>'}</div>
               ${actionBtn}
             </div>
             ${renderReactionRow(id)}
@@ -2184,25 +2278,21 @@
       };
     }
 
-    // Bubble xanh: 2–3 chú cá nhiều màu bơi ngoe nguẩy + gợn nước lăn tăn
-    const FISH_COLORS = ['#ff8c1a', '#3aa0ff', '#ff5a7a', '#ffd23f', '#a46bff'];
-    function fishLayerHtml(id) {
-      const rnd = seededRandom('fish' + id);
-      let fish = '';
-      const count = 2 + (rnd() > 0.5 ? 1 : 0);
-      for (let i = 0; i < count; i++) {
-        const dur = 7 + rnd() * 6;
-        const color = FISH_COLORS[Math.floor(rnd() * FISH_COLORS.length)];
-        const w = Math.round(16 + rnd() * 8);
-        fish += `<span class="fx-lane${rnd() > 0.5 ? ' reverse' : ''}" style="--dur:${dur.toFixed(1)}s;--delay:-${(rnd() * dur).toFixed(1)}s">
-          <svg class="fx-fish" viewBox="0 0 30 18" style="color:${color};--w:${w}px;--y:${Math.round(12 + i * 24 + rnd() * 14)}%"><use href="#fx-fish"/></svg></span>`;
+    // Bubble xanh: 4 chiếc lá thường / lá phong màu thu rơi xoay trong gió
+    const LEAF_COLORS = ['#ff9f1c', '#e85d25', '#ffd23f', '#c0392b', '#a0522d'];
+    function leafLayerHtml(id) {
+      const rnd = seededRandom('leaf' + id);
+      let leaves = '';
+      for (let i = 0; i < 4; i++) {
+        const dur = 3.2 + rnd() * 2.6;
+        const isMaple = rnd() > 0.45;
+        const color = LEAF_COLORS[Math.floor(rnd() * LEAF_COLORS.length)];
+        const w = Math.round(isMaple ? 15 + rnd() * 5 : 13 + rnd() * 4);
+        const dx = Math.round(-14 + rnd() * 30);
+        leaves += `<span class="fx-leaf-lane" style="--x:${Math.round(4 + i * 23 + rnd() * 14)}%;--dur:${dur.toFixed(1)}s;--delay:-${(rnd() * dur).toFixed(1)}s;--dx:${dx}px">
+          <svg class="fx-leaf" viewBox="${isMaple ? '0 0 24 24' : '0 0 20 20'}" style="color:${color};--w:${w}px;--t:${(1.4 + rnd() * 1.2).toFixed(1)}s"><use href="#fx-${isMaple ? 'maple' : 'leaf'}"/></svg></span>`;
       }
-      let ripples = '';
-      for (let i = 0; i < 3; i++) {
-        const d = 2.2 + rnd() * 1.6;
-        ripples += `<span class="fx-ripple" style="--x:${Math.round(12 + i * 30 + rnd() * 16)}%;--y:${Math.round(30 + rnd() * 50)}%;--dur:${d.toFixed(1)}s;--delay:-${(rnd() * d).toFixed(1)}s"></span>`;
-      }
-      return `<span class="bubble-fx paused">${ripples}${fish}</span>`;
+      return `<span class="bubble-fx paused">${leaves}</span>`;
     }
 
     // Bubble xám: hoa cúc, hoa đào, hoa tulip đung đưa + cánh hoa đào rơi

@@ -144,6 +144,201 @@
       );
     }
 
+    /* ===== Chủ đề "Bể cá": nền chuyển động đứng yên phía sau, tin nhắn cuộn phía trước ===== */
+    .chat-stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .chat-stage #chat-box {
+      position: relative;
+      z-index: 1;
+    }
+    #chat-box.bg-aquarium {
+      background: transparent;
+    }
+    #aquarium {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      display: none;
+      pointer-events: none;
+      background: linear-gradient(180deg, #8fd3f5 0%, #4fb3e8 12%, #2b8fd1 45%, #1a6fb4 75%, #135d9c 100%);
+    }
+    .chat-stage.aquarium-on #aquarium {
+      display: block;
+    }
+    /* Tia nắng chiếu xuống nước */
+    .aq-ray {
+      position: absolute;
+      top: -6%;
+      left: var(--x, 30%);
+      width: var(--w, 60px);
+      height: 85%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 100%);
+      filter: blur(5px);
+      transform-origin: 50% 0;
+      animation: rayShimmer var(--dur, 7s) ease-in-out infinite alternate;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes rayShimmer {
+      from { opacity: 0.25; transform: skewX(-20deg) translateX(-12px); }
+      to { opacity: 0.75; transform: skewX(-12deg) translateX(14px); }
+    }
+    /* Mặt nước gợn sóng */
+    .aq-surface {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: calc(100% + 200px);
+      height: 34px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='34' viewBox='0 0 200 34'%3E%3Cpath d='M0 22 C25 17 50 27 100 22 C150 17 175 27 200 22 L200 0 L0 0 Z' fill='%23dff3ff' fill-opacity='0.55'/%3E%3Cpath d='M0 22 C25 17 50 27 100 22 C150 17 175 27 200 22' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-opacity='0.9'/%3E%3Cpath d='M0 26 C25 22 50 30 100 26 C150 22 175 30 200 26' fill='none' stroke='%23ffffff' stroke-width='0.8' stroke-opacity='0.35'/%3E%3C/svg%3E") repeat-x 0 0 / 200px 34px;
+      animation: waveMove 7s linear infinite;
+    }
+    @keyframes waveMove {
+      from { transform: translateX(0); }
+      to { transform: translateX(-200px); }
+    }
+    /* Cá bơi phía xa */
+    .aq-fish-lane {
+      position: absolute;
+      top: var(--y, 40%);
+      left: -60px;
+      width: 100%;
+      height: 30px;
+      animation: aqSwim var(--dur, 24s) linear infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    .aq-fish-lane.reverse {
+      animation-direction: reverse;
+    }
+    @keyframes aqSwim {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(100% + 120px)); }
+    }
+    .aq-fish {
+      display: block;
+      width: var(--w, 34px);
+      height: calc(var(--w, 34px) * 0.6);
+      opacity: 0.55;
+      filter: blur(0.4px);
+      animation: fishWiggle 0.9s ease-in-out infinite alternate;
+    }
+    .aq-fish-lane.reverse .aq-fish {
+      animation-name: fishWiggleRev;
+    }
+    /* Bọt khí nổi lên */
+    .aq-bubble-lane {
+      position: absolute;
+      left: var(--x, 50%);
+      bottom: -14px;
+      width: 14px;
+      height: 100%;
+      animation: aqRise var(--dur, 9s) linear infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    .aq-bubble {
+      display: block;
+      width: var(--s, 7px);
+      height: var(--s, 7px);
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.85) 0 18%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0.05) 100%);
+      animation: aqWobble 1.6s ease-in-out infinite alternate;
+    }
+    @keyframes aqRise {
+      0% { transform: translateY(0); opacity: 0; }
+      8% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(calc(-100% + 20px)); opacity: 0; }
+    }
+    @keyframes aqWobble {
+      from { transform: translateX(-3px); }
+      to { transform: translateX(3px); }
+    }
+    /* Đáy cát + rong biển */
+    .aq-floor {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 64px;
+      display: block;
+    }
+    .aq-weed {
+      position: absolute;
+      bottom: 14px;
+      left: var(--x, 20%);
+      width: 26px;
+      height: var(--h, 90px);
+      transform-origin: 50% 100%;
+      animation: weedSway var(--dur, 4s) ease-in-out infinite alternate;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes weedSway {
+      from { transform: rotate(-7deg) skewX(4deg); }
+      to { transform: rotate(7deg) skewX(-4deg); }
+    }
+    /* Cá mập: lâu lâu lướt qua mặt nước, vây và đuôi nhấp nhô */
+    .aq-shark {
+      position: absolute;
+      top: -6px;
+      left: 0;
+      width: 100%;
+      height: 34px;
+      animation: sharkPass 30s linear infinite;
+      animation-delay: -18s;
+    }
+    @keyframes sharkPass {
+      0% { transform: translateX(calc(100% + 30px)); }
+      45% { transform: translateX(-150px); }
+      100% { transform: translateX(-150px); }
+    }
+    .aq-fin, .aq-tail {
+      position: absolute;
+      top: 0;
+      height: 30px;
+      transform-origin: 50% 100%;
+    }
+    .aq-fin {
+      left: 0;
+      width: 36px;
+      animation: finBob 1.5s ease-in-out infinite alternate;
+    }
+    .aq-tail {
+      left: 78px;
+      width: 28px;
+      animation: tailFlick 0.8s ease-in-out infinite alternate;
+    }
+    @keyframes finBob {
+      from { transform: translateY(1px) rotate(-3deg); }
+      to { transform: translateY(5px) rotate(3deg); }
+    }
+    @keyframes tailFlick {
+      from { transform: translateY(3px) rotate(-16deg); }
+      to { transform: translateY(6px) rotate(14deg); }
+    }
+    /* Chữ phụ (tên, giờ) đổi sang sáng để đọc được trên nền nước */
+    .chat-stage.aquarium-on .sender-name,
+    .chat-stage.aquarium-on .msg-time {
+      color: #eef8ff;
+      text-shadow: 0 1px 2px rgba(0, 35, 70, 0.75);
+    }
+    .chat-stage.aquarium-on .msg-failed {
+      color: #ffd6d1;
+      text-shadow: 0 1px 2px rgba(60, 0, 0, 0.7);
+    }
+    .chat-stage.aquarium-on .bubble-bg {
+      opacity: 0.93;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .aq-ray, .aq-surface, .aq-fish-lane, .aq-fish, .aq-bubble-lane, .aq-bubble,
+      .aq-weed, .aq-shark, .aq-fin, .aq-tail { animation: none !important; }
+      .aq-bubble-lane, .aq-shark { display: none; }
+    }
+
     /* Dòng tin nhắn */
     .msg-row {
       display: flex;
@@ -1245,7 +1440,59 @@
       </div>
     </div>
 
+    <div class="chat-stage" id="chat-stage">
+    <!-- Chủ đề "Bể cá" (chỉ hiện khi chọn nền Bể cá) -->
+    <div id="aquarium" aria-hidden="true">
+      <div class="aq-ray" style="--x:12%;--w:70px;--dur:7s;--delay:-2s"></div>
+      <div class="aq-ray" style="--x:38%;--w:46px;--dur:9s;--delay:-5s"></div>
+      <div class="aq-ray" style="--x:62%;--w:80px;--dur:8s;--delay:-1s"></div>
+      <div class="aq-ray" style="--x:84%;--w:40px;--dur:6s;--delay:-4s"></div>
+      <div class="aq-fish-lane" style="--y:30%;--dur:26s;--delay:-4s"><svg class="aq-fish" viewBox="0 0 30 18" style="color:#ffb347;--w:38px"><use href="#fx-fish"/></svg></div>
+      <div class="aq-fish-lane reverse" style="--y:48%;--dur:34s;--delay:-20s"><svg class="aq-fish" viewBox="0 0 30 18" style="color:#7fd1ff;--w:30px"><use href="#fx-fish"/></svg></div>
+      <div class="aq-fish-lane" style="--y:62%;--dur:22s;--delay:-11s"><svg class="aq-fish" viewBox="0 0 30 18" style="color:#ffe066;--w:26px"><use href="#fx-fish"/></svg></div>
+      <div class="aq-fish-lane reverse" style="--y:40%;--dur:40s;--delay:-30s"><svg class="aq-fish" viewBox="0 0 30 18" style="color:#ff8fa3;--w:34px"><use href="#fx-fish"/></svg></div>
+      <div class="aq-bubble-lane" style="--x:8%;--dur:9s;--delay:-2s"><span class="aq-bubble" style="--s:6px"></span></div>
+      <div class="aq-bubble-lane" style="--x:14%;--dur:11s;--delay:-7s"><span class="aq-bubble" style="--s:9px"></span></div>
+      <div class="aq-bubble-lane" style="--x:31%;--dur:8s;--delay:-5s"><span class="aq-bubble" style="--s:5px"></span></div>
+      <div class="aq-bubble-lane" style="--x:47%;--dur:12s;--delay:-1s"><span class="aq-bubble" style="--s:8px"></span></div>
+      <div class="aq-bubble-lane" style="--x:63%;--dur:10s;--delay:-6s"><span class="aq-bubble" style="--s:6px"></span></div>
+      <div class="aq-bubble-lane" style="--x:72%;--dur:13s;--delay:-9s"><span class="aq-bubble" style="--s:10px"></span></div>
+      <div class="aq-bubble-lane" style="--x:86%;--dur:9s;--delay:-3s"><span class="aq-bubble" style="--s:7px"></span></div>
+      <div class="aq-bubble-lane" style="--x:93%;--dur:11s;--delay:-8s"><span class="aq-bubble" style="--s:5px"></span></div>
+      <svg class="aq-floor" viewBox="0 0 400 64" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="aqSand" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f3e0ad"/>
+            <stop offset="1" stop-color="#cfae6a"/>
+          </linearGradient>
+        </defs>
+        <path d="M0 30 C40 22 80 34 130 28 C180 22 220 36 270 30 C320 24 360 34 400 26 L400 64 L0 64 Z" fill="url(#aqSand)"/>
+        <ellipse cx="300" cy="34" rx="34" ry="16" fill="#7d8a96"/>
+        <ellipse cx="292" cy="28" rx="18" ry="7" fill="#9aa7b2" opacity="0.7"/>
+        <ellipse cx="80" cy="38" rx="16" ry="8" fill="#8a96a1"/>
+        <g fill="#b99556" opacity="0.7"><circle cx="40" cy="48" r="2"/><circle cx="150" cy="44" r="1.6"/><circle cx="210" cy="52" r="2.2"/><circle cx="350" cy="50" r="1.8"/><circle cx="250" cy="46" r="1.4"/></g>
+        <path d="M180 36 C176 26 184 18 178 8 M180 36 C186 28 192 24 196 14 M180 36 C172 30 166 26 164 18" fill="none" stroke="#ff7a8a" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <svg class="aq-weed" viewBox="0 0 26 100" preserveAspectRatio="none" style="--x:4%;--h:96px;--dur:4.2s;--delay:-1s"><path d="M13 100 C6 85 18 72 11 58 C5 46 17 34 11 20 C9 13 12 6 14 0 C17 8 16 15 18 22 C22 36 10 46 16 58 C22 70 10 84 17 100 Z" fill="#2fae5a" stroke="#1d7a3c" stroke-width="1"/></svg>
+      <svg class="aq-weed" viewBox="0 0 26 100" preserveAspectRatio="none" style="--x:11%;--h:70px;--dur:3.6s;--delay:-2s"><path d="M13 100 C6 85 18 72 11 58 C5 46 17 34 11 20 C9 13 12 6 14 0 C17 8 16 15 18 22 C22 36 10 46 16 58 C22 70 10 84 17 100 Z" fill="#45c16b" stroke="#25854a" stroke-width="1"/></svg>
+      <svg class="aq-weed" viewBox="0 0 26 100" preserveAspectRatio="none" style="--x:58%;--h:84px;--dur:4.8s;--delay:-3s"><path d="M13 100 C6 85 18 72 11 58 C5 46 17 34 11 20 C9 13 12 6 14 0 C17 8 16 15 18 22 C22 36 10 46 16 58 C22 70 10 84 17 100 Z" fill="#2fae5a" stroke="#1d7a3c" stroke-width="1"/></svg>
+      <svg class="aq-weed" viewBox="0 0 26 100" preserveAspectRatio="none" style="--x:82%;--h:110px;--dur:5.2s;--delay:-1.5s"><path d="M13 100 C6 85 18 72 11 58 C5 46 17 34 11 20 C9 13 12 6 14 0 C17 8 16 15 18 22 C22 36 10 46 16 58 C22 70 10 84 17 100 Z" fill="#3bb864" stroke="#20803f" stroke-width="1"/></svg>
+      <svg class="aq-weed" viewBox="0 0 26 100" preserveAspectRatio="none" style="--x:90%;--h:64px;--dur:3.8s;--delay:-2.5s"><path d="M13 100 C6 85 18 72 11 58 C5 46 17 34 11 20 C9 13 12 6 14 0 C17 8 16 15 18 22 C22 36 10 46 16 58 C22 70 10 84 17 100 Z" fill="#58c97a" stroke="#2c8e50" stroke-width="1"/></svg>
+      <div class="aq-surface"></div>
+      <div class="aq-shark">
+        <svg class="aq-fin" viewBox="0 0 36 30">
+          <path d="M2 27 C9 21 14 9 25 2.5 C23.5 10.5 25.5 19.5 33 27 Z" fill="#5d7287" stroke="#33465a" stroke-width="0.8" stroke-linejoin="round"/>
+          <path d="M8 24 C12 18 16 11 22 6.5" fill="none" stroke="#8ea3b8" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+          <path d="M0 27.6 C3 26.4 6 28.4 9 27.2 M27 28 C30 26.8 33 28.6 36 27.6" fill="none" stroke="#ffffff" stroke-width="0.9" stroke-linecap="round"/>
+        </svg>
+        <svg class="aq-tail" viewBox="0 0 28 30">
+          <path d="M14 27 C13.6 21 11 13 4 5.5 C10.5 8 13.5 11.5 14.6 15.5 C16.4 10.6 20 6 26.5 2.5 C21.5 10 17.6 19 16.6 27 Z" fill="#5d7287" stroke="#33465a" stroke-width="0.8" stroke-linejoin="round"/>
+          <path d="M8 27.6 C11 26.4 15 28.6 20 27.4" fill="none" stroke="#ffffff" stroke-width="0.9" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
     <div id="chat-box" class="bg-plain"></div>
+    </div>
 
     <div id="sticker-tray">
       <div class="sticker-tabs">
@@ -1311,8 +1558,8 @@
     const NOTIFY_SHOW_CONTENT = false;
     let lastBuzzTimestamp = localStorage.getItem('ios6_last_buzz') || '';
 
-    // 5 kiểu nền chat
-    const BG_MODES = ['bg-plain', 'bg-doodle', 'bg-dots', 'bg-grid', 'bg-stripes'];
+    // 6 kiểu nền chat (kiểu cuối là "Bể cá" có chuyển động)
+    const BG_MODES = ['bg-plain', 'bg-doodle', 'bg-dots', 'bg-grid', 'bg-stripes', 'bg-aquarium'];
     let currentBgIndex = parseInt(localStorage.getItem('ios6_bg_idx') || '0', 10);
 
     // Bộ Sticker "bựa" — CHỈ dùng emoji Unicode 6.0 (2010): Windows 7, 8, 8.1, 10 đều hiển thị được
@@ -1437,15 +1684,19 @@
     }
 
     // Đổi 5 kiểu hình nền
+    const BG_NAMES = ['Trơn', 'Họa tiết', 'Chấm bi', 'Ô kẻ', 'Sọc', 'Bể cá 🐟'];
     function cycleBackground() {
       currentBgIndex = (currentBgIndex + 1) % BG_MODES.length;
       localStorage.setItem('ios6_bg_idx', String(currentBgIndex));
       applyBackground();
+      showToast('Nền: ' + BG_NAMES[currentBgIndex]);
     }
 
     function applyBackground() {
       const box = document.getElementById('chat-box');
-      box.className = BG_MODES[currentBgIndex] || 'bg-plain';
+      const mode = BG_MODES[currentBgIndex] || 'bg-plain';
+      box.className = mode;
+      document.getElementById('chat-stage').classList.toggle('aquarium-on', mode === 'bg-aquarium');
     }
 
     // Khay Sticker

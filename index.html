@@ -543,6 +543,183 @@
       to { transform: rotate(360deg); }
     }
 
+    /* ===== Chủ đề "Đại dương": sinh vật biển đi lang thang, chạm vào thì búng đi chỗ khác ===== */
+    #chat-box.bg-ocean {
+      background: transparent;
+    }
+    #ocean {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      display: none;
+      pointer-events: none;
+      background: linear-gradient(180deg, #38b0e2 0%, #1b80c1 35%, #10599a 70%, #0b3f75 100%);
+    }
+    .chat-stage.ocean-on #ocean {
+      display: block;
+    }
+    .oc-ray {
+      position: absolute;
+      top: -6%;
+      left: var(--x, 30%);
+      width: var(--w, 60px);
+      height: 80%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 100%);
+      filter: blur(5px);
+      transform-origin: 50% 0;
+      animation: ocRay var(--dur, 7s) ease-in-out infinite alternate;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes ocRay {
+      from { opacity: 0.25; transform: skewX(-20deg) translateX(-12px); }
+      to { opacity: 0.7; transform: skewX(-12deg) translateX(14px); }
+    }
+    .oc-bubble-lane {
+      position: absolute;
+      left: var(--x, 50%);
+      bottom: -14px;
+      width: 14px;
+      height: 100%;
+      animation: ocRise var(--dur, 9s) linear infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    .oc-bubble {
+      display: block;
+      width: var(--s, 7px);
+      height: var(--s, 7px);
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.85) 0 18%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0.05) 100%);
+      animation: ocWobbleX 1.6s ease-in-out infinite alternate;
+    }
+    @keyframes ocRise {
+      0% { transform: translateY(0); opacity: 0; }
+      8% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(calc(-100% + 20px)); opacity: 0; }
+    }
+    @keyframes ocWobbleX {
+      from { transform: translateX(-3px); }
+      to { transform: translateX(3px); }
+    }
+    .oc-floor {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 64px;
+      display: block;
+    }
+    .oc-weed {
+      position: absolute;
+      bottom: 14px;
+      left: var(--x, 20%);
+      width: 26px;
+      height: var(--h, 90px);
+      transform-origin: 50% 100%;
+      animation: ocWeed var(--dur, 4s) ease-in-out infinite alternate;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes ocWeed {
+      from { transform: rotate(-7deg) skewX(4deg); }
+      to { transform: rotate(7deg) skewX(-4deg); }
+    }
+    /* Sinh vật: tâm đặt tại (left, top) */
+    #oc-creatures {
+      position: absolute;
+      inset: 0;
+    }
+    .oc-creature {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: var(--w, 40px);
+      height: var(--h, 40px);
+      margin: calc(var(--h, 40px) / -2) 0 0 calc(var(--w, 40px) / -2);
+    }
+    .oc-face, .oc-spin, .oc-body {
+      width: 100%;
+      height: 100%;
+    }
+    .oc-face {
+      transition: transform 0.45s ease;
+    }
+    .oc-face.flip {
+      transform: scaleX(-1);
+    }
+    .oc-body {
+      filter: drop-shadow(0 3px 3px rgba(0, 30, 60, 0.35));
+    }
+    .oc-body svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .oc-idle-turtle { animation: ocTilt 3s ease-in-out infinite alternate; }
+    .oc-idle-octopus { animation: ocSquish 1.6s ease-in-out infinite alternate; }
+    .oc-idle-jelly { animation: ocPulse 2.4s ease-in-out infinite; }
+    .oc-idle-puffer { animation: ocWobble 1.8s ease-in-out infinite alternate; }
+    .oc-idle-seahorse { animation: ocBob 2.2s ease-in-out infinite alternate; }
+    .oc-idle-crab { animation: ocShuffle 0.7s ease-in-out infinite alternate; }
+    .oc-idle-starfish { animation: ocStarTurn 4s ease-in-out infinite alternate; }
+    .oc-idle-fish { animation: ocFishWiggle 0.6s ease-in-out infinite alternate; }
+    @keyframes ocTilt {
+      from { transform: rotate(-5deg) translateY(-2px); }
+      to { transform: rotate(5deg) translateY(2px); }
+    }
+    @keyframes ocSquish {
+      from { transform: scale(1, 0.95) translateY(2px); }
+      to { transform: scale(0.97, 1.05) translateY(-3px); }
+    }
+    @keyframes ocPulse {
+      0%, 100% { transform: scale(1, 0.93) translateY(3px); }
+      50% { transform: scale(0.94, 1.06) translateY(-4px); }
+    }
+    @keyframes ocWobble {
+      from { transform: rotate(-7deg) scale(1); }
+      to { transform: rotate(6deg) scale(1.05); }
+    }
+    @keyframes ocBob {
+      from { transform: translateY(-4px) rotate(-3deg); }
+      to { transform: translateY(4px) rotate(3deg); }
+    }
+    @keyframes ocShuffle {
+      from { transform: translateX(-3px) rotate(-3deg); }
+      to { transform: translateX(3px) rotate(3deg); }
+    }
+    @keyframes ocStarTurn {
+      from { transform: rotate(-12deg); }
+      to { transform: rotate(12deg); }
+    }
+    @keyframes ocFishWiggle {
+      from { transform: translateY(1.5px) rotate(-6deg) skewY(3deg); }
+      to { transform: translateY(-1.5px) rotate(5deg) skewY(-3deg); }
+    }
+    /* Khi bị chạm: xoay tít + phồng lên rồi búng đi */
+    .oc-creature.flicking .oc-spin {
+      animation: ocFlick 0.75s cubic-bezier(0.2, 0.8, 0.3, 1);
+    }
+    @keyframes ocFlick {
+      0% { transform: scale(1) rotate(0deg); }
+      18% { transform: scale(0.78) rotate(-35deg); }
+      60% { transform: scale(1.28) rotate(290deg); }
+      100% { transform: scale(1) rotate(360deg); }
+    }
+    .oc-splash {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      margin: -22px 0 0 -22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.25);
+      animation: ocSplash 0.65s ease-out forwards;
+    }
+    @keyframes ocSplash {
+      from { transform: scale(0.3); opacity: 1; }
+      to { transform: scale(1.9); opacity: 0; }
+    }
+
     /* Chữ phụ (tên, giờ) đổi sang sáng để đọc được trên nền phong cảnh */
     .chat-stage.scenery-on .sender-name,
     .chat-stage.scenery-on .msg-time {
@@ -557,7 +734,8 @@
       opacity: 0.93;
     }
     @media (prefers-reduced-motion: reduce) {
-      #scenery, #scenery *, #pool, #pool * { animation: none !important; }
+      #scenery, #scenery *, #pool, #pool *, #ocean .oc-ray, #ocean .oc-weed, #ocean .oc-body { animation: none !important; }
+      .oc-bubble-lane { display: none; }
       .pool-ring, .pool-glint { display: none; }
       .sc-fall, .sc-birds, .sc-tree-snow { display: none; }
     }
@@ -1594,6 +1772,123 @@
       <path d="M60 82 C58 85 58 88 60 89 C62 90 64 88 63.5 86 C63 85 61.5 83.5 60 82 Z" fill="url(#crocTear)" stroke="#2a8fd0" stroke-width="1"/>
     </symbol>
 
+    <!-- Rùa biển (nhìn từ trên, quay đầu sang phải) -->
+    <symbol id="oc-turtle" viewBox="0 0 60 50">
+      <ellipse cx="41" cy="11" rx="10" ry="4.2" transform="rotate(-28 41 11)" fill="#7cc874" stroke="#3f8a3e" stroke-width="0.8"/>
+      <ellipse cx="41" cy="39" rx="10" ry="4.2" transform="rotate(28 41 39)" fill="#7cc874" stroke="#3f8a3e" stroke-width="0.8"/>
+      <ellipse cx="15" cy="14" rx="6" ry="3" transform="rotate(35 15 14)" fill="#7cc874" stroke="#3f8a3e" stroke-width="0.8"/>
+      <ellipse cx="15" cy="36" rx="6" ry="3" transform="rotate(-35 15 36)" fill="#7cc874" stroke="#3f8a3e" stroke-width="0.8"/>
+      <path d="M12 25 L5 22.6 L5 27.4 Z" fill="#7cc874" stroke="#3f8a3e" stroke-width="0.8" stroke-linejoin="round"/>
+      <ellipse cx="52" cy="25" rx="7" ry="5.6" fill="#86d27a" stroke="#3f8a3e" stroke-width="0.8"/>
+      <circle cx="55" cy="22.4" r="1.2" fill="#1d2b1d"/>
+      <circle cx="55" cy="27.6" r="1.2" fill="#1d2b1d"/>
+      <ellipse cx="30" cy="25" rx="18" ry="15.5" fill="#3f8f4a" stroke="#2a6233" stroke-width="1"/>
+      <path d="M24 19 L30 15.5 L36 19 L36 31 L30 34.5 L24 31 Z" fill="#62b25a" stroke="#2a6233" stroke-width="0.8"/>
+      <path d="M24 19 L17 16 M36 19 L43 16 M36 31 L43 34 M24 31 L17 34 M30 15.5 L30 10 M30 34.5 L30 40 M24 25 L13 25 M36 25 L47 25" stroke="#2a6233" stroke-width="0.8"/>
+      <ellipse cx="25" cy="17" rx="6" ry="2.6" fill="#ffffff" opacity="0.22"/>
+    </symbol>
+
+    <!-- Bạch tuộc -->
+    <symbol id="oc-octopus" viewBox="0 0 50 50">
+      <g fill="none" stroke="#e05a9b" stroke-width="4.2" stroke-linecap="round">
+        <path d="M14 32 C9 38 6 42 9 46 C11 48 13 46 12 44"/>
+        <path d="M19 33 C17 40 16 44 19 47"/>
+        <path d="M24 34 C24 41 22 45 25 48 C27 49 28 47 27 46"/>
+        <path d="M29 34 C30 41 32 44 30 47"/>
+        <path d="M34 33 C37 39 40 42 38 46 C37 48 35 47 35 45"/>
+        <path d="M37 31 C42 35 45 38 44 42"/>
+      </g>
+      <path d="M9 26 C9 9 41 9 41 26 C41 32 36 35 25 35 C14 35 9 32 9 26 Z" fill="#ec6aa8" stroke="#b83a78" stroke-width="1"/>
+      <ellipse cx="19" cy="16" rx="5" ry="3" fill="#ffffff" opacity="0.3"/>
+      <circle cx="31" cy="15" r="1.6" fill="#f59cc6"/><circle cx="35" cy="20" r="1.2" fill="#f59cc6"/><circle cx="14" cy="22" r="1.2" fill="#f59cc6"/>
+      <circle cx="19.5" cy="25" r="3.6" fill="#ffffff"/><circle cx="30.5" cy="25" r="3.6" fill="#ffffff"/>
+      <circle cx="20.2" cy="25.6" r="1.9" fill="#1d1d2b"/><circle cx="31.2" cy="25.6" r="1.9" fill="#1d1d2b"/>
+      <path d="M22.5 30 C24 31.4 26 31.4 27.5 30" fill="none" stroke="#8a2457" stroke-width="1" stroke-linecap="round"/>
+      <ellipse cx="15.5" cy="29" rx="2" ry="1.2" fill="#ff9ec8"/><ellipse cx="34.5" cy="29" rx="2" ry="1.2" fill="#ff9ec8"/>
+    </symbol>
+
+    <!-- Sứa -->
+    <symbol id="oc-jelly" viewBox="0 0 40 52">
+      <g fill="none" stroke="#ff9ad5" stroke-width="2" stroke-linecap="round" opacity="0.85">
+        <path d="M11 22 C9 30 13 36 10 44"/>
+        <path d="M17 23 C15 32 19 38 16 50"/>
+        <path d="M23 23 C25 32 21 38 24 49"/>
+        <path d="M29 22 C31 30 27 36 30 43"/>
+      </g>
+      <path d="M4 22 C4 9 12 3 20 3 C28 3 36 9 36 22 C33 24 30 22 27 24 C24 22 21 22 20 24 C18 22 15 22 13 24 C10 22 7 24 4 22 Z" fill="#ff9ad5" fill-opacity="0.85" stroke="#e05aa8" stroke-width="1"/>
+      <path d="M9 18 C9 11 14 7 20 7 C26 7 31 11 31 18" fill="#ffd3ec" fill-opacity="0.55"/>
+      <path d="M11 11 C13 8 16 6.6 19 6.4" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>
+      <circle cx="16" cy="16" r="1.3" fill="#7a1f55"/><circle cx="24" cy="16" r="1.3" fill="#7a1f55"/>
+      <path d="M18.4 19 C19.4 20 20.6 20 21.6 19" fill="none" stroke="#7a1f55" stroke-width="0.8" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Cá nóc -->
+    <symbol id="oc-puffer" viewBox="0 0 48 40">
+      <path d="M10 20 L2 13 L3.6 20 L2 27 Z" fill="#f0b400" stroke="#c48a00" stroke-width="0.8" stroke-linejoin="round"/>
+      <g fill="#e0a800">
+        <path d="M24 3 L26 7 L22 7 Z"/><path d="M33 5 L34 9.6 L30 8 Z"/><path d="M15 5 L18 8 L14 9.6 Z"/>
+        <path d="M40 12 L38.6 16 L36.6 12.6 Z"/><path d="M9 12 L12.4 13 L10.6 16.4 Z"/>
+        <path d="M24 37 L22 33 L26 33 Z"/><path d="M33 35 L30 32 L34 30.4 Z"/><path d="M15 35 L14 30.4 L18 32 Z"/>
+        <path d="M9 28 L10.6 23.6 L12.4 27 Z"/>
+      </g>
+      <circle cx="24" cy="20" r="14.5" fill="#ffd23f" stroke="#c48a00" stroke-width="1"/>
+      <path d="M12 24 C16 32 32 32 36 24 C32 28 16 28 12 24 Z" fill="#fff1b0"/>
+      <g fill="#d89a00" opacity="0.6"><circle cx="18" cy="13" r="1.1"/><circle cx="24" cy="10" r="1.1"/><circle cx="16" cy="19" r="1"/><circle cx="21" cy="16" r="0.9"/></g>
+      <path d="M22 22 C25 26 29 26 30 23 C27 24 25 23.6 22 22 Z" fill="#f0b400" stroke="#c48a00" stroke-width="0.6"/>
+      <circle cx="31" cy="15.5" r="4.6" fill="#ffffff" stroke="#c48a00" stroke-width="0.6"/>
+      <circle cx="32.2" cy="15.8" r="2.4" fill="#1d1d2b"/>
+      <circle cx="33" cy="14.8" r="0.8" fill="#ffffff"/>
+      <circle cx="39.4" cy="21.6" r="1.8" fill="#e8508a" stroke="#a62a5c" stroke-width="0.6"/>
+    </symbol>
+
+    <!-- Cá ngựa (quay sang phải) -->
+    <symbol id="oc-seahorse" viewBox="0 0 30 52">
+      <path d="M10 22 C6 22 4 25 6 28 C8 27 9 26 11 26 Z" fill="#ffc46b" stroke="#d97a1a" stroke-width="0.7"/>
+      <path d="M16 9 C10 13 10 21 15 25 C20 29 19 37 13 41 C9 44 11 50 15.5 49.4 C18.6 49 18.4 45.4 15.6 45.6" fill="none" stroke="#ff9f43" stroke-width="7" stroke-linecap="round"/>
+      <path d="M16 9 C10 13 10 21 15 25 C20 29 19 37 13 41" fill="none" stroke="#ffd08a" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1.4 2.4" transform="translate(2 0.6)"/>
+      <circle cx="17" cy="8.4" r="5.6" fill="#ff9f43" stroke="#d97a1a" stroke-width="0.8"/>
+      <path d="M21 7.4 L28 8.4 L28 11 L21 11 Z" fill="#ff9f43" stroke="#d97a1a" stroke-width="0.8" stroke-linejoin="round"/>
+      <path d="M14 3.4 L15.6 0.8 L17.4 3 L19 1 L20 3.8" fill="none" stroke="#d97a1a" stroke-width="1" stroke-linejoin="round"/>
+      <circle cx="18.4" cy="7.4" r="1.6" fill="#ffffff"/><circle cx="18.9" cy="7.6" r="0.9" fill="#1d1d2b"/>
+      <ellipse cx="16" cy="11" rx="1.4" ry="0.9" fill="#ff7a7a" opacity="0.6"/>
+    </symbol>
+
+    <!-- Cua -->
+    <symbol id="oc-crab" viewBox="0 0 52 36">
+      <g stroke="#b8261f" stroke-width="2" stroke-linecap="round" fill="none">
+        <path d="M15 24 L7 27 L4 32"/><path d="M15 27 L9 31 L7 35"/><path d="M17 29 L13 33"/>
+        <path d="M37 24 L45 27 L48 32"/><path d="M37 27 L43 31 L45 35"/><path d="M35 29 L39 33"/>
+        <path d="M16 19 L9 15 L7 10"/><path d="M36 19 L43 15 L45 10"/>
+        <path d="M22 14 L21 7"/><path d="M30 14 L31 7"/>
+      </g>
+      <path d="M2.6 8.6 C2 4 6 1.6 9 3.6 L7.4 7.4 L10.6 6.6 C11 10.6 6 12.4 2.6 8.6 Z" fill="#e8413a" stroke="#b8261f" stroke-width="0.8" stroke-linejoin="round"/>
+      <path d="M49.4 8.6 C50 4 46 1.6 43 3.6 L44.6 7.4 L41.4 6.6 C41 10.6 46 12.4 49.4 8.6 Z" fill="#e8413a" stroke="#b8261f" stroke-width="0.8" stroke-linejoin="round"/>
+      <ellipse cx="26" cy="22" rx="13.5" ry="9.5" fill="#e8413a" stroke="#b8261f" stroke-width="1"/>
+      <ellipse cx="22" cy="18" rx="5" ry="2" fill="#ffffff" opacity="0.3"/>
+      <circle cx="21" cy="6.4" r="2.6" fill="#ffffff" stroke="#b8261f" stroke-width="0.6"/><circle cx="31" cy="6.4" r="2.6" fill="#ffffff" stroke="#b8261f" stroke-width="0.6"/>
+      <circle cx="21.4" cy="6.8" r="1.3" fill="#1d1d2b"/><circle cx="31.4" cy="6.8" r="1.3" fill="#1d1d2b"/>
+      <path d="M23 25 C25 27 27 27 29 25" fill="none" stroke="#7a1612" stroke-width="1" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Sao biển -->
+    <symbol id="oc-starfish" viewBox="0 0 40 40">
+      <path d="M20 2.5 C22 2.5 23 10 25.4 13.6 C28.6 15 37 13.4 37.6 15.4 C38.2 17.4 31 21.4 29.8 25 C30.6 28.6 35.2 35.8 33.4 37 C31.6 38.2 25 33 21.2 32.4 C17.4 33 11 38.2 9 37 C7.2 35.8 11.6 28.6 12.4 25 C11.2 21.4 4 17.4 4.6 15.4 C5.2 13.4 13.6 15 16.8 13.6 C19.2 10 18 2.5 20 2.5 Z" fill="#ff8a3d" stroke="#d2611c" stroke-width="1" stroke-linejoin="round"/>
+      <g fill="#ffd3a8"><circle cx="20" cy="9" r="1.2"/><circle cx="20" cy="14" r="1.2"/><circle cx="31" cy="16.6" r="1.2"/><circle cx="26" cy="18" r="1.1"/><circle cx="29" cy="31" r="1.2"/><circle cx="25" cy="27" r="1.1"/><circle cx="11" cy="31" r="1.2"/><circle cx="15" cy="27" r="1.1"/><circle cx="9" cy="16.6" r="1.2"/><circle cx="14" cy="18" r="1.1"/></g>
+      <circle cx="17.4" cy="21" r="1.3" fill="#3b1f10"/><circle cx="22.6" cy="21" r="1.3" fill="#3b1f10"/>
+      <path d="M18 24.4 C19.4 25.6 20.6 25.6 22 24.4" fill="none" stroke="#3b1f10" stroke-width="0.9" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Cá nhỏ (màu thân theo currentColor, quay sang phải) -->
+    <symbol id="oc-fish" viewBox="0 0 30 18">
+      <path d="M8 9 L1.5 3 C2.6 6.6 2.6 11.4 1.5 15 Z" fill="currentColor" stroke="rgba(0,0,0,0.35)" stroke-width="0.6" stroke-linejoin="round"/>
+      <path d="M7 9 C9 3.6 15 1.6 21 2.4 C25.5 3 28.6 6 29 9 C28.6 12 25.5 15 21 15.6 C15 16.4 9 14.4 7 9 Z" fill="currentColor" stroke="rgba(0,0,0,0.35)" stroke-width="0.6"/>
+      <path d="M14 3.2 C13 6.8 13 11.2 14 14.8" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.85"/>
+      <path d="M19.6 2.6 C18.8 6.6 18.8 11.4 19.6 15.4" fill="none" stroke="#ffffff" stroke-width="1.3" opacity="0.7"/>
+      <path d="M15 2.8 C16.5 0.6 19.5 0.4 21 2.4 Z" fill="currentColor" stroke="rgba(0,0,0,0.3)" stroke-width="0.5"/>
+      <circle cx="24.4" cy="7.4" r="1.7" fill="#ffffff"/>
+      <circle cx="24.8" cy="7.5" r="0.95" fill="#1d1d1d"/>
+    </symbol>
+
     <!-- Lá thường (màu theo currentColor) -->
     <symbol id="fx-leaf" viewBox="0 0 20 20">
       <path d="M3 17 C2.5 10 6 3.5 17.5 2.5 C17 12 11 17.5 3 17 Z" fill="currentColor" stroke="rgba(0,0,0,0.28)" stroke-width="0.6" stroke-linejoin="round"/>
@@ -1820,6 +2115,41 @@
         <path d="M6 58 H28" stroke="#c9d3dc" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
       </svg>
     </div>
+    <!-- Chủ đề "Đại dương" (chỉ hiện khi chọn nền Đại dương) -->
+    <div id="ocean" aria-hidden="true">
+      <div class="oc-ray" style="--x:10%;--w:70px;--dur:7s;--delay:-2s"></div>
+      <div class="oc-ray" style="--x:36%;--w:46px;--dur:9s;--delay:-5s"></div>
+      <div class="oc-ray" style="--x:60%;--w:80px;--dur:8s;--delay:-1s"></div>
+      <div class="oc-ray" style="--x:84%;--w:40px;--dur:6s;--delay:-4s"></div>
+      <div class="oc-bubble-lane" style="--x:8%;--dur:9s;--delay:-2s"><span class="oc-bubble" style="--s:6px"></span></div>
+      <div class="oc-bubble-lane" style="--x:19%;--dur:11s;--delay:-7s"><span class="oc-bubble" style="--s:9px"></span></div>
+      <div class="oc-bubble-lane" style="--x:33%;--dur:8s;--delay:-5s"><span class="oc-bubble" style="--s:5px"></span></div>
+      <div class="oc-bubble-lane" style="--x:47%;--dur:12s;--delay:-1s"><span class="oc-bubble" style="--s:8px"></span></div>
+      <div class="oc-bubble-lane" style="--x:61%;--dur:10s;--delay:-6s"><span class="oc-bubble" style="--s:6px"></span></div>
+      <div class="oc-bubble-lane" style="--x:74%;--dur:13s;--delay:-9s"><span class="oc-bubble" style="--s:10px"></span></div>
+      <div class="oc-bubble-lane" style="--x:86%;--dur:9s;--delay:-3s"><span class="oc-bubble" style="--s:7px"></span></div>
+      <div class="oc-bubble-lane" style="--x:94%;--dur:11s;--delay:-8s"><span class="oc-bubble" style="--s:5px"></span></div>
+      <svg class="oc-floor" viewBox="0 0 400 64" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="ocSand" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f3e0ad"/>
+            <stop offset="1" stop-color="#cfae6a"/>
+          </linearGradient>
+        </defs>
+        <path d="M0 30 C40 22 80 34 130 28 C180 22 220 36 270 30 C320 24 360 34 400 26 L400 64 L0 64 Z" fill="url(#ocSand)"/>
+        <ellipse cx="300" cy="34" rx="34" ry="16" fill="#7d8a96"/>
+        <ellipse cx="292" cy="28" rx="18" ry="7" fill="#9aa7b2" opacity="0.7"/>
+        <ellipse cx="80" cy="38" rx="16" ry="8" fill="#8a96a1"/>
+        <g fill="#b99556" opacity="0.7"><circle cx="40" cy="48" r="2"/><circle cx="150" cy="44" r="1.6"/><circle cx="210" cy="52" r="2.2"/><circle cx="350" cy="50" r="1.8"/><circle cx="250" cy="46" r="1.4"/></g>
+        <path d="M180 36 C176 26 184 18 178 8 M180 36 C186 28 192 24 196 14 M180 36 C172 30 166 26 164 18" fill="none" stroke="#ff7a8a" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <svg class="oc-weed" viewBox="0 0 26 100" preserveAspectRatio="none" style="--x:3%;--h:96px;--dur:4.2s;--delay:-1s"><path d="M13 100 C6 85 18 72 11 58 C5 46 17 34 11 20 C9 13 12 6 14 0 C17 8 16 15 18 22 C22 36 10 46 16 58 C22 70 10 84 17 100 Z" fill="#2fae5a" stroke="#1d7a3c" stroke-width="1"/></svg>
+      <svg class="oc-weed" viewBox="0 0 26 100" preserveAspectRatio="none" style="--x:10%;--h:66px;--dur:3.6s;--delay:-2s"><path d="M13 100 C6 85 18 72 11 58 C5 46 17 34 11 20 C9 13 12 6 14 0 C17 8 16 15 18 22 C22 36 10 46 16 58 C22 70 10 84 17 100 Z" fill="#45c16b" stroke="#25854a" stroke-width="1"/></svg>
+      <svg class="oc-weed" viewBox="0 0 26 100" preserveAspectRatio="none" style="--x:56%;--h:84px;--dur:4.8s;--delay:-3s"><path d="M13 100 C6 85 18 72 11 58 C5 46 17 34 11 20 C9 13 12 6 14 0 C17 8 16 15 18 22 C22 36 10 46 16 58 C22 70 10 84 17 100 Z" fill="#2fae5a" stroke="#1d7a3c" stroke-width="1"/></svg>
+      <svg class="oc-weed" viewBox="0 0 26 100" preserveAspectRatio="none" style="--x:80%;--h:110px;--dur:5.2s;--delay:-1.5s"><path d="M13 100 C6 85 18 72 11 58 C5 46 17 34 11 20 C9 13 12 6 14 0 C17 8 16 15 18 22 C22 36 10 46 16 58 C22 70 10 84 17 100 Z" fill="#3bb864" stroke="#20803f" stroke-width="1"/></svg>
+      <svg class="oc-weed" viewBox="0 0 26 100" preserveAspectRatio="none" style="--x:91%;--h:62px;--dur:3.8s;--delay:-2.5s"><path d="M13 100 C6 85 18 72 11 58 C5 46 17 34 11 20 C9 13 12 6 14 0 C17 8 16 15 18 22 C22 36 10 46 16 58 C22 70 10 84 17 100 Z" fill="#58c97a" stroke="#2c8e50" stroke-width="1"/></svg>
+      <div id="oc-creatures"></div>
+    </div>
     <div id="chat-box" class="bg-plain"></div>
     </div>
 
@@ -1887,8 +2217,8 @@
     const NOTIFY_SHOW_CONTENT = false;
     let lastBuzzTimestamp = localStorage.getItem('ios6_last_buzz') || '';
 
-    // 7 kiểu nền chat (2 kiểu cuối có chuyển động: "Núi rừng" chuyển mùa, "Hồ bơi")
-    const BG_MODES = ['bg-plain', 'bg-doodle', 'bg-dots', 'bg-grid', 'bg-stripes', 'bg-forest', 'bg-pool'];
+    // 8 kiểu nền chat (3 kiểu cuối có chuyển động: "Núi rừng" chuyển mùa, "Hồ bơi", "Đại dương" chạm được)
+    const BG_MODES = ['bg-plain', 'bg-doodle', 'bg-dots', 'bg-grid', 'bg-stripes', 'bg-forest', 'bg-pool', 'bg-ocean'];
     let currentBgIndex = parseInt(localStorage.getItem('ios6_bg_idx') || '0', 10);
 
     // Bộ Sticker "bựa" — CHỈ dùng emoji Unicode 6.0 (2010): Windows 7, 8, 8.1, 10 đều hiển thị được
@@ -2013,7 +2343,7 @@
     }
 
     // Đổi 5 kiểu hình nền
-    const BG_NAMES = ['Trơn', 'Họa tiết', 'Chấm bi', 'Ô kẻ', 'Sọc', 'Núi rừng 🌲', 'Hồ bơi 🏊'];
+    const BG_NAMES = ['Trơn', 'Họa tiết', 'Chấm bi', 'Ô kẻ', 'Sọc', 'Núi rừng 🌲', 'Hồ bơi 🏊', 'Đại dương 🐙'];
     function cycleBackground() {
       currentBgIndex = (currentBgIndex + 1) % BG_MODES.length;
       localStorage.setItem('ios6_bg_idx', String(currentBgIndex));
@@ -2028,7 +2358,9 @@
       const stage = document.getElementById('chat-stage');
       stage.classList.toggle('forest-on', mode === 'bg-forest');
       stage.classList.toggle('pool-on', mode === 'bg-pool');
-      stage.classList.toggle('scenery-on', mode === 'bg-forest' || mode === 'bg-pool');
+      stage.classList.toggle('ocean-on', mode === 'bg-ocean');
+      stage.classList.toggle('scenery-on', mode === 'bg-forest' || mode === 'bg-pool' || mode === 'bg-ocean');
+      if (mode === 'bg-ocean') startOcean(); else stopOcean();
     }
 
     // Khay Sticker
@@ -3048,6 +3380,175 @@
         fallback();
       }
     }
+
+    // ===== Chủ đề "Đại dương": sinh vật lang thang, chạm vào thì búng đi =====
+    // area 'sea' = vùng nước (top tính theo %), 'floor' = đáy cát (top tính bằng px từ đáy lên)
+    const OCEAN_CREATURES = [
+      { type: 'turtle',   vb: '0 0 60 50', w: 62, h: 52, area: 'sea', face: true },
+      { type: 'octopus',  vb: '0 0 50 50', w: 50, h: 50, area: 'sea' },
+      { type: 'jelly',    vb: '0 0 40 52', w: 36, h: 47, area: 'sea' },
+      { type: 'jelly',    vb: '0 0 40 52', w: 27, h: 35, area: 'sea' },
+      { type: 'puffer',   vb: '0 0 48 40', w: 46, h: 38, area: 'sea', face: true },
+      { type: 'seahorse', vb: '0 0 30 52', w: 28, h: 48, area: 'sea', face: true },
+      { type: 'fish',     vb: '0 0 30 18', w: 36, h: 22, area: 'sea', face: true, color: '#ff8c1a' },
+      { type: 'fish',     vb: '0 0 30 18', w: 30, h: 18, area: 'sea', face: true, color: '#3aa0ff' },
+      { type: 'fish',     vb: '0 0 30 18', w: 26, h: 16, area: 'sea', face: true, color: '#ff5a7a' },
+      { type: 'crab',     vb: '0 0 52 36', w: 50, h: 35, area: 'floor', face: false },
+      { type: 'starfish', vb: '0 0 40 40', w: 34, h: 34, area: 'floor' }
+    ];
+    let oceanBuilt = false;
+    let oceanTimer = null;
+    let oceanHintShown = false;
+    const oceanState = [];
+
+    function oceanRand(a, b) { return a + Math.random() * (b - a); }
+    function oceanArea(c) {
+      return c.area === 'floor'
+        ? { x0: 6, x1: 92, y0: 18, y1: 30 }     // y = khoảng cách (px) từ đáy lên
+        : { x0: 8, x1: 90, y0: 12, y1: 66 };    // y = % chiều cao
+    }
+    function oceanTop(s, y) {
+      return s.c.area === 'floor' ? `calc(100% - ${y.toFixed(1)}px)` : `${y.toFixed(1)}%`;
+    }
+
+    function buildOcean() {
+      const wrap = document.getElementById('oc-creatures');
+      OCEAN_CREATURES.forEach(c => {
+        const el = document.createElement('div');
+        el.className = 'oc-creature';
+        el.style.setProperty('--w', c.w + 'px');
+        el.style.setProperty('--h', c.h + 'px');
+        el.innerHTML = `<div class="oc-face"><div class="oc-spin"><div class="oc-body oc-idle-${c.type}" style="animation-delay:-${oceanRand(0, 3).toFixed(1)}s"><svg viewBox="${c.vb}"${c.color ? ` style="color:${c.color}"` : ''}><use href="#oc-${c.type}"/></svg></div></div></div>`;
+        wrap.appendChild(el);
+        const a = oceanArea(c);
+        const st = { c, el, face: el.firstElementChild, x: oceanRand(a.x0, a.x1), y: oceanRand(a.y0, a.y1), busy: false };
+        el.style.left = st.x.toFixed(1) + '%';
+        el.style.top = oceanTop(st, st.y);
+        if (c.face && Math.random() < 0.5) st.face.classList.add('flip');
+        oceanState.push(st);
+      });
+      oceanBuilt = true;
+    }
+
+    function moveOceanCreature(st, x, y, dur, ease) {
+      st.el.style.transition = `left ${dur}s ${ease}, top ${dur}s ${ease}`;
+      if (st.c.face && Math.abs(x - st.x) > 1) st.face.classList.toggle('flip', x < st.x);
+      st.x = x;
+      st.y = y;
+      st.el.style.left = x.toFixed(1) + '%';
+      st.el.style.top = oceanTop(st, y);
+    }
+
+    // Đi lang thang chầm chậm
+    function oceanWander() {
+      oceanState.forEach(st => {
+        if (st.busy) return;
+        if (st.c.type === 'starfish' && Math.random() < 0.75) return;   // sao biển lười, ít khi nhúc nhích
+        const a = oceanArea(st.c);
+        const x = Math.min(a.x1, Math.max(a.x0, st.x + oceanRand(-18, 18)));
+        const y = st.c.area === 'floor' ? st.y : Math.min(a.y1, Math.max(a.y0, st.y + oceanRand(-12, 12)));
+        moveOceanCreature(st, x, y, oceanRand(6, 9), 'ease-in-out');
+      });
+    }
+
+    function startOcean() {
+      if (!oceanBuilt) buildOcean();
+      if (!oceanTimer) {
+        setTimeout(oceanWander, 300);
+        oceanTimer = setInterval(() => { if (!document.hidden) oceanWander(); }, 7000);
+      }
+      if (!oceanHintShown) {
+        oceanHintShown = true;
+        setTimeout(() => showToast('Chạm vào các sinh vật biển để búng chúng đi! 🐙', 3500), 900);
+      }
+    }
+
+    function stopOcean() {
+      clearInterval(oceanTimer);
+      oceanTimer = null;
+    }
+
+    // Búng một con đi chỗ khác (xa chỗ cũ)
+    function flickCreature(st) {
+      const ocean = document.getElementById('ocean');
+      const r = st.el.getBoundingClientRect();
+      const o = ocean.getBoundingClientRect();
+      const splash = document.createElement('span');
+      splash.className = 'oc-splash';
+      splash.style.left = (r.left + r.width / 2 - o.left) + 'px';
+      splash.style.top = (r.top + r.height / 2 - o.top) + 'px';
+      ocean.appendChild(splash);
+      setTimeout(() => splash.remove(), 700);
+
+      const a = oceanArea(st.c);
+      let x, y, tries = 0;
+      do {
+        x = oceanRand(a.x0, a.x1);
+        y = st.c.area === 'floor' ? st.y : oceanRand(a.y0, a.y1);
+        tries++;
+      } while (Math.hypot(x - st.x, (y - st.y) * (st.c.area === 'floor' ? 0 : 1.4)) < 30 && tries < 25);
+
+      st.busy = true;
+      st.el.classList.remove('flicking');
+      void st.el.offsetWidth;
+      st.el.classList.add('flicking');
+      moveOceanCreature(st, x, y, 0.75, 'cubic-bezier(0.15, 0.85, 0.3, 1.15)');
+      playBloop();
+      setTimeout(() => {
+        st.busy = false;
+        st.el.classList.remove('flicking');
+      }, 800);
+    }
+
+    // Tìm sinh vật nằm dưới điểm chạm (sinh vật nằm sau khung chat nên phải tự dò)
+    function oceanHit(cx, cy) {
+      for (let i = oceanState.length - 1; i >= 0; i--) {
+        const r = oceanState[i].el.getBoundingClientRect();
+        if (cx >= r.left - 6 && cx <= r.right + 6 && cy >= r.top - 6 && cy <= r.bottom + 6) return oceanState[i];
+      }
+      return null;
+    }
+
+    function playBloop() {
+      try {
+        unlockChatAudio();
+        if (!chatAudioCtx) return;
+        const t = chatAudioCtx.currentTime;
+        const osc = chatAudioCtx.createOscillator();
+        const gain = chatAudioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(900, t);
+        osc.frequency.exponentialRampToValueAtTime(220, t + 0.16);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.14, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+        osc.connect(gain);
+        gain.connect(chatAudioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.22);
+      } catch (e) {}
+    }
+
+    (function setupOceanTouch() {
+      const box = document.getElementById('chat-box');
+      const stage = document.getElementById('chat-stage');
+      const SKIP = '.bubble, .msg-action-btn, .reaction-pill, .reply-quote, .msg-failed, .chat-img, button, a';
+      box.addEventListener('click', (e) => {
+        if (!stage.classList.contains('ocean-on') || e.target.closest(SKIP)) return;
+        const st = oceanHit(e.clientX, e.clientY);
+        if (st && !st.busy) flickCreature(st);
+      });
+      // Đổi con trỏ thành bàn tay khi rê chuột lên sinh vật
+      let raf = 0;
+      box.addEventListener('mousemove', (e) => {
+        if (!stage.classList.contains('ocean-on') || raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          const over = !e.target.closest(SKIP) && oceanHit(e.clientX, e.clientY);
+          box.style.cursor = over ? 'pointer' : '';
+        });
+      });
+    })();
 
     // ===== Khung thông báo ở góc màn hình =====
     function notifyPreview(raw) {

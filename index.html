@@ -1292,11 +1292,14 @@
     }
     .sticker-tabs {
       display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
       background: linear-gradient(180deg, #f7f9fc 0%, #dce2ec 100%);
       border-bottom: 1px solid #b4becd;
     }
     .sticker-tab {
-      flex: 1;
+      flex: 1 0 auto;
+      white-space: nowrap;
       padding: 7px 4px;
       border: none;
       background: transparent;
@@ -1339,6 +1342,23 @@
     .tray-item span {
       font-size: 30px;
       line-height: 1.1;
+    }
+    .tray-item.combo span {
+      font-size: 22px;
+      letter-spacing: -2px;
+    }
+    #sticker-grid.kaomoji-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .tray-item.kaomoji span {
+      font-size: 14px;
+      font-weight: 600;
+      color: #2c3a4f;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      font-family: "Segoe UI", "Segoe UI Symbol", "Meiryo", "MS Gothic", "Nirmala UI", "Tunga", "Euphemia", sans-serif;
     }
     .tray-item small {
       display: none !important;
@@ -2372,6 +2392,8 @@
         <button class="sticker-tab" onclick="switchStickerTab('work', this)">Công sở</button>
         <button class="sticker-tab" onclick="switchStickerTab('pet', this)">Thú bựa</button>
         <button class="sticker-tab" onclick="switchStickerTab('party', this)">Nhậu</button>
+        <button class="sticker-tab" onclick="switchStickerTab('combo', this)">Combo</button>
+        <button class="sticker-tab" onclick="switchStickerTab('kaomoji', this)">Mặt chữ</button>
         <button class="sticker-tab" onclick="switchStickerTab('xmas', this)">Noel</button>
       </div>
       <div id="sticker-grid"></div>
@@ -2437,48 +2459,142 @@
     // Bộ Sticker "bựa" — CHỈ dùng emoji Unicode 6.0 (2010): Windows 7, 8, 8.1, 10 đều hiển thị được
     const STICKER_PACKS = {
       meme: [
-        { icon: '💩', label: 'Cục cưng' },
-        { icon: '😂', label: 'Cười té ghế' },
-        { icon: '😜', label: 'Lêu lêu' },
-        { icon: '😝', label: 'Nhe lưỡi trêu' },
-        { icon: '😏', label: 'Nhếch mép' },
-        { icon: '😈', label: 'Ý đồ đen tối' },
-        { icon: '🌚', label: 'Mặt dày' },
-        { icon: '🙈', label: 'Không thấy gì hết' },
-        { icon: '🙊', label: 'Lỡ mồm' },
-        { icon: '💨', label: 'Xì hơi chuồn' },
-        { icon: '😱', label: 'Hú hồn' },
-        { icon: '💀', label: 'Chết cười' }
+        { icon: '💩', label: 'Cục cưng'},
+        { icon: '😂', label: 'Cười té ghế'},
+        { icon: '😭', label: 'Khóc thét'},
+        { icon: '😜', label: 'Lêu lêu'},
+        { icon: '😝', label: 'Nhe lưỡi trêu'},
+        { icon: '😏', label: 'Nhếch mép'},
+        { icon: '😒', label: 'Khinh bỉ'},
+        { icon: '😈', label: 'Ý đồ đen tối'},
+        { icon: '😇', label: 'Ngây thơ vô số tội'},
+        { icon: '🌚', label: 'Mặt dày'},
+        { icon: '🗿', label: 'Mặt đá, không cảm xúc'},
+        { icon: '😎', label: 'Ngầu lòi'},
+        { icon: '😳', label: 'Ngượng chín mặt'},
+        { icon: '😩', label: 'Mệt mỏi với đời'},
+        { icon: '😓', label: 'Toát mồ hôi hột'},
+        { icon: '😷', label: 'Thôi im luôn'},
+        { icon: '🙈', label: 'Không thấy gì hết'},
+        { icon: '🙊', label: 'Lỡ mồm'},
+        { icon: '👻', label: 'Hù!'},
+        { icon: '👽', label: 'Người ngoài hành tinh'},
+        { icon: '🙅', label: 'Không là không'},
+        { icon: '💁', label: 'Kệ tui'},
+        { icon: '🙇', label: 'Con xin lỗi'},
+        { icon: '👊', label: 'Đấm phát'},
+        { icon: '💢', label: 'Cáu rồi đó'},
+        { icon: '💯', label: 'Chuẩn không cần chỉnh'},
+        { icon: '🆘', label: 'Cứu tui'},
+        { icon: '💨', label: 'Xì hơi chuồn'},
+        { icon: '😱', label: 'Hú hồn'},
+        { icon: '💀', label: 'Chết cười'}
       ],
       work: [
-        { icon: '💤', label: 'Ngủ gật' },
-        { icon: '💸', label: 'Lương bay màu' },
-        { icon: '😵', label: 'Tiền đình' },
-        { icon: '😤', label: 'Tức anh ách' },
-        { icon: '🔥', label: 'Cháy deadline' },
-        { icon: '🙏', label: 'Lạy sếp' },
-        { icon: '🏃', label: 'Tan làm chạy' },
-        { icon: '🚽', label: 'Trốn việc trong WC' }
+        { icon: '💤', label: 'Ngủ gật'},
+        { icon: '😪', label: 'Buồn ngủ díp mắt'},
+        { icon: '☕', label: 'Cà phê sống còn'},
+        { icon: '💸', label: 'Lương bay màu'},
+        { icon: '📉', label: 'Lỗ sấp mặt'},
+        { icon: '😵', label: 'Tiền đình'},
+        { icon: '😤', label: 'Tức anh ách'},
+        { icon: '🔥', label: 'Cháy deadline'},
+        { icon: '⏰', label: 'Trễ giờ rồi'},
+        { icon: '📞', label: 'Sếp gọi kìa'},
+        { icon: '📝', label: 'Viết báo cáo'},
+        { icon: '💻', label: 'Tăng ca'},
+        { icon: '🙋', label: 'Em xin phát biểu'},
+        { icon: '🐢', label: 'Duyệt chậm như rùa'},
+        { icon: '🚀', label: 'Duyệt cái một'},
+        { icon: '🙏', label: 'Lạy sếp'},
+        { icon: '💆', label: 'Xả stress'},
+        { icon: '🏃', label: 'Tan làm chạy'},
+        { icon: '🚽', label: 'Trốn việc trong WC'},
+        { icon: '🆓', label: 'Hôm nay nghỉ'}
       ],
       pet: [
-        { icon: '🐷', label: 'Ăn rồi ngủ' },
-        { icon: '🐽', label: 'Mũi heo' },
-        { icon: '🐸', label: 'Ếch ngồi đáy giếng' },
-        { icon: '🐒', label: 'Khỉ gió' },
-        { icon: '🐔', label: 'Gà mờ' },
-        { icon: '🐌', label: 'Chậm như sên' },
-        { icon: '🐍', label: 'Thâm như rắn' },
-        { icon: '🙉', label: 'Bịt tai không nghe' }
+        { icon: '🐷', label: 'Ăn rồi ngủ'},
+        { icon: '🐽', label: 'Mũi heo'},
+        { icon: '🐸', label: 'Ếch ngồi đáy giếng'},
+        { icon: '🐒', label: 'Khỉ gió'},
+        { icon: '🐵', label: 'Khỉ con láu cá'},
+        { icon: '🐔', label: 'Gà mờ'},
+        { icon: '🐥', label: 'Gà bông'},
+        { icon: '🐌', label: 'Chậm như sên'},
+        { icon: '🐍', label: 'Thâm như rắn'},
+        { icon: '🐱', label: 'Hoàng thượng'},
+        { icon: '😹', label: 'Mèo cười'},
+        { icon: '😼', label: 'Mèo gian'},
+        { icon: '🙀', label: 'Mèo hết hồn'},
+        { icon: '😿', label: 'Mèo khóc'},
+        { icon: '🐼', label: 'Lười như gấu trúc'},
+        { icon: '🐧', label: 'Cánh cụt lạch bạch'},
+        { icon: '🐙', label: 'Tám tay vẫn không kịp'},
+        { icon: '🐊', label: 'Cá sấu nước mắt'},
+        { icon: '🐛', label: 'Sâu lười'},
+        { icon: '🙉', label: 'Bịt tai không nghe'}
       ],
       party: [
-        { icon: '🍺', label: 'Dô!' },
-        { icon: '🍻', label: 'Trăm phần trăm' },
-        { icon: '🍗', label: 'Đùi gà' },
-        { icon: '💃', label: 'Lắc lư' },
-        { icon: '🎉', label: 'Quẩy lên' },
-        { icon: '🌝', label: 'Say mặt trăng' },
-        { icon: '💔', label: 'Thất tình' },
-        { icon: '🎂', label: 'Sinh nhật' }
+        { icon: '🍺', label: 'Dô!'},
+        { icon: '🍻', label: 'Trăm phần trăm'},
+        { icon: '🍶', label: 'Rượu đế'},
+        { icon: '🍷', label: 'Sang chảnh'},
+        { icon: '🍸', label: 'Cocktail'},
+        { icon: '🍗', label: 'Đùi gà'},
+        { icon: '🍢', label: 'Xiên que'},
+        { icon: '🍜', label: 'Mì gói cuối tháng'},
+        { icon: '🍌', label: 'Chuối'},
+        { icon: '🎤', label: 'Hát karaoke'},
+        { icon: '🎸', label: 'Quẩy guitar'},
+        { icon: '🎲', label: 'Lắc bầu cua'},
+        { icon: '💃', label: 'Lắc lư'},
+        { icon: '🎉', label: 'Quẩy lên'},
+        { icon: '🌝', label: 'Say mặt trăng'},
+        { icon: '💔', label: 'Thất tình'},
+        { icon: '🎂', label: 'Sinh nhật'},
+        { icon: '🚑', label: 'Gọi xe cấp cứu'}
+      ],
+      combo: [
+        { icon: '🙈🙉🙊', label: 'Không thấy, không nghe, không nói'},
+        { icon: '😂👉', label: 'Chỉ mặt cười'},
+        { icon: '👀☕', label: 'Ngồi hóng drama'},
+        { icon: '🐸☕', label: 'Kệ đời, uống trà'},
+        { icon: '🔪😊', label: 'Cười mà rùng mình'},
+        { icon: '💀💀💀', label: 'Chết cười x3'},
+        { icon: '😭💔', label: 'Khóc ròng'},
+        { icon: '🙏🙏🙏', label: 'Lạy cả nón'},
+        { icon: '🏃💨', label: 'Chạy mất dép'},
+        { icon: '😈🔥', label: 'Bày trò'},
+        { icon: '💩👑', label: 'Vua phá'},
+        { icon: '🐷💤', label: 'Ăn xong ngủ'},
+        { icon: '💸💸💸', label: 'Tiền đi đâu hết'},
+        { icon: '😱📉', label: 'Hết tiền rồi'},
+        { icon: '🍜😋', label: 'Mì gói cuối tháng ngon'},
+        { icon: '😴📚', label: 'Học là ngủ'},
+        { icon: '💪😤', label: 'Gồng lên'},
+        { icon: '🚑💀', label: 'Gọi cấp cứu gấp'},
+        { icon: '🙈💕', label: 'Ngại quá à'},
+        { icon: '🎯😎', label: 'Trúng phóc'},
+        { icon: '👻👻', label: 'Ma nhập'},
+        { icon: '🍺🍺🍺', label: 'Hết mình đi'}
+      ],
+      kaomoji: [
+        { icon: "¯\\_(ツ)_/¯", label: "Kệ đi", text: true },
+        { icon: "(╯°□°)╯︵ ┻━┻", label: "Lật bàn", text: true },
+        { icon: "┬─┬ノ( º _ ºノ)", label: "Dựng lại bàn", text: true },
+        { icon: "(•_•) ( •_•)>⌐■-■ (⌐■_■)", label: "Đeo kính ngầu", text: true },
+        { icon: "ಠ_ಠ", label: "Nhìn đểu", text: true },
+        { icon: "(¬_¬)", label: "Nghi lắm nha", text: true },
+        { icon: "(ノ°▽°)ノ", label: "Hú hú", text: true },
+        { icon: "ᕦ(ò_óˇ)ᕤ", label: "Gồng cơ", text: true },
+        { icon: "(ʘ‿ʘ)", label: "Đơ người", text: true },
+        { icon: "(╥﹏╥)", label: "Khóc như mưa", text: true },
+        { icon: "(╬ Ò﹏Ó)", label: "Điên tiết", text: true },
+        { icon: "(っ˘ڡ˘ς)", label: "Ngon quá", text: true },
+        { icon: "(づ｡◕‿‿◕｡)づ", label: "Ôm cái nào", text: true },
+        { icon: "(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧", label: "Biến hình", text: true },
+        { icon: "♪~ ᕕ(ᐛ)ᕗ", label: "Đi chơi thôi", text: true },
+        { icon: "( ˘▽˘)っ♨", label: "Uống trà chill", text: true }
       ],
       xmas: [
         { icon: '🎄', label: 'Cây thông Noel' },
@@ -2593,11 +2709,25 @@
     function renderStickerGrid(packKey) {
       const grid = document.getElementById('sticker-grid');
       const list = STICKER_PACKS[packKey] || [];
-      grid.innerHTML = list.map(item => `
-        <button class="tray-item" title="${item.label}" onclick="sendSticker('${item.icon}')">
-          <span>${item.icon}</span>
+      grid.classList.toggle('kaomoji-grid', packKey === 'kaomoji');
+      grid.innerHTML = list.map((item, i) => `
+        <button class="tray-item${item.text ? ' kaomoji' : ''}${[...item.icon].length > 2 && !item.text ? ' combo' : ''}" title="${escapeHtml(item.label)}" data-i="${i}">
+          <span>${escapeHtml(item.icon)}</span>
         </button>
       `).join('');
+      // Gắn sự kiện bằng chỉ số để các ký tự như \ ' trong mặt chữ không làm hỏng code
+      grid.querySelectorAll('.tray-item').forEach(btn => {
+        btn.onclick = () => {
+          const item = list[+btn.dataset.i];
+          if (item.text) {
+            // Mặt chữ gửi như tin nhắn chữ bình thường
+            sendRawMessage(item.icon);
+            document.getElementById('sticker-tray').classList.remove('open');
+          } else {
+            sendSticker(item.icon);
+          }
+        };
+      });
     }
 
     function sendSticker(icon) {

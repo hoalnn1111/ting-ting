@@ -920,8 +920,8 @@
     }
 
     /* ===== Họa tiết sống động trong bubble =====
-       Bubble xanh (gửi đi): dải cành thông Noel + quả châu treo đung đưa, lấp lánh, thỉnh thoảng rơi.
-       Bubble xám (nhận được): kẹo bánh Noel lơ lửng xoay nhẹ + cốm đường rơi.
+       Bubble xanh (gửi đi): quả châu Noel lấp lánh, rơi chầm chậm + đốm sáng nhấp nháy.
+       Bubble xám (nhận được): kẹo bánh Noel rơi dần xuống, vừa rơi vừa xoay + cốm đường rơi.
        Nằm giữa lớp nền và dải gloss, dưới chữ; bị cắt gọn theo hình bubble.
        Chỉ chuyển động khi bubble đang hiện trên màn hình để không tốn máy. */
     .bubble-fx {
@@ -953,49 +953,44 @@
       to { transform: translateX(calc(100% + 68px)); }
     }
 
-    /* Cành thông chạy dọc mép trên bubble xanh */
-    .fx-garland {
+    /* Làn rơi chậm (dùng chung cho quả châu & kẹo bánh) */
+    .fx-drift-lane {
       position: absolute;
-      top: 1px;
-      left: 0;
-      right: 0;
-      height: 12px;
-      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M0 6 C9 9 27 9 36 6' fill='none' stroke='%231e6b34' stroke-width='3'/%3E%3Cg stroke='%232e8b47' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M2 6 L0 1 M5 7 L4 12 M8 7 L7 2 M11 8 L11 13 M14 8 L14 3 M17 8 L18 13 M20 8 L21 3 M23 8 L25 12 M26 7 L28 2 M29 7 L31 12 M32 6 L34 1 M35 6 L36 11'/%3E%3C/g%3E%3Cg stroke='%2349a85e' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M3.5 7 L2 11 M9.5 8 L10 3 M15.5 8 L16 12 M21.5 8 L23 3 M27.5 7 L29 11 M33.5 6 L35 2'/%3E%3C/g%3E%3Ccircle cx='12.5' cy='9' r='1.4' fill='%23e63946'/%3E%3Ccircle cx='14.2' cy='10.2' r='1.2' fill='%23e63946'/%3E%3Ccircle cx='30' cy='8.4' r='1.2' fill='%23e63946'/%3E%3C/svg%3E") repeat-x 0 0 / 31px 12px;
-      filter: drop-shadow(0 1px 1px rgba(0, 40, 0, 0.35));
-    }
-    /* Quả châu treo lủng lẳng, đung đưa như con lắc */
-    .fx-bauble {
-      position: absolute;
-      top: 7px;
+      top: -26px;
       left: var(--x, 50%);
-      width: var(--s, 12px);
-      transform-origin: 50% 0;
-      opacity: 0.92;
-      animation: baubleSwing var(--dur, 2.4s) ease-in-out infinite alternate;
+      width: 22px;
+      height: 100%;
+      animation: driftFall var(--dur, 8s) linear infinite;
       animation-delay: var(--delay, 0s);
     }
-    .fx-string {
-      display: block;
-      width: 1px;
-      height: var(--len, 6px);
-      margin: 0 auto;
-      background: rgba(140, 105, 20, 0.85);
+    @keyframes driftFall {
+      0% { transform: translateY(0); opacity: 0; }
+      10% { opacity: 1; }
+      88% { opacity: 1; }
+      100% { transform: translateY(calc(100% + 52px)); opacity: 0; }
     }
+    /* Đung đưa qua lại khi rơi */
+    .fx-sway {
+      display: block;
+      animation: driftSway var(--sw, 2.6s) ease-in-out infinite alternate;
+    }
+    @keyframes driftSway {
+      from { transform: translateX(-4px) rotate(-16deg); }
+      to { transform: translateX(5px) rotate(16deg); }
+    }
+
+    /* Quả châu */
     .fx-ball-wrap {
       position: relative;
       display: block;
+      width: var(--s, 12px);
     }
     .fx-ball {
       display: block;
       width: var(--s, 12px);
       height: var(--h, 15px);
-      margin-top: -1px;
       animation: baubleGlow var(--g, 2.2s) ease-in-out infinite;
       animation-delay: var(--gd, 0s);
-    }
-    @keyframes baubleSwing {
-      from { transform: rotate(-13deg); }
-      to { transform: rotate(13deg); }
     }
     /* Lấp lánh: quả châu sáng bừng rồi dịu lại */
     @keyframes baubleGlow {
@@ -1005,8 +1000,8 @@
     /* Tia sáng 4 cánh nháy trên mặt quả châu */
     .fx-glint {
       position: absolute;
-      left: 8%;
-      top: 22%;
+      left: 6%;
+      top: 26%;
       width: 8px;
       height: 8px;
       opacity: 0;
@@ -1018,34 +1013,7 @@
       45% { transform: scale(1.15) rotate(45deg); opacity: 1; }
       65% { transform: scale(0.8) rotate(70deg); opacity: 0.8; }
     }
-    /* Quả châu nhỏ rơi lấm tấm: rơi xoay lộn rồi biến mất, nghỉ một lúc lại rơi */
-    .fx-fall-lane {
-      position: absolute;
-      top: 6px;
-      left: var(--x, 50%);
-      width: 12px;
-      height: 100%;
-      animation: baubleFall var(--dur, 7s) cubic-bezier(0.45, 0, 0.9, 0.7) infinite;
-      animation-delay: var(--delay, 0s);
-    }
-    @keyframes baubleFall {
-      0% { transform: translateY(0); opacity: 0; }
-      5% { opacity: 1; }
-      52% { transform: translateY(calc(100% + 16px)); opacity: 1; }
-      53%, 100% { transform: translateY(calc(100% + 16px)); opacity: 0; }
-    }
-    .fx-fall-ball {
-      display: block;
-      width: var(--s, 9px);
-      height: var(--h, 11px);
-      animation: fallTumble 1.4s linear infinite, baubleGlow 1.2s ease-in-out infinite;
-    }
-    @keyframes fallTumble {
-      from { transform: translateX(-2px) rotate(0deg); }
-      50% { transform: translateX(3px) rotate(180deg); }
-      to { transform: translateX(-2px) rotate(360deg); }
-    }
-    /* Đốm sáng lấp lánh quanh bubble */
+    /* Đốm sáng lấp lánh rải rác */
     .fx-spark {
       position: absolute;
       left: var(--x, 50%);
@@ -1057,23 +1025,22 @@
       animation-delay: var(--delay, 0s);
     }
 
-    /* Kẹo bánh Noel lơ lửng, xoay nhẹ */
+    /* Kẹo bánh: vừa rơi vừa xoay chậm */
     .fx-candy {
-      position: absolute;
-      left: var(--x, 50%);
-      top: var(--y, 40%);
+      display: block;
       width: var(--w, 14px);
       height: var(--h, 14px);
-      display: block;
-      opacity: 0.88;
+      opacity: 0.9;
       filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.22));
-      animation: candyFloat var(--dur, 3s) ease-in-out infinite alternate;
-      animation-delay: var(--delay, 0s);
+      animation: candySpin var(--sp, 6s) linear infinite;
     }
-    @keyframes candyFloat {
-      from { transform: translateY(2px) rotate(-14deg); }
-      to { transform: translateY(-3px) rotate(14deg); }
+    .fx-candy.ccw {
+      animation-direction: reverse;
     }
+    @keyframes candySpin {
+      to { transform: rotate(360deg); }
+    }
+
     /* Cốm đường rơi lấm tấm */
     .fx-sprinkle-lane {
       position: absolute;
@@ -1103,11 +1070,10 @@
     }
 
     /* Bubble đang khuất khỏi màn hình -> tạm dừng chuyển động */
-    .bubble-fx.paused .fx-bauble,
+    .bubble-fx.paused .fx-drift-lane,
+    .bubble-fx.paused .fx-sway,
     .bubble-fx.paused .fx-ball,
     .bubble-fx.paused .fx-glint,
-    .bubble-fx.paused .fx-fall-lane,
-    .bubble-fx.paused .fx-fall-ball,
     .bubble-fx.paused .fx-spark,
     .bubble-fx.paused .fx-candy,
     .bubble-fx.paused .fx-sprinkle-lane,
@@ -1115,8 +1081,9 @@
       animation-play-state: paused;
     }
     @media (prefers-reduced-motion: reduce) {
-      .fx-bauble, .fx-ball, .fx-glint, .fx-fall-lane, .fx-fall-ball, .fx-spark, .fx-candy, .fx-sprinkle-lane, .fx-sprinkle { animation: none !important; }
-      .fx-fall-lane, .fx-spark { display: none; }
+      .fx-drift-lane, .fx-sway, .fx-ball, .fx-glint, .fx-spark, .fx-candy, .fx-sprinkle-lane, .fx-sprinkle { animation: none !important; }
+      .fx-drift-lane { transform: translateY(45%); }
+      .fx-spark, .fx-sprinkle-lane { display: none; }
       .fx-lane { transform: translateX(55%); }
       .fx-sprinkle-lane { display: none; }
     }
@@ -2944,36 +2911,28 @@
       };
     }
 
-    // Bubble xanh: dải cành thông + 4 quả châu treo đung đưa & lấp lánh
-    //              + 2 quả châu nhỏ thỉnh thoảng rơi + đốm sáng lấp lánh
+    // Bubble xanh: 5 quả châu nhiều màu lấp lánh, rơi chầm chậm nối tiếp nhau + đốm sáng nhấp nháy
     const BAUBLE_COLORS = ['#e63946', '#ffc928', '#2b7de9', '#c7ced6', '#9b59d0', '#ff7ab6'];
     function baubleLayerHtml(id) {
       const rnd = seededRandom('bauble' + id);
-      const pick = () => BAUBLE_COLORS[Math.floor(rnd() * BAUBLE_COLORS.length)];
-      let html = '<span class="fx-garland"></span>';
-      // quả châu treo
-      for (let i = 0; i < 4; i++) {
-        const isDrop = rnd() > 0.6;
-        const size = Math.round(10 + rnd() * 4);
+      let html = '';
+      const n = 5;
+      for (let i = 0; i < n; i++) {
+        const isDrop = rnd() > 0.65;
+        const size = Math.round(9 + rnd() * 5);
         const height = Math.round(size * (isDrop ? 1.4 : 1.2));
-        const d = 1.9 + rnd() * 1.4;
-        const g = 1.6 + rnd() * 1.6;
-        html += `<span class="fx-bauble" style="--x:${Math.round(6 + i * 24 + rnd() * 12)}%;--s:${size}px;--len:${Math.round(3 + rnd() * 7)}px;--dur:${d.toFixed(1)}s;--delay:-${(rnd() * d).toFixed(1)}s;--g:${g.toFixed(1)}s;--gd:-${(rnd() * g).toFixed(1)}s">` +
-          `<span class="fx-string"></span><span class="fx-ball-wrap">` +
-          `<svg class="fx-ball" viewBox="${isDrop ? '0 0 20 28' : '0 0 20 24'}" style="color:${pick()};--h:${height}px"><use href="#fx-${isDrop ? 'drop' : 'bauble'}"/></svg>` +
-          `<svg class="fx-glint" viewBox="0 0 12 12"><use href="#fx-glint"/></svg></span></span>`;
+        const color = BAUBLE_COLORS[Math.floor(rnd() * BAUBLE_COLORS.length)];
+        const dur = 7 + rnd() * 3.5;
+        const delay = ((i + rnd() * 0.6) / n) * dur;       // rải đều để lúc nào cũng có quả đang rơi
+        const g = 1.4 + rnd() * 1.6;
+        html += `<span class="fx-drift-lane" style="--x:${Math.round(4 + i * 19 + rnd() * 9)}%;--dur:${dur.toFixed(1)}s;--delay:-${delay.toFixed(1)}s">` +
+          `<span class="fx-sway" style="--sw:${(2 + rnd() * 1.6).toFixed(1)}s"><span class="fx-ball-wrap" style="--s:${size}px;--g:${g.toFixed(1)}s;--gd:-${(rnd() * g).toFixed(1)}s">` +
+          `<svg class="fx-ball" viewBox="${isDrop ? '0 0 20 28' : '0 0 20 24'}" style="color:${color};--h:${height}px"><use href="#fx-${isDrop ? 'drop' : 'bauble'}"/></svg>` +
+          `<svg class="fx-glint" viewBox="0 0 12 12"><use href="#fx-glint"/></svg></span></span></span>`;
       }
-      // quả châu nhỏ rơi lấm tấm
-      for (let i = 0; i < 2; i++) {
-        const size = Math.round(7 + rnd() * 3);
-        const d = 5.5 + rnd() * 4;
-        html += `<span class="fx-fall-lane" style="--x:${Math.round(15 + i * 45 + rnd() * 25)}%;--dur:${d.toFixed(1)}s;--delay:-${(rnd() * d * 0.4 + i * d * 0.5).toFixed(1)}s">` +
-          `<svg class="fx-fall-ball" viewBox="0 0 20 24" style="color:${pick()};--s:${size}px;--h:${Math.round(size * 1.2)}px"><use href="#fx-bauble"/></svg></span>`;
-      }
-      // đốm sáng lấp lánh
       for (let i = 0; i < 3; i++) {
         const d = 1.8 + rnd() * 1.8;
-        html += `<svg class="fx-spark" viewBox="0 0 12 12" style="--x:${Math.round(8 + i * 30 + rnd() * 18)}%;--y:${Math.round(35 + rnd() * 50)}%;--s:${(6 + rnd() * 4).toFixed(1)}px;--dur:${d.toFixed(1)}s;--delay:-${(rnd() * d).toFixed(1)}s"><use href="#fx-glint"/></svg>`;
+        html += `<svg class="fx-spark" viewBox="0 0 12 12" style="--x:${Math.round(8 + i * 30 + rnd() * 18)}%;--y:${Math.round(20 + rnd() * 60)}%;--s:${(6 + rnd() * 4).toFixed(1)}px;--dur:${d.toFixed(1)}s;--delay:-${(rnd() * d).toFixed(1)}s"><use href="#fx-glint"/></svg>`;
       }
       return `<span class="bubble-fx paused">${html}</span>`;
     }
@@ -2987,15 +2946,20 @@
       { id: 'cookie', vb: '0 0 22 22', w: [13, 16], ratio: 1 }
     ];
     const SPRINKLE_COLORS = ['#e63946', '#2fa84f', '#ffc928', '#2b7de9', '#ff7ab6'];
+    // Bubble xám: 4 món kẹo bánh khác nhau rơi dần xuống (so le, không thành hàng) + cốm đường
     function candyLayerHtml(id) {
       const rnd = seededRandom('candy' + id);
       const start = Math.floor(rnd() * CANDY_TYPES.length);
       let candies = '';
-      for (let i = 0; i < 3; i++) {
+      const n = 4;
+      for (let i = 0; i < n; i++) {
         const t = CANDY_TYPES[(start + i * 2) % CANDY_TYPES.length];
         const w = Math.round(t.w[0] + rnd() * (t.w[1] - t.w[0]));
-        const d = 2.4 + rnd() * 2;
-        candies += `<svg class="fx-candy" viewBox="${t.vb}" style="--x:${Math.round(4 + i * 31 + rnd() * 16)}%;--y:${Math.round(12 + rnd() * 45)}%;--w:${w}px;--h:${Math.round(w * t.ratio)}px;--dur:${d.toFixed(1)}s;--delay:-${(rnd() * d).toFixed(1)}s"><use href="#fx-${t.id}"/></svg>`;
+        const dur = 8 + rnd() * 4;
+        const delay = ((i + rnd() * 0.6) / n) * dur;
+        candies += `<span class="fx-drift-lane" style="--x:${Math.round(4 + i * 23 + rnd() * 12)}%;--dur:${dur.toFixed(1)}s;--delay:-${delay.toFixed(1)}s">` +
+          `<span class="fx-sway" style="--sw:${(2.2 + rnd() * 1.6).toFixed(1)}s">` +
+          `<svg class="fx-candy${rnd() > 0.5 ? ' ccw' : ''}" viewBox="${t.vb}" style="--w:${w}px;--h:${Math.round(w * t.ratio)}px;--sp:${(5 + rnd() * 4).toFixed(1)}s"><use href="#fx-${t.id}"/></svg></span></span>`;
       }
       let sprinkles = '';
       for (let i = 0; i < 4; i++) {

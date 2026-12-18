@@ -760,6 +760,54 @@
     @keyframes xmStarGlow { 0%, 100% { transform: scale(0.88); } 50% { transform: scale(1.15); } }
     .xm-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: #f3dde0; }
 
+    /* ===== Chủ đề "Lấp lánh": nền trơn + bông tuyết, quả châu, hộp quà ẩn hiện ===== */
+    #chat-box.bg-glitter { background: transparent; }
+    #glitter-bg {
+      position: absolute; inset: 0; overflow: hidden; display: none; pointer-events: none;
+      background: #dbe2ed;
+    }
+    .chat-stage.glitter-on #glitter-bg { display: block; }
+    .gl-item {
+      position: absolute; left: var(--x, 50%); top: var(--y, 50%);
+      width: var(--s, 30px); height: var(--s, 30px); margin: calc(var(--s, 30px) / -2) 0 0 calc(var(--s, 30px) / -2);
+      opacity: 0;
+      animation-duration: var(--dur, 6s); animation-delay: var(--delay, 0s);
+      animation-iteration-count: infinite; animation-timing-function: ease-in-out;
+    }
+    .gl-item > svg.gl-art { width: 100%; height: 100%; display: block; overflow: visible; }
+    /* Bông tuyết: nhỏ → lớn rồi tan */
+    .gl-flake { animation-name: glFlake; color: #ffffff; filter: drop-shadow(0 0 2px rgba(120, 140, 175, 0.55)); }
+    @keyframes glFlake {
+      0% { opacity: 0; transform: scale(0.15) rotate(0deg); }
+      20% { opacity: 0.95; }
+      70% { opacity: 0.9; transform: scale(1) rotate(45deg); }
+      100% { opacity: 0; transform: scale(1.15) rotate(70deg); }
+    }
+    /* Quả châu: hiện ra, nhấp nháy, rồi ẩn */
+    .gl-ball { animation-name: glPop; filter: drop-shadow(0 2px 3px rgba(60, 80, 120, 0.25)); }
+    .gl-gift { animation-name: glPop; filter: drop-shadow(0 2px 3px rgba(60, 80, 120, 0.25)); }
+    @keyframes glPop {
+      0% { opacity: 0; transform: scale(0.4); }
+      15% { opacity: 1; transform: scale(1.06); }
+      22% { transform: scale(1); }
+      80% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.7); }
+    }
+    .gl-ball > svg.gl-art, .gl-gift > svg.gl-art { animation: glTwinkle 1.4s ease-in-out infinite; animation-delay: var(--tw, 0s); }
+    @keyframes glTwinkle {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.25) saturate(1.15); }
+    }
+    .gl-spark {
+      position: absolute; width: 34%; height: 34%; max-width: 13px; max-height: 13px; overflow: visible; left: var(--sx, 70%); top: var(--sy, 0%);
+      animation: glSpark 1.6s ease-in-out infinite; animation-delay: var(--sd, 0s);
+    }
+    .gl-item > svg.gl-spark { animation: glSpark 1.6s ease-in-out infinite; animation-delay: var(--sd, 0s); }
+    @keyframes glSpark {
+      0%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1) rotate(45deg); }
+    }
+
     /* Chữ phụ (tên, giờ) đổi sang sáng để đọc được trên nền phong cảnh */
     .chat-stage.scenery-on .sender-name,
     .chat-stage.scenery-on .msg-time {
@@ -778,6 +826,9 @@
       .oc-bubble-lane { display: none; }
       .xm-bulb, .xm-snow-lane, .xm-flake, .xm-star, .xm-tree { animation: none !important; }
       .xm-tree { transform: translateX(-50%); }
+      .gl-item, .gl-item > svg.gl-art, .gl-item > svg.gl-spark { animation: none !important; }
+      .gl-item { opacity: 0.8; }
+      .gl-spark { opacity: 0; }
       .xm-snow-lane { display: none; }
       .pool-ring, .pool-glint { display: none; }
       .sc-fall, .sc-birds, .sc-tree-snow { display: none; }
@@ -2221,6 +2272,17 @@
         <path d="M6 58 H28" stroke="#c9d3dc" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
       </svg>
     </div>
+    <!-- Chủ đề "Lấp lánh" (chỉ hiện khi chọn nền Lấp lánh) -->
+    <div id="glitter-bg" aria-hidden="true">
+      <svg width="0" height="0" style="position:absolute"><defs>
+        <symbol id="gl-flake" viewBox="-20 -20 40 40"><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"><g id="gl-arm"><path d="M0 0 V-17 M0 -11 L-5 -15 M0 -11 L5 -15 M0 -5 L-4 -8 M0 -5 L4 -8"/></g><use href="#gl-arm" transform="rotate(60)"/><use href="#gl-arm" transform="rotate(120)"/><use href="#gl-arm" transform="rotate(180)"/><use href="#gl-arm" transform="rotate(240)"/><use href="#gl-arm" transform="rotate(300)"/></g><circle r="2.6" fill="currentColor"/></symbol>
+        <radialGradient id="gl-shine" cx="0.35" cy="0.35" r="0.7"><stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="0.35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.18"/></radialGradient>
+        <symbol id="gl-ball" viewBox="0 0 40 46"><rect x="16" y="2" width="8" height="6" rx="1.5" fill="#c9cfd8"/><path d="M18 2 Q20 -2 22 2" stroke="#9aa3b0" stroke-width="1.2" fill="none"/><circle cx="20" cy="26" r="17" fill="currentColor"/><path d="M4 24 Q20 30 36 24" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2" fill="none"/><circle cx="20" cy="26" r="17" fill="url(#gl-shine)"/></symbol>
+        <symbol id="gl-gift" viewBox="0 0 40 40"><rect x="5" y="15" width="30" height="22" rx="2" fill="currentColor"/><rect x="3" y="10" width="34" height="7" rx="2" fill="currentColor"/><rect x="3" y="10" width="34" height="7" rx="2" fill="#fff" fill-opacity="0.18"/><rect x="17.5" y="10" width="5" height="27" fill="var(--rb, #ffd166)"/><path d="M20 10 C12 2 6 6 11 10 Z M20 10 C28 2 34 6 29 10 Z" fill="var(--rb, #ffd166)"/></symbol>
+        <symbol id="gl-star4" viewBox="-10 -10 20 20"><path d="M0 -10 Q1.2 -1.2 10 0 Q1.2 1.2 0 10 Q-1.2 1.2 -10 0 Q-1.2 -1.2 0 -10 Z" fill="#ffffff"/><circle r="1.6" fill="#fff8d6"/></symbol>
+      </defs></svg>
+    </div>
+
     <!-- Chủ đề "Giáng sinh" (chỉ hiện khi chọn nền Giáng sinh) -->
     <div id="xmas-bg" aria-hidden="true">
       <svg width="0" height="0" style="position:absolute"><defs><symbol id="xt-wavy" viewBox="0 0 60 100"><rect x="27" y="84" width="6" height="12" rx="1" fill="#f3b3a6"/><path d="M30 12 L42 38 Q38 36 35 39 Q31 36 27 39 Q22 36 18 38 Z" fill="#5f9e93"/><path d="M30 28 L48 62 Q43 59 39 63 Q34 59 30 63 Q25 59 21 63 Q16 59 12 62 Z" fill="#5f9e93"/><path d="M30 46 L54 86 Q48 82 42 86 Q36 82 30 86 Q24 82 18 86 Q12 82 6 86 Z" fill="#5f9e93"/><circle cx="15.4" cy="73.3" r="1.3" fill="#ffffff"/><circle cx="29.8" cy="50.6" r="1.3" fill="#ffffff"/><circle cx="36.1" cy="70.0" r="1.3" fill="#ffffff"/><circle cx="27.8" cy="66.1" r="1.3" fill="#ffffff"/><circle cx="19.2" cy="78.9" r="1.3" fill="#ffffff"/><circle cx="18.7" cy="49.1" r="1.3" fill="#ffffff"/><circle cx="27.5" cy="53.3" r="1.3" fill="#ffffff"/><circle cx="18.8" cy="51.2" r="1.3" fill="#ffffff"/><circle cx="43.5" cy="56.7" r="1.3" fill="#ffffff"/><circle cx="35.7" cy="35.6" r="1.3" fill="#ffffff"/><circle cx="49.7" cy="74.0" r="1.3" fill="#ffffff"/><circle cx="38.9" cy="65.5" r="1.3" fill="#ffffff"/><circle cx="43.2" cy="63.2" r="1.3" fill="#ffffff"/><circle cx="22.1" cy="58.5" r="1.3" fill="#ffffff"/><polygon class="xm-star" points="30.0,4.0 31.3,7.2 34.8,7.5 32.1,9.7 32.9,13.0 30.0,11.2 27.1,13.0 27.9,9.7 25.2,7.5 28.7,7.2" fill="#f2c75c"/></symbol><symbol id="xt-red" viewBox="0 0 60 100"><rect x="27" y="84" width="6" height="12" fill="#c9806b"/><path d="M30 6 Q40 40 56 86 L4 86 Q20 40 30 6 Z" fill="#e0563b"/><circle cx="50.1" cy="78.8" r="1.4" fill="#f2c75c"/><circle cx="44.8" cy="65.6" r="1.4" fill="#f2c75c"/><circle cx="37.5" cy="39.1" r="1.4" fill="#f2c75c"/><circle cx="34.7" cy="57.6" r="1.4" fill="#f2c75c"/><circle cx="33.6" cy="29.8" r="1.4" fill="#f2c75c"/><circle cx="26.9" cy="44.4" r="1.4" fill="#f2c75c"/><circle cx="39.8" cy="81.7" r="1.4" fill="#f2c75c"/><circle cx="27.6" cy="36.6" r="1.4" fill="#f2c75c"/><circle cx="28.5" cy="39.7" r="1.4" fill="#f2c75c"/><circle cx="24.7" cy="75.3" r="1.4" fill="#f2c75c"/><circle cx="31.1" cy="54.8" r="1.4" fill="#f2c75c"/><circle cx="30.4" cy="81.9" r="1.4" fill="#f2c75c"/><circle cx="47.3" cy="69.4" r="1.4" fill="#f2c75c"/><circle cx="40.3" cy="76.2" r="1.4" fill="#f2c75c"/><circle cx="41.6" cy="69.0" r="1.4" fill="#f2c75c"/><circle cx="23.6" cy="80.8" r="1.4" fill="#f2c75c"/></symbol><symbol id="xt-pinkstack" viewBox="0 0 60 100"><rect x="28.5" y="86" width="3" height="11" fill="#f3b3a6"/><path d="M30 16 L44 38 L16 38 Z" fill="#f3b3a6"/><path d="M30 32 L48 60 L12 60 Z" fill="#f3b3a6"/><path d="M30 54 L52 86 L8 86 Z" fill="#f3b3a6"/><circle cx="20.6" cy="55.7" r="1.1" fill="#4a3b3b"/><circle cx="34.5" cy="26.1" r="1.1" fill="#4a3b3b"/><circle cx="21.3" cy="36.5" r="1.1" fill="#4a3b3b"/><circle cx="35.0" cy="31.3" r="1.1" fill="#4a3b3b"/><circle cx="34.9" cy="75.8" r="1.1" fill="#4a3b3b"/><circle cx="30.8" cy="68.0" r="1.1" fill="#4a3b3b"/><circle cx="39.3" cy="58.6" r="1.1" fill="#4a3b3b"/><circle cx="37.9" cy="76.5" r="1.1" fill="#4a3b3b"/><circle cx="37.7" cy="79.1" r="1.1" fill="#4a3b3b"/><circle cx="30" cy="10" r="3" fill="#f2c75c"/><line x1="35.0" y1="10.0" x2="37.5" y2="10.0" stroke="#f2c75c" stroke-width="1" stroke-linecap="round"/><line x1="33.536941345836" y1="13.53412590552683" x2="35.305412018754" y2="15.301188858290246" stroke="#f2c75c" stroke-width="1" stroke-linecap="round"/><line x1="30.003981633553668" y1="14.999998414659174" x2="30.0059724503305" y2="17.49999762198876" stroke="#f2c75c" stroke-width="1" stroke-linecap="round"/><line x1="26.468691775899973" y1="13.53975454324216" x2="24.703037663849962" y2="15.309631814863241" stroke="#f2c75c" stroke-width="1" stroke-linecap="round"/><line x1="25.0000063413623" y1="10.007963264582434" x2="22.500009512043455" y2="10.01194489687365" stroke="#f2c75c" stroke-width="1" stroke-linecap="round"/><line x1="26.457434504038638" y1="6.4715116966576165" x2="24.686151756057953" y2="4.707267544986425" stroke="#f2c75c" stroke-width="1" stroke-linecap="round"/><line x1="29.98805510943859" y1="5.00001426806141" x2="29.98208266415789" y2="2.5000214020921154" stroke="#f2c75c" stroke-width="1" stroke-linecap="round"/><line x1="33.525666145042116" y1="6.454625797788916" x2="35.28849921756317" y2="4.681938696683374" stroke="#f2c75c" stroke-width="1" stroke-linecap="round"/></symbol><symbol id="xt-yellow" viewBox="0 0 60 100"><rect x="28.5" y="86" width="3" height="11" fill="#a9cf9a"/><path d="M30 8 L52 86 L8 86 Z" fill="#f2c75c"/><path d="M30 23.8 L31.8 27.2 L28.2 27.2 Z" fill="#5f9e93"/><path d="M27 30.8 L28.8 34.2 L25.2 34.2 Z" fill="#5f9e93"/><path d="M33 30.8 L34.8 34.2 L31.2 34.2 Z" fill="#5f9e93"/><path d="M24 37.8 L25.8 41.2 L22.2 41.2 Z" fill="#5f9e93"/><path d="M30 37.8 L31.8 41.2 L28.2 41.2 Z" fill="#5f9e93"/><path d="M36 37.8 L37.8 41.2 L34.2 41.2 Z" fill="#5f9e93"/><path d="M21 44.8 L22.8 48.2 L19.2 48.2 Z" fill="#5f9e93"/><path d="M27 44.8 L28.8 48.2 L25.2 48.2 Z" fill="#5f9e93"/><path d="M33 44.8 L34.8 48.2 L31.2 48.2 Z" fill="#5f9e93"/><path d="M39 44.8 L40.8 48.2 L37.2 48.2 Z" fill="#5f9e93"/><path d="M24 51.8 L25.8 55.2 L22.2 55.2 Z" fill="#5f9e93"/><path d="M30 51.8 L31.8 55.2 L28.2 55.2 Z" fill="#5f9e93"/><path d="M36 51.8 L37.8 55.2 L34.2 55.2 Z" fill="#5f9e93"/><path d="M21 58.8 L22.8 62.2 L19.2 62.2 Z" fill="#5f9e93"/><path d="M27 58.8 L28.8 62.2 L25.2 62.2 Z" fill="#5f9e93"/><path d="M33 58.8 L34.8 62.2 L31.2 62.2 Z" fill="#5f9e93"/><path d="M39 58.8 L40.8 62.2 L37.2 62.2 Z" fill="#5f9e93"/><path d="M18 65.8 L19.8 69.2 L16.2 69.2 Z" fill="#5f9e93"/><path d="M24 65.8 L25.8 69.2 L22.2 69.2 Z" fill="#5f9e93"/><path d="M30 65.8 L31.8 69.2 L28.2 69.2 Z" fill="#5f9e93"/><path d="M36 65.8 L37.8 69.2 L34.2 69.2 Z" fill="#5f9e93"/><path d="M42 65.8 L43.8 69.2 L40.2 69.2 Z" fill="#5f9e93"/><path d="M15 72.8 L16.8 76.2 L13.2 76.2 Z" fill="#5f9e93"/><path d="M21 72.8 L22.8 76.2 L19.2 76.2 Z" fill="#5f9e93"/><path d="M27 72.8 L28.8 76.2 L25.2 76.2 Z" fill="#5f9e93"/><path d="M33 72.8 L34.8 76.2 L31.2 76.2 Z" fill="#5f9e93"/><path d="M39 72.8 L40.8 76.2 L37.2 76.2 Z" fill="#5f9e93"/><path d="M45 72.8 L46.8 76.2 L43.2 76.2 Z" fill="#5f9e93"/><path d="M12 79.8 L13.8 83.2 L10.2 83.2 Z" fill="#5f9e93"/><path d="M18 79.8 L19.8 83.2 L16.2 83.2 Z" fill="#5f9e93"/><path d="M24 79.8 L25.8 83.2 L22.2 83.2 Z" fill="#5f9e93"/><path d="M30 79.8 L31.8 83.2 L28.2 83.2 Z" fill="#5f9e93"/><path d="M36 79.8 L37.8 83.2 L34.2 83.2 Z" fill="#5f9e93"/><path d="M42 79.8 L43.8 83.2 L40.2 83.2 Z" fill="#5f9e93"/><path d="M48 79.8 L49.8 83.2 L46.2 83.2 Z" fill="#5f9e93"/></symbol><symbol id="xt-swirl" viewBox="0 0 60 100"><rect x="28.5" y="86" width="3" height="11" fill="#c9a49c"/><path d="M30 14 Q46 60 50 86 L10 86 Q14 60 30 14 Z" fill="#f3b3a6"/><path d="M22 40 Q32 44 38 34 M17 58 Q30 64 44 50 M13 76 Q30 84 48 68" fill="none" stroke="#fff6e6" stroke-width="3" stroke-linecap="round"/><polygon class="xm-star" points="30.0,5.0 31.3,8.2 34.8,8.5 32.1,10.7 32.9,14.0 30.0,12.2 27.1,14.0 27.9,10.7 25.2,8.5 28.7,8.2" fill="#5f9e93"/></symbol><symbol id="xt-jag" viewBox="0 0 60 100"><rect x="28.5" y="84" width="3" height="13" fill="#3f6f7a"/><path d="M30 6 L38 26 L35 26 L44 46 L40 46 L50 66 L45 66 L56 86 L4 86 L15 66 L10 66 L20 46 L16 46 L25 26 L22 26 Z" fill="#3f6f7a"/></symbol><symbol id="xt-orange" viewBox="0 0 60 100"><path d="M30 10 L52 86 L8 86 Z" fill="#f0a07a"/><line x1="26.5" y1="22" x2="33.5" y2="22" stroke="#f2c75c" stroke-width="1.4"/><line x1="24.8" y1="28" x2="35.2" y2="28" stroke="#f2c75c" stroke-width="1.4"/><line x1="23.0" y1="34" x2="37.0" y2="34" stroke="#f2c75c" stroke-width="1.4"/><line x1="21.3" y1="40" x2="38.7" y2="40" stroke="#f2c75c" stroke-width="1.4"/><line x1="19.6" y1="46" x2="40.4" y2="46" stroke="#f2c75c" stroke-width="1.4"/><line x1="17.8" y1="52" x2="42.2" y2="52" stroke="#f2c75c" stroke-width="1.4"/><line x1="16.1" y1="58" x2="43.9" y2="58" stroke="#f2c75c" stroke-width="1.4"/><line x1="14.3" y1="64" x2="45.7" y2="64" stroke="#f2c75c" stroke-width="1.4"/><line x1="12.6" y1="70" x2="47.4" y2="70" stroke="#f2c75c" stroke-width="1.4"/><line x1="10.9" y1="76" x2="49.1" y2="76" stroke="#f2c75c" stroke-width="1.4"/><line x1="9.1" y1="82" x2="50.9" y2="82" stroke="#f2c75c" stroke-width="1.4"/><line x1="30" y1="26" x2="30" y2="97" stroke="#5f9e93" stroke-width="3" stroke-linecap="round"/><path d="M30 34 L25 28 M30 34 L35 28" stroke="#5f9e93" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M30 46 L22 40 M30 46 L38 40" stroke="#5f9e93" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M30 58 L19 52 M30 58 L41 52" stroke="#5f9e93" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M30 70 L16 64 M30 70 L44 64" stroke="#5f9e93" stroke-width="2" stroke-linecap="round" fill="none"/></symbol><symbol id="xt-band" viewBox="0 0 60 100"><rect x="28.5" y="86" width="3" height="11" fill="#8a7a72"/><path d="M30 14 L52 86 L8 86 Z" fill="#5f9e93"/><path d="M20 50 L40 50 L43 60 L17 60 Z" fill="#f3b3a6"/><path d="M14 70 L46 70 L48 76 L12 76 Z" fill="#f3b3a6"/><path d="M17 60 Q20 64 23 60 Q26 64 29 60 Q32 64 35 60 Q38 64 41 60 M12 76 Q15 80 18 76 Q21 80 24 76 Q27 80 30 76 Q33 80 36 76 Q39 80 42 76 Q45 80 48 76" fill="none" stroke="#fff6e6" stroke-width="1.2"/><circle cx="30" cy="10" r="2.6" fill="#e0866b"/></symbol><symbol id="xt-multi" viewBox="0 0 60 100"><rect x="27" y="84" width="6" height="13" fill="#e0563b"/><path d="M30 14 L40 32 L20 32 Z" fill="#5f9e93"/><path d="M30 26 L44 48 L16 48 Z" fill="#e0563b"/><path d="M30 40 L48 66 L12 66 Z" fill="#5f9e93"/><path d="M30 58 L52 86 L8 86 Z" fill="#a9cf9a"/><path d="M18 46 L42 46 M15 64 L45 64" stroke="#f2c75c" stroke-width="1.6"/><path d="M14 80 Q18 76 22 80 Q26 76 30 80 Q34 76 38 80 Q42 76 46 80" fill="none" stroke="#fff6e6" stroke-width="1.4"/><polygon class="xm-star" points="30.0,5.0 31.3,8.2 34.8,8.5 32.1,10.7 32.9,14.0 30.0,12.2 27.1,14.0 27.9,10.7 25.2,8.5 28.7,8.2" fill="#e0563b"/></symbol><symbol id="xt-small" viewBox="0 0 60 100"><rect x="28.5" y="86" width="3" height="11" fill="#5f9e93"/><path d="M30 18 L40 40 L34 40 L46 62 L39 62 L54 86 L6 86 L21 62 L14 62 L26 40 L20 40 Z" fill="#5f9e93"/><circle cx="34.9" cy="70.1" r="1.5" fill="#f6b6c1"/><circle cx="41.8" cy="80.9" r="1.5" fill="#f6b6c1"/><circle cx="39.6" cy="79.8" r="1.5" fill="#f6b6c1"/><circle cx="28.8" cy="43.3" r="1.5" fill="#f6b6c1"/><circle cx="31.8" cy="61.0" r="1.5" fill="#f6b6c1"/><circle cx="21.2" cy="79.5" r="1.5" fill="#f6b6c1"/><circle cx="21.6" cy="81.9" r="1.5" fill="#f6b6c1"/><circle cx="31.6" cy="66.6" r="1.5" fill="#f6b6c1"/><circle cx="18.2" cy="80.8" r="1.5" fill="#f6b6c1"/><circle cx="37.6" cy="82.2" r="1.5" fill="#f6b6c1"/></symbol></defs></svg>
@@ -2364,7 +2426,7 @@
     let lastBuzzTimestamp = localStorage.getItem('ios6_last_buzz') || '';
 
     // 9 kiểu nền chat (4 kiểu cuối có chuyển động: "Núi rừng" chuyển mùa, "Hồ bơi", "Đại dương" chạm được, "Giáng sinh")
-    const BG_MODES = ['bg-plain', 'bg-doodle', 'bg-dots', 'bg-grid', 'bg-stripes', 'bg-forest', 'bg-pool', 'bg-ocean', 'bg-xmas'];
+    const BG_MODES = ['bg-plain', 'bg-doodle', 'bg-dots', 'bg-grid', 'bg-stripes', 'bg-forest', 'bg-pool', 'bg-ocean', 'bg-xmas', 'bg-glitter'];
     let currentBgIndex = parseInt(localStorage.getItem('ios6_bg_idx') || '0', 10);
 
     // Bộ Sticker "bựa" — CHỈ dùng emoji Unicode 6.0 (2010): Windows 7, 8, 8.1, 10 đều hiển thị được
@@ -2489,7 +2551,7 @@
     }
 
     // Đổi 5 kiểu hình nền
-    const BG_NAMES = ['Trơn', 'Họa tiết', 'Chấm bi', 'Ô kẻ', 'Sọc', 'Núi rừng 🌲', 'Hồ bơi 🏊', 'Đại dương 🐙', 'Giáng sinh 🎄'];
+    const BG_NAMES = ['Trơn', 'Họa tiết', 'Chấm bi', 'Ô kẻ', 'Sọc', 'Núi rừng 🌲', 'Hồ bơi 🏊', 'Đại dương 🐙', 'Giáng sinh 🎄', 'Lấp lánh ✨'];
     function cycleBackground() {
       currentBgIndex = (currentBgIndex + 1) % BG_MODES.length;
       localStorage.setItem('ios6_bg_idx', String(currentBgIndex));
@@ -2506,6 +2568,8 @@
       stage.classList.toggle('pool-on', mode === 'bg-pool');
       stage.classList.toggle('ocean-on', mode === 'bg-ocean');
       stage.classList.toggle('xmas-on', mode === 'bg-xmas');
+      stage.classList.toggle('glitter-on', mode === 'bg-glitter');
+      if (mode === 'bg-glitter') buildGlitter();
       stage.classList.toggle('scenery-on', ['bg-forest', 'bg-pool', 'bg-ocean'].includes(mode));
       if (mode === 'bg-ocean') startOcean(); else stopOcean();
     }
@@ -3615,6 +3679,57 @@
         const x = Math.min(a.x1, Math.max(a.x0, st.x + oceanRand(-18, 18)));
         const y = st.c.area === 'floor' ? st.y : Math.min(a.y1, Math.max(a.y0, st.y + oceanRand(-12, 12)));
         moveOceanCreature(st, x, y, oceanRand(6, 9), 'ease-in-out');
+      });
+    }
+
+
+    // ===== Chủ đề "Lấp lánh": tạo bông tuyết, quả châu, hộp quà; mỗi lần ẩn đi sẽ hiện lại ở chỗ khác =====
+    const GL_BALL_COLORS = ['#e0475b', '#d9a425', '#3f8fd6', '#8a5cc9', '#2fa37a', '#e46aa6'];
+    const GL_GIFT_COLORS = [['#e0475b', '#ffd166'], ['#3f8fd6', '#ffffff'], ['#2fa37a', '#e0475b'], ['#8a5cc9', '#ffd166'], ['#f08a3c', '#ffffff']];
+    let glitterBuilt = false;
+    function glPlace(el, minS, maxS) {
+      el.style.setProperty('--x', (6 + Math.random() * 88).toFixed(1) + '%');
+      el.style.setProperty('--y', (6 + Math.random() * 88).toFixed(1) + '%');
+      el.style.setProperty('--s', Math.round(minS + Math.random() * (maxS - minS)) + 'px');
+    }
+    function buildGlitter() {
+      if (glitterBuilt) return;
+      glitterBuilt = true;
+      const host = document.getElementById('glitter-bg');
+      const spec = [
+        { kind: 'flake', n: 14, min: 10, max: 38, dur: [5, 8] },
+        { kind: 'ball', n: 8, min: 18, max: 44, dur: [6, 9] },
+        { kind: 'gift', n: 5, min: 22, max: 40, dur: [6.5, 9.5] }
+      ];
+      spec.forEach(function (sp) {
+        for (let i = 0; i < sp.n; i++) {
+          const el = document.createElement('div');
+          el.className = 'gl-item gl-' + sp.kind;
+          const dur = sp.dur[0] + Math.random() * (sp.dur[1] - sp.dur[0]);
+          el.style.setProperty('--dur', dur.toFixed(1) + 's');
+          // Lệch pha đều để chúng lần lượt hiện ra chứ không cùng lúc
+          el.style.setProperty('--delay', (-((i + Math.random() * 0.6) / sp.n) * dur).toFixed(2) + 's');
+          el.style.setProperty('--tw', (-Math.random() * 1.4).toFixed(2) + 's');
+          let inner = '<svg class="gl-art"><use href="#gl-' + sp.kind + '"/></svg>';
+          if (sp.kind === 'ball') {
+            el.style.color = GL_BALL_COLORS[i % GL_BALL_COLORS.length];
+          } else if (sp.kind === 'gift') {
+            const c = GL_GIFT_COLORS[i % GL_GIFT_COLORS.length];
+            el.style.color = c[0];
+            el.style.setProperty('--rb', c[1]);
+          }
+          if (sp.kind !== 'flake') {
+            inner += '<svg class="gl-spark" style="--sx:' + (55 + Math.random() * 25).toFixed(0) + '%;--sy:' + (-10 + Math.random() * 20).toFixed(0) + '%;--sd:-' + (Math.random() * 1.6).toFixed(2) + 's"><use href="#gl-star4"/></svg>';
+            if (sp.kind === 'gift') inner += '<svg class="gl-spark" style="--sx:-15%;--sy:55%;--sd:-' + (Math.random() * 1.6).toFixed(2) + 's"><use href="#gl-star4"/></svg>';
+          }
+          el.innerHTML = inner;
+          glPlace(el, sp.min, sp.max);
+          // Mỗi khi một vòng kết thúc (đã biến mất) thì chuyển sang vị trí và kích thước mới
+          el.addEventListener('animationiteration', function (e) {
+            if (e.target === el) glPlace(el, sp.min, sp.max);
+          });
+          host.appendChild(el);
+        }
       });
     }
 

@@ -933,9 +933,19 @@
       color: #ffd6d1;
       text-shadow: 0 1px 2px rgba(60, 0, 0, 0.7);
     }
-    .chat-stage.scenery-on .bubble-bg {
-      opacity: 0.93;
+    /* Trên nền tối / nền phong cảnh: bubble tô đặc bằng đúng màu nhìn thấy trên nền sáng,
+       để không bị nền tối xuyên qua làm xỉn màu */
+    .chat-stage.scenery-on .bubble-bg { opacity: 1; }
+    .chat-stage.scenery-on .msg-row.incoming .bubble-bg {
+      opacity: 1;
+      background: linear-gradient(180deg, #d1d1d2 0%, #d1d1d2 50%, #dcdcdc calc(100% - 15px), #dcdcdc 100%);
     }
+    .chat-stage.scenery-on .msg-row.outgoing .bubble-bg {
+      opacity: 1;
+      background: linear-gradient(180deg, #95d648 0%, #95d648 50%, #a3dd4c calc(100% - 15px), #a3dd4c 100%);
+    }
+    .chat-stage.scenery-on .msg-row.incoming .bubble-bg::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='14' viewBox='0 0 9 14'%3E%3Cpath d='M7.5 0C7.5 6.5 5 10.8 0.5 13.2C2.8 13.8 5.6 14 9 14L9 0Z' fill='%23dcdcdc'/%3E%3C/svg%3E"); }
+    .chat-stage.scenery-on .msg-row.outgoing .bubble-bg::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='14' viewBox='0 0 9 14'%3E%3Cpath d='M1.5 0C1.5 6.5 4 10.8 8.5 13.2C6.2 13.8 3.4 14 0 14L0 0Z' fill='%23a3dd4c'/%3E%3C/svg%3E"); }
     @media (prefers-reduced-motion: reduce) {
       #scenery, #scenery *, #pool, #pool *, #ocean .oc-ray, #ocean .oc-weed, #ocean .oc-body { animation: none !important; }
       .oc-bubble-lane { display: none; }

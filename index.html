@@ -824,6 +824,53 @@
     @keyframes xmStarGlow { 0%, 100% { transform: scale(0.88); } 50% { transform: scale(1.15); } }
     .xm-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: #f3dde0; }
 
+    /* ===== Chủ đề "Đêm Noel": trời đêm đen, sao lấp lánh, xe tuần lộc phát sáng bay ngang ===== */
+    #chat-box.bg-night { background: transparent; }
+    #night-bg {
+      position: absolute; inset: 0; overflow: hidden; display: none; pointer-events: none;
+      background: radial-gradient(ellipse at 50% 115%, #1b2440 0%, #0d1226 38%, #05070f 75%, #020308 100%);
+    }
+    .chat-stage.night-on #night-bg { display: block; }
+    .nt-star {
+      position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s);
+      margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); opacity: 0;
+      animation: ntTwinkle var(--dur, 5s) ease-in-out infinite; animation-delay: var(--delay, 0s);
+    }
+    .nt-star svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    @keyframes ntTwinkle {
+      0% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+      20% { opacity: 1; transform: scale(1) rotate(20deg); }
+      35% { opacity: 0.55; transform: scale(0.8) rotate(30deg); }
+      50% { opacity: 1; transform: scale(1.1) rotate(45deg); }
+      80% { opacity: 0.9; transform: scale(0.9) rotate(70deg); }
+      100% { opacity: 0; transform: scale(0.3) rotate(90deg); }
+    }
+    .nt-dot { position: absolute; width: 1.6px; height: 1.6px; border-radius: 50%; background: #cfd8ff; opacity: 0.5; }
+    .nt-moon {
+      position: absolute; right: 9%; top: 7%; width: 34px; height: 34px; border-radius: 50%;
+      background: radial-gradient(circle at 38% 36%, #fffbe6 0%, #f3e8b8 60%, #d9cb8f 100%);
+      box-shadow: 0 0 18px 6px rgba(255, 244, 196, 0.25);
+    }
+    .nt-moon::after { content: ""; position: absolute; inset: -2px -6px 2px 8px; border-radius: 50%; background: #070a17; opacity: 0.0; }
+    #nt-sleigh {
+      position: absolute; left: 0; top: 30%; width: 150px; height: 46px; opacity: 0;
+      filter: drop-shadow(0 0 4px rgba(255, 214, 102, 0.95)) drop-shadow(0 0 10px rgba(255, 190, 60, 0.6));
+    }
+    #nt-sleigh.fly { animation: ntFly var(--fly, 7s) linear forwards; }
+    #nt-sleigh.rtl svg { transform: scaleX(-1); }
+    @keyframes ntFly {
+      0% { opacity: 0; transform: translate(var(--x0), 0) rotate(var(--tilt, -4deg)); }
+      6% { opacity: 1; }
+      50% { transform: translate(calc((var(--x0) + var(--x1)) / 2), var(--dip, -10px)) rotate(0deg); }
+      94% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--x1), 0) rotate(var(--tilt2, 4deg)); }
+    }
+    #nt-sleigh .nt-trail circle { animation: ntSpark 0.9s ease-out infinite; }
+    @keyframes ntSpark { 0% { opacity: 1; } 100% { opacity: 0; transform: translateY(4px); } }
+    #nt-sleigh .nt-leg { animation: ntGallop 0.35s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+    @keyframes ntGallop { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+    @media (prefers-reduced-motion: reduce) { .nt-star { animation: none; opacity: 0.8; } #nt-sleigh { display: none; } }
+
     /* ===== Chủ đề "Lấp lánh": nền trơn + bông tuyết, quả châu, hộp quà ẩn hiện ===== */
     #chat-box.bg-glitter { background: transparent; }
     #glitter-bg {
@@ -2674,6 +2721,13 @@
         <path d="M6 58 H28" stroke="#c9d3dc" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
       </svg>
     </div>
+    <!-- Chủ đề "Đêm Noel" (chỉ hiện khi chọn nền Đêm Noel) -->
+    <div id="night-bg" aria-hidden="true">
+      <div class="nt-moon"></div>
+      <svg width="0" height="0" style="position:absolute"><defs><symbol id="nt-star4" viewBox="-10 -10 20 20"><path d="M0 -10 Q1 -1 10 0 Q1 1 0 10 Q-1 1 -10 0 Q-1 -1 0 -10 Z" fill="#fffbe0"/><circle r="2.2" fill="#fff"/></symbol></defs></svg>
+      <div id="nt-sleigh"><svg viewBox="0 0 150 46"><g class="nt-trail"><circle cx="2" cy="34" r="1.4" fill="#ffe08a" style="animation-delay:0s"/><circle cx="10" cy="31" r="1.1" fill="#ffe08a" style="animation-delay:-0.2s"/><circle cx="18" cy="36" r="1.2" fill="#ffe08a" style="animation-delay:-0.4s"/><circle cx="6" cy="39" r="0.9" fill="#ffe08a" style="animation-delay:-0.6s"/><circle cx="14" cy="27" r="0.8" fill="#ffe08a" style="animation-delay:-0.3s"/><circle cx="24" cy="33" r="1" fill="#ffe08a" style="animation-delay:-0.7s"/></g><path d="M28 30 Q30 22 40 22 L58 22 Q62 22 62 26 L62 32 Q62 35 58 35 L34 35 Q28 35 28 30 Z" fill="#fff3c4"/><path d="M26 39 H62 Q68 39 68 34" stroke="#fff3c4" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M34 35 V39 M56 35 V39" stroke="#fff3c4" stroke-width="1.3"/><circle cx="47" cy="16" r="4.2" fill="#fff3c4"/><path d="M43 14 Q47 6 53 10 L55 13 Z" fill="#fff3c4"/><circle cx="55.5" cy="13" r="1.4" fill="#fff3c4"/><path d="M42 22 Q41 18 44 18 L50 18 Q53 18 52 22 Z" fill="#fff3c4"/><path d="M34 22 Q33 15 39 16 L41 22 Z" fill="#fff3c4"/><path d="M62 27 Q80 22 98 20 L124 18" stroke="#ffe7a3" stroke-width=".8" fill="none"/><g transform="translate(84 0)"><path d="M0 18 Q6 14 14 15 Q17 12 19 10 L21 11 Q19 14 18 17 Q16 21 10 21 Q3 22 0 18 Z" fill="#fff3c4"/><path d="M19 10 L18 5 M18 7 L15.5 5.5 M19.5 10 L22 5 M21 7 L23.5 5.5" stroke="#fff3c4" stroke-width="1.1" stroke-linecap="round" fill="none"/><path class="nt-leg" d="M3 20 l-1 7" stroke="#ffe7a3" stroke-width="1.4" stroke-linecap="round"/><path class="nt-leg" d="M6 21 l-1 7" stroke="#ffe7a3" stroke-width="1.4" stroke-linecap="round"/><path class="nt-leg" d="M11 21 l-1 7" stroke="#ffe7a3" stroke-width="1.4" stroke-linecap="round"/><path class="nt-leg" d="M14 20 l-1 7" stroke="#ffe7a3" stroke-width="1.4" stroke-linecap="round"/></g><g transform="translate(110 0)"><path d="M0 18 Q6 14 14 15 Q17 12 19 10 L21 11 Q19 14 18 17 Q16 21 10 21 Q3 22 0 18 Z" fill="#fff3c4"/><path d="M19 10 L18 5 M18 7 L15.5 5.5 M19.5 10 L22 5 M21 7 L23.5 5.5" stroke="#fff3c4" stroke-width="1.1" stroke-linecap="round" fill="none"/><path class="nt-leg" d="M3 20 l-1 7" stroke="#ffe7a3" stroke-width="1.4" stroke-linecap="round"/><path class="nt-leg" d="M6 21 l-1 7" stroke="#ffe7a3" stroke-width="1.4" stroke-linecap="round"/><path class="nt-leg" d="M11 21 l-1 7" stroke="#ffe7a3" stroke-width="1.4" stroke-linecap="round"/><path class="nt-leg" d="M14 20 l-1 7" stroke="#ffe7a3" stroke-width="1.4" stroke-linecap="round"/></g></svg></div>
+    </div>
+
     <!-- Chủ đề "Lấp lánh" (chỉ hiện khi chọn nền Lấp lánh) -->
     <div id="glitter-bg" aria-hidden="true">
       <svg width="0" height="0" style="position:absolute"><defs>
@@ -2829,7 +2883,7 @@
     let lastBuzzTimestamp = localStorage.getItem('ios6_last_buzz') || '';
 
     // 9 kiểu nền chat (4 kiểu cuối có chuyển động: "Núi rừng" chuyển mùa, "Hồ bơi", "Đại dương" chạm được, "Giáng sinh")
-    const BG_MODES = ['bg-plain', 'bg-doodle', 'bg-dots', 'bg-grid', 'bg-stripes', 'bg-forest', 'bg-pool', 'bg-ocean', 'bg-xmas', 'bg-glitter'];
+    const BG_MODES = ['bg-plain', 'bg-doodle', 'bg-dots', 'bg-grid', 'bg-stripes', 'bg-forest', 'bg-pool', 'bg-ocean', 'bg-xmas', 'bg-glitter', 'bg-night'];
     let currentBgIndex = parseInt(localStorage.getItem('ios6_bg_idx') || '0', 10);
 
     // Bộ Sticker "bựa" — CHỈ dùng emoji Unicode 6.0 (2010): Windows 7, 8, 8.1, 10 đều hiển thị được
@@ -2895,7 +2949,7 @@
     }
 
     // Đổi 5 kiểu hình nền
-    const BG_NAMES = ['Trơn', 'Họa tiết', 'Chấm bi', 'Ô kẻ', 'Sọc', 'Núi rừng 🌲', 'Hồ bơi 🏊', 'Đại dương 🐙', 'Giáng sinh 🎄', 'Lấp lánh ✨'];
+    const BG_NAMES = ['Trơn', 'Họa tiết', 'Chấm bi', 'Ô kẻ', 'Sọc', 'Núi rừng 🌲', 'Hồ bơi 🏊', 'Đại dương 🐙', 'Giáng sinh 🎄', 'Lấp lánh ✨', 'Đêm Noel 🛷'];
     function cycleBackground() {
       currentBgIndex = (currentBgIndex + 1) % BG_MODES.length;
       localStorage.setItem('ios6_bg_idx', String(currentBgIndex));
@@ -2914,7 +2968,9 @@
       stage.classList.toggle('xmas-on', mode === 'bg-xmas');
       stage.classList.toggle('glitter-on', mode === 'bg-glitter');
       if (mode === 'bg-glitter') buildGlitter();
-      stage.classList.toggle('scenery-on', ['bg-forest', 'bg-pool', 'bg-ocean'].includes(mode));
+      stage.classList.toggle('night-on', mode === 'bg-night');
+      if (mode === 'bg-night') startNight(); else stopNight();
+      stage.classList.toggle('scenery-on', ['bg-forest', 'bg-pool', 'bg-ocean', 'bg-night'].includes(mode));
       if (mode === 'bg-ocean') startOcean(); else stopOcean();
     }
 
@@ -4237,6 +4293,71 @@
       el.style.setProperty('--y', (6 + Math.random() * 88).toFixed(1) + '%');
       el.style.setProperty('--s', Math.round(minS + Math.random() * (maxS - minS)) + 'px');
     }
+
+    // ===== Chủ đề "Đêm Noel": sao lấp lánh ẩn hiện + xe tuần lộc phát sáng thỉnh thoảng bay ngang =====
+    let nightBuilt = false, nightTimer = null;
+    function ntPlace(el) {
+      el.style.setProperty('--x', (3 + Math.random() * 94).toFixed(1) + '%');
+      el.style.setProperty('--y', (3 + Math.random() * 80).toFixed(1) + '%');
+      el.style.setProperty('--s', Math.round(6 + Math.random() * 12) + 'px');
+    }
+    function buildNight() {
+      if (nightBuilt) return;
+      nightBuilt = true;
+      const host = document.getElementById('night-bg');
+      // chấm sao nhỏ đứng yên làm nền
+      for (let i = 0; i < 60; i++) {
+        const d = document.createElement('span');
+        d.className = 'nt-dot';
+        d.style.left = (Math.random() * 100).toFixed(1) + '%';
+        d.style.top = (Math.random() * 90).toFixed(1) + '%';
+        d.style.opacity = (0.2 + Math.random() * 0.5).toFixed(2);
+        host.appendChild(d);
+      }
+      // sao lấp lánh: hiện lên, lóe sáng rồi tắt, lần sau hiện ở chỗ khác
+      const n = 14;
+      for (let i = 0; i < n; i++) {
+        const st = document.createElement('div');
+        st.className = 'nt-star';
+        const dur = 3.5 + Math.random() * 3.5;
+        st.style.setProperty('--dur', dur.toFixed(1) + 's');
+        st.style.setProperty('--delay', (-((i + Math.random() * 0.7) / n) * dur).toFixed(2) + 's');
+        st.innerHTML = '<svg><use href="#nt-star4"/></svg>';
+        ntPlace(st);
+        st.addEventListener('animationiteration', () => ntPlace(st));
+        host.insertBefore(st, document.getElementById('nt-sleigh'));
+      }
+    }
+    function flySleigh() {
+      const sl = document.getElementById('nt-sleigh');
+      const stage = document.getElementById('chat-stage');
+      if (!sl || !stage.classList.contains('night-on')) return;
+      const w = stage.clientWidth;
+      const rtl = Math.random() < 0.5;
+      sl.classList.remove('fly');
+      void sl.offsetWidth; // khởi động lại hoạt ảnh
+      sl.classList.toggle('rtl', rtl);
+      sl.style.top = (8 + Math.random() * 45).toFixed(1) + '%';
+      sl.style.setProperty('--x0', (rtl ? w + 20 : -170) + 'px');
+      sl.style.setProperty('--x1', (rtl ? -170 : w + 20) + 'px');
+      sl.style.setProperty('--dip', (-6 - Math.random() * 18).toFixed(0) + 'px');
+      sl.style.setProperty('--tilt', (rtl ? 4 : -4) + 'deg');
+      sl.style.setProperty('--tilt2', (rtl ? -4 : 4) + 'deg');
+      sl.style.setProperty('--fly', (5.5 + Math.random() * 3).toFixed(1) + 's');
+      sl.classList.add('fly');
+      nightTimer = setTimeout(flySleigh, 11000 + Math.random() * 10000); // lâu lâu mới bay qua
+    }
+    function startNight() {
+      buildNight();
+      clearTimeout(nightTimer);
+      nightTimer = setTimeout(flySleigh, 2500);
+    }
+    function stopNight() {
+      clearTimeout(nightTimer);
+      const sl = document.getElementById('nt-sleigh');
+      if (sl) sl.classList.remove('fly');
+    }
+
     function buildGlitter() {
       if (glitterBuilt) return;
       glitterBuilt = true;

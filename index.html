@@ -869,7 +869,22 @@
     @keyframes ntSpark { 0% { opacity: 1; } 100% { opacity: 0; transform: translateY(4px); } }
     #nt-sleigh .nt-leg { animation: ntGallop 0.35s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
     @keyframes ntGallop { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
-    @media (prefers-reduced-motion: reduce) { .nt-star { animation: none; opacity: 0.8; } #nt-sleigh { display: none; } }
+    /* quà rơi từ xe tuần lộc, phát sáng */
+    .nt-gift { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none;
+      animation: ntGiftX var(--t, 3.2s) cubic-bezier(.15,.6,.35,1) forwards; }
+    .nt-gift .ng-y { position: absolute; animation: ntGiftY var(--t, 3.2s) cubic-bezier(.45,0,.9,.6) forwards; }
+    .nt-gift .ng-r { position: absolute; left: calc(var(--s) / -2); top: calc(var(--s) / -2); width: var(--s); height: var(--s);
+      animation: ntGiftSpin var(--t, 3.2s) linear forwards; }
+    .nt-gift .ng-halo { position: absolute; inset: -95%; border-radius: 50%;
+      background: radial-gradient(circle, var(--glow) 0%, rgba(255,210,110,0.35) 38%, rgba(255,200,90,0) 68%);
+      animation: ntGiftHalo 0.7s ease-in-out infinite alternate; }
+    .nt-gift svg { position: relative; width: 100%; height: 100%; display: block; overflow: visible;
+      filter: drop-shadow(0 0 2px rgba(255,236,170,0.95)) drop-shadow(0 0 6px var(--glow)); }
+    @keyframes ntGiftX { 0% { transform: translate(var(--x), var(--y)); } 100% { transform: translate(calc(var(--x) + var(--dx)), var(--y)); } }
+    @keyframes ntGiftY { 0% { transform: translateY(0); opacity: 0; } 6% { opacity: 1; } 82% { opacity: 1; } 100% { transform: translateY(var(--dy)); opacity: 0; } }
+    @keyframes ntGiftSpin { from { transform: rotate(0deg) scale(.55); } 12% { transform: rotate(calc(var(--rot) * .1)) scale(1); } to { transform: rotate(var(--rot)) scale(1); } }
+    @keyframes ntGiftHalo { from { opacity: .55; transform: scale(.85); } to { opacity: 1; transform: scale(1.15); } }
+    @media (prefers-reduced-motion: reduce) { .nt-star { animation: none; opacity: 0.8; } #nt-sleigh, .nt-gift { display: none; } }
 
     /* ===== Chủ đề "Lấp lánh": nền trơn + bông tuyết, quả châu, hộp quà ẩn hiện ===== */
     #chat-box.bg-glitter { background: transparent; }
@@ -4380,6 +4395,56 @@
         host.insertBefore(st, document.getElementById('nt-sleigh'));
       }
     }
+    // quà rơi từ xe tuần lộc khi bay ngang
+    const NT_GIFT_COLORS = [
+      ['#e2343c', '#ffd24a', 'rgba(255,90,90,0.9)'], ['#1f9d55', '#ff4d4d', 'rgba(90,255,150,0.85)'],
+      ['#2f7de1', '#e8eef9', 'rgba(110,180,255,0.9)'], ['#8e44c9', '#ffd24a', 'rgba(200,130,255,0.9)'],
+      ['#ffcf3a', '#e2343c', 'rgba(255,220,90,0.95)'], ['#f2f2f2', '#d8383a', 'rgba(255,255,255,0.9)']
+    ];
+    function ntGiftSvg(c) {
+      const [box, rib] = c;
+      return '<svg viewBox="-12 -14 24 26">' +
+        '<path d="M-1 -9 Q-7 -15 -8 -10 Q-8 -7 -1 -8 Z M1 -9 Q7 -15 8 -10 Q8 -7 1 -8 Z" fill="' + rib + '"/>' +
+        '<rect x="-10" y="-3" width="20" height="14" rx="1.5" fill="' + box + '"/>' +
+        '<rect x="-11" y="-8" width="22" height="6" rx="1.5" fill="' + box + '"/>' +
+        '<rect x="-11" y="-8" width="22" height="2" rx="1" fill="#fff" opacity=".35"/>' +
+        '<rect x="-2" y="-8" width="4" height="19" fill="' + rib + '"/>' +
+        '<rect x="-10" y="-3" width="20" height="2" fill="#000" opacity=".15"/></svg>';
+    }
+    function dropGift(sl, rtl) {
+      const host = document.getElementById('night-bg');
+      const stage = document.getElementById('chat-stage');
+      if (!host || !stage.classList.contains('night-on') || !sl.classList.contains('fly')) return;
+      const hr = host.getBoundingClientRect(), r = sl.getBoundingClientRect();
+      if (r.right < hr.left + 10 || r.left > hr.right - 10) return; // xe chưa vào khung hình
+      const x = r.left - hr.left + r.width * (rtl ? 0.7 : 0.3);
+      const y = r.top - hr.top + r.height * 0.74;
+      const c = NT_GIFT_COLORS[Math.floor(Math.random() * NT_GIFT_COLORS.length)];
+      const size = 13 + Math.random() * 8;
+      const t = 2.6 + Math.random() * 1.2;
+      const g = document.createElement('div');
+      g.className = 'nt-gift';
+      g.style.setProperty('--x', x.toFixed(0) + 'px');
+      g.style.setProperty('--y', y.toFixed(0) + 'px');
+      g.style.setProperty('--dx', ((rtl ? -1 : 1) * (35 + Math.random() * 45)).toFixed(0) + 'px');
+      g.style.setProperty('--dy', (hr.height - y + 10).toFixed(0) + 'px');
+      g.style.setProperty('--rot', ((Math.random() < 0.5 ? -1 : 1) * (140 + Math.random() * 260)).toFixed(0) + 'deg');
+      g.style.setProperty('--s', size.toFixed(0) + 'px');
+      g.style.setProperty('--t', t.toFixed(2) + 's');
+      g.style.setProperty('--glow', c[2]);
+      g.innerHTML = '<div class="ng-y"><div class="ng-r"><span class="ng-halo"></span>' + ntGiftSvg(c) + '</div></div>';
+      host.appendChild(g);
+      setTimeout(() => g.remove(), t * 1000 + 100);
+    }
+    let ntGiftTimers = [];
+    function scheduleGifts(sl, rtl, flySec) {
+      ntGiftTimers.forEach(clearTimeout); ntGiftTimers = [];
+      const n = 3 + Math.floor(Math.random() * 3); // 3–5 món quà mỗi lượt
+      for (let i = 0; i < n; i++) {
+        const at = flySec * (0.12 + 0.72 * (i + Math.random() * 0.8) / n);
+        ntGiftTimers.push(setTimeout(() => dropGift(sl, rtl), at * 1000));
+      }
+    }
     function flySleigh() {
       const sl = document.getElementById('nt-sleigh');
       const stage = document.getElementById('chat-stage');
@@ -4395,8 +4460,10 @@
       sl.style.setProperty('--dip', (-6 - Math.random() * 18).toFixed(0) + 'px');
       sl.style.setProperty('--tilt', (rtl ? 4 : -4) + 'deg');
       sl.style.setProperty('--tilt2', (rtl ? -4 : 4) + 'deg');
-      sl.style.setProperty('--fly', (5.5 + Math.random() * 3).toFixed(1) + 's');
+      const flySec = 5.5 + Math.random() * 3;
+      sl.style.setProperty('--fly', flySec.toFixed(1) + 's');
       sl.classList.add('fly');
+      scheduleGifts(sl, rtl, flySec);
       nightTimer = setTimeout(flySleigh, 11000 + Math.random() * 10000); // lâu lâu mới bay qua
     }
     function startNight() {
@@ -4408,6 +4475,8 @@
       clearTimeout(nightTimer);
       const sl = document.getElementById('nt-sleigh');
       if (sl) sl.classList.remove('fly');
+      ntGiftTimers.forEach(clearTimeout); ntGiftTimers = [];
+      document.querySelectorAll('.nt-gift').forEach(g => g.remove());
     }
 
     function buildGlitter() {

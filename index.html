@@ -3604,14 +3604,14 @@
           <div class="msg-row ${isMine ? 'outgoing' : 'incoming'}" data-id="${id}">
             <div class="sender-name">${escapeHtml(sender || 'Ẩn danh')}</div>
             ${quoteHtml}
-            <div class="bubble-wrap">
+            <div class="bubble-wrap" title="${escapeHtml(formatTime(msg.timestamp))}">
               <div class="bubble ${isNoBubble ? 'no-bubble' : ''}">${formatMessageContent(body)}${isNoBubble ? '' : '<span class="bubble-bg"></span>' + (isMine ? '' : candyLayerHtml(id)) + '<span class="bubble-gloss"></span>' + (isMine ? baubleLayerHtml(id) : '')}</div>
               ${actionBtn}
             </div>
             ${renderReactionRow(id)}
             ${msg.failed
               ? `<div class="msg-failed" data-retry="${failedIdx++}" title="${escapeHtml(msg.error || '')}">⚠️ Chưa lưu được · Bấm để gửi lại</div>`
-              : `<div class="msg-time">${escapeHtml(formatTime(msg.timestamp))}</div>`}
+              : ''}
           </div>
         `;
       }).join('');

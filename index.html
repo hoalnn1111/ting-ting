@@ -1789,6 +1789,36 @@
       cursor: pointer;
     }
 
+    /* ===== Xem ảnh phóng to ===== */
+    #img-viewer {
+      position: fixed; inset: 0; z-index: 400; display: none;
+      background: rgba(8, 10, 14, 0.94); touch-action: none; user-select: none; -webkit-user-select: none;
+      overflow: hidden;
+    }
+    #img-viewer.show { display: block; animation: ivIn 0.18s ease-out; }
+    @keyframes ivIn { from { opacity: 0; } to { opacity: 1; } }
+    #iv-img {
+      position: absolute; left: 50%; top: 50%; max-width: none; max-height: none;
+      transform-origin: 0 0; will-change: transform; cursor: grab;
+      box-shadow: 0 6px 30px rgba(0, 0, 0, 0.5); border-radius: 4px;
+      -webkit-user-drag: none;
+    }
+    #iv-img.anim { transition: transform 0.2s ease-out; }
+    #img-viewer.dragging #iv-img { cursor: grabbing; }
+    .iv-bar {
+      position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); right: 10px; display: flex; gap: 8px; z-index: 2;
+    }
+    .iv-btn {
+      min-width: 40px; height: 40px; padding: 0 10px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(40, 46, 58, 0.85); color: #fff; font-size: 18px; line-height: 38px; cursor: pointer;
+      font-family: inherit;
+    }
+    .iv-btn:hover { background: rgba(70, 80, 100, 0.95); }
+    .iv-hint {
+      position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+      color: rgba(255, 255, 255, 0.6); font-size: 12px; white-space: nowrap; pointer-events: none;
+    }
+
     /* Khay Sticker (chuẩn Windows 10 trở xuống) */
     #sticker-tray {
       display: none;
@@ -2965,6 +2995,16 @@
   </div>
 
   <div id="toast"></div>
+  <div id="img-viewer" role="dialog" aria-label="Xem ảnh">
+    <img id="iv-img" alt="" />
+    <div class="iv-bar">
+      <button type="button" class="iv-btn" onclick="ivZoomBy(1.5)" title="Phóng to">＋</button>
+      <button type="button" class="iv-btn" onclick="ivZoomBy(1 / 1.5)" title="Thu nhỏ">－</button>
+      <button type="button" class="iv-btn" onclick="ivDownload()" title="Lưu ảnh">⬇</button>
+      <button type="button" class="iv-btn" onclick="closeImageViewer()" title="Đóng (Esc)">✕</button>
+    </div>
+    <div class="iv-hint" id="iv-hint"></div>
+  </div>
 
   <div id="notify-stack"></div>
 
@@ -3024,6 +3064,137 @@
       updateNotifyButton();
     });
 
+    // ===== Xem ảnh phóng to: chạm/bấm vào ảnh trong chat =====
+    // Máy tính: lăn chuột để phóng to, kéo để di chuyển, nhấp đúp để phóng/thu, Esc để đóng
+    // Điện thoại: chụm 2 ngón để phóng to, kéo 1 ngón để di chuyển, chạm 2 lần để phóng/thu
+    const iv = { s: 1, x: 0, y: 0, fit: 1, w: 0, h: 0, pts: new Map(), start: null, moved: false, lastTap: 0 };
+    function ivEls() { return { box: document.getElementById('img-viewer'), img: document.getElementById('iv-img') }; }
+    function ivApply(animate) {
+      const { img } = ivEls();
+      img.classList.toggle('anim', !!animate);
+      img.style.transform = 'translate(' + iv.x + 'px,' + iv.y + 'px) scale(' + iv.s + ')';
+    }
+    function ivClamp() {
+      const { box } = ivEls();
+      const W = box.clientWidth, H = box.clientHeight, w = iv.w * iv.s, h = iv.h * iv.s;
+      // ảnh nhỏ hơn màn hình thì nằm giữa, lớn hơn thì không kéo lố ra ngoài
+      iv.x = w <= W ? -w / 2 : Math.min(-W / 2, Math.max(W / 2 - w, iv.x));
+      iv.y = h <= H ? -h / 2 : Math.min(-H / 2, Math.max(H / 2 - h, iv.y));
+    }
+    function ivFit(animate) {
+      const { box } = ivEls();
+      const W = box.clientWidth, H = box.clientHeight;
+      iv.fit = Math.min(1, (W - 24) / iv.w, (H - 90) / iv.h);
+      iv.s = iv.fit; iv.x = -iv.w * iv.s / 2; iv.y = -iv.h * iv.s / 2;
+      ivApply(animate);
+    }
+    // phóng quanh 1 điểm (toạ độ màn hình tính từ tâm khung)
+    function ivZoomAt(ns, cx, cy, animate) {
+      ns = Math.max(iv.fit * 0.8, Math.min(Math.max(4, iv.fit * 6), ns));
+      iv.x = cx - (cx - iv.x) * ns / iv.s;
+      iv.y = cy - (cy - iv.y) * ns / iv.s;
+      iv.s = ns; ivClamp(); ivApply(animate);
+    }
+    function ivZoomBy(k) { ivZoomAt(iv.s * k, 0, 0, true); }
+    function ivCenterPt(e) {
+      const { box } = ivEls(); const r = box.getBoundingClientRect();
+      return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2];
+    }
+    function openImageViewer(src) {
+      const { box, img } = ivEls();
+      img.onload = () => {
+        iv.w = img.naturalWidth || 300; iv.h = img.naturalHeight || 300;
+        img.style.width = iv.w + 'px'; img.style.height = iv.h + 'px';
+        ivFit(false);
+      };
+      img.src = src;
+      box.classList.add('show');
+      const touch = matchMedia('(hover: none)').matches;
+      document.getElementById('iv-hint').textContent = touch
+        ? 'Chụm 2 ngón để phóng to · chạm 2 lần để phóng/thu · chạm nền để đóng'
+        : 'Lăn chuột để phóng to · kéo để di chuyển · nhấp đúp để phóng/thu · Esc để đóng';
+    }
+    function closeImageViewer() {
+      const { box, img } = ivEls();
+      box.classList.remove('show', 'dragging'); iv.pts.clear();
+      img.removeAttribute('src');
+    }
+    function ivDownload() {
+      const { img } = ivEls();
+      if (!img.src) return;
+      const a = document.createElement('a');
+      a.href = img.src;
+      const ext = (/^data:image\/(\w+)/.exec(img.src) || [, 'png'])[1].replace('jpeg', 'jpg');
+      a.download = 'anh-chat-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.' + ext;
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    (function setupImageViewer() {
+      const { box, img } = ivEls();
+      box.addEventListener('wheel', e => {
+        e.preventDefault();
+        const [cx, cy] = ivCenterPt(e);
+        ivZoomAt(iv.s * Math.exp(-e.deltaY * 0.0018), cx, cy, false);
+      }, { passive: false });
+      box.addEventListener('pointerdown', e => {
+        if (e.target.closest('.iv-btn')) return;
+        box.setPointerCapture(e.pointerId);
+        iv.pts.set(e.pointerId, ivCenterPt(e));
+        iv.moved = false;
+        iv.start = { s: iv.s, x: iv.x, y: iv.y, pts: new Map(iv.pts), onImg: e.target === img };
+        if (iv.pts.size === 1) box.classList.add('dragging');
+      });
+      box.addEventListener('pointermove', e => {
+        if (!iv.pts.has(e.pointerId) || !iv.start) return;
+        iv.pts.set(e.pointerId, ivCenterPt(e));
+        const cur = [...iv.pts.values()], st = [...iv.start.pts.values()];
+        if (cur.length >= 2 && st.length >= 2) {
+          // chụm 2 ngón: phóng theo khoảng cách, giữ tâm giữa 2 ngón
+          const d0 = Math.hypot(st[0][0] - st[1][0], st[0][1] - st[1][1]) || 1;
+          const d1 = Math.hypot(cur[0][0] - cur[1][0], cur[0][1] - cur[1][1]);
+          const m0 = [(st[0][0] + st[1][0]) / 2, (st[0][1] + st[1][1]) / 2];
+          const m1 = [(cur[0][0] + cur[1][0]) / 2, (cur[0][1] + cur[1][1]) / 2];
+          const ns = Math.max(iv.fit * 0.8, Math.min(Math.max(4, iv.fit * 6), iv.start.s * d1 / d0));
+          iv.s = ns;
+          iv.x = m1[0] - (m0[0] - iv.start.x) * ns / iv.start.s;
+          iv.y = m1[1] - (m0[1] - iv.start.y) * ns / iv.start.s;
+          iv.moved = true; ivClamp(); ivApply(false);
+        } else if (cur.length === 1 && st.length === 1) {
+          const dx = cur[0][0] - st[0][0], dy = cur[0][1] - st[0][1];
+          if (Math.abs(dx) + Math.abs(dy) > 4) iv.moved = true;
+          iv.x = iv.start.x + dx; iv.y = iv.start.y + dy; ivClamp(); ivApply(false);
+        }
+      });
+      const end = e => {
+        if (!iv.pts.has(e.pointerId)) return;
+        const wasSingle = iv.pts.size === 1;
+        iv.pts.delete(e.pointerId);
+        box.classList.remove('dragging');
+        // còn 1 ngón sau khi chụm: bắt đầu kéo lại từ vị trí hiện tại
+        iv.start = iv.pts.size ? { s: iv.s, x: iv.x, y: iv.y, pts: new Map(iv.pts), onImg: true } : null;
+        if (!wasSingle || iv.moved || e.type === 'pointercancel') return;
+        const now = Date.now(), [cx, cy] = ivCenterPt(e);
+        if (now - iv.lastTap < 300) {
+          // chạm/nhấp đúp: phóng to gấp đôi tại chỗ đó, hoặc thu về vừa màn hình
+          iv.lastTap = 0;
+          if (iv.s > iv.fit * 1.05) ivFit(true); else ivZoomAt(Math.max(iv.fit * 2.5, 1), cx, cy, true);
+          return;
+        }
+        iv.lastTap = now;
+        if (e.target !== img) setTimeout(() => { if (iv.lastTap === now) closeImageViewer(); }, 300);
+      };
+      box.addEventListener('pointerup', end);
+      box.addEventListener('pointercancel', end);
+      img.addEventListener('dragstart', e => e.preventDefault());
+      document.addEventListener('keydown', e => {
+        if (!box.classList.contains('show')) return;
+        if (e.key === 'Escape') closeImageViewer();
+        else if (e.key === '+' || e.key === '=') ivZoomBy(1.5);
+        else if (e.key === '-') ivZoomBy(1 / 1.5);
+        else if (e.key === '0') ivFit(true);
+      });
+      window.addEventListener('resize', () => { if (box.classList.contains('show') && iv.w) ivFit(false); });
+    })();
+
     // Đồng bộ chiều cao khi bàn phím điện thoại bật/tắt
     function setupViewportFix() {
       const appEl = document.getElementById('app');
@@ -4100,7 +4271,7 @@
         if (actBtn) { openMsgMenu(actBtn.getAttribute('data-menu-for')); return; }
 
         const img = e.target.closest('.chat-img');
-        if (img) { window.open(img.src, '_blank'); }
+        if (img) { openImageViewer(img.src); }
       });
 
       // Máy tính: nhấp chuột phải hoặc nhấp đúp vào bubble để mở menu

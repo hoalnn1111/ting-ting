@@ -874,6 +874,31 @@
       background: radial-gradient(circle, #fff 0 18%, transparent 20%),
         linear-gradient(0deg, transparent 42%, var(--c) 42% 58%, transparent 58%),
         linear-gradient(90deg, transparent 42%, var(--c) 42% 58%, transparent 58%); border-radius: 50%; }
+    /* khủng long con đi tới đi lui trên tuyết */
+    #ct-dino { position: absolute; left: 0; top: 0; width: 66px; height: 58px; margin: -54px 0 0 -33px; z-index: 4; pointer-events: none; will-change: transform; }
+    #ct-dino .dn-flip { width: 100%; height: 100%; transition: transform 0.25s ease; }
+    #ct-dino.left .dn-flip { transform: scaleX(-1); }
+    #ct-dino svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    #ct-dino .dn-bob { transform-box: view-box; transform-origin: 40px 66px; }
+    #ct-dino.walking .dn-bob { animation: dnBob 0.42s ease-in-out infinite alternate; }
+    @keyframes dnBob { from { transform: translateY(0) rotate(-1.5deg); } to { transform: translateY(-1.6px) rotate(1.5deg); } }
+    #ct-dino .dn-legF, #ct-dino .dn-legB, #ct-dino .dn-tail, #ct-dino .dn-arm, #ct-dino .dn-head { transform-box: view-box; }
+    #ct-dino .dn-legF { transform-origin: 46px 52px; }
+    #ct-dino .dn-legB { transform-origin: 33px 52px; }
+    #ct-dino.walking .dn-legF { animation: dnLeg 0.42s ease-in-out infinite alternate; }
+    #ct-dino.walking .dn-legB { animation: dnLeg 0.42s ease-in-out infinite alternate-reverse; }
+    @keyframes dnLeg { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+    #ct-dino .dn-tail { transform-origin: 24px 44px; animation: dnTail 0.9s ease-in-out infinite alternate; }
+    @keyframes dnTail { from { transform: rotate(-6deg); } to { transform: rotate(7deg); } }
+    #ct-dino .dn-arm { transform-origin: 50px 42px; }
+    #ct-dino.walking .dn-arm { animation: dnArm 0.42s ease-in-out infinite alternate; }
+    @keyframes dnArm { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+    #ct-dino .dn-head { transform-origin: 46px 36px; animation: dnHead 2.4s ease-in-out infinite; }
+    @keyframes dnHead { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-4deg); } }
+    #ct-dino .dn-eye { transform-box: fill-box; transform-origin: center; animation: ctBlink 4.6s infinite; }
+    @keyframes ctBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.12); } }
+    .ct-flake2 { position: absolute; left: 0; top: 0; width: var(--r); height: var(--r); margin: calc(var(--r) / -2) 0 0 calc(var(--r) / -2);
+      border-radius: 50%; background: #f7faff; box-shadow: 0 0 4px rgba(255, 255, 255, 0.7); z-index: 5; pointer-events: none; }
     /* bụi tuyết bắn lên và vết lún khi quả châu rơi xuống */
     .ct-puff { position: absolute; left: 0; top: 0; width: var(--r); height: var(--r); margin: calc(var(--r) / -2) 0 0 calc(var(--r) / -2);
       border-radius: 50%; background: #f4f8ff; z-index: 3; pointer-events: none; }
@@ -2930,6 +2955,40 @@
           <radialGradient id="cb-purple" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e4c2ff"/><stop offset=".55" stop-color="#9147d6"/><stop offset="1" stop-color="#4a1880"/></radialGradient>
           <radialGradient id="cb-silver" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#c5d0e0"/><stop offset="1" stop-color="#6d7d96"/></radialGradient>
         </defs></svg>
+      <div id="ct-dino"><div class="dn-flip"><svg viewBox="0 0 80 70">
+          <defs>
+            <radialGradient id="dn-skin" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#a9dba0"/><stop offset="1" stop-color="#6fb27a"/></radialGradient>
+          </defs>
+          <ellipse cx="40" cy="66" rx="20" ry="3" fill="#7e93c2" opacity=".45"/>
+          <g class="dn-bob">
+            <g class="dn-tail"><path d="M27 40 Q10 40 2 30 Q4 29 6 30 Q14 38 28 48 Z" fill="url(#dn-skin)" stroke="#4f8a5c" stroke-width="1"/>
+              <path d="M9 33 l-1 -4 l3 3 M15 37 l-1 -4.5 l3.4 3.4 M21 40 l-.6 -4.6 l3.4 3.4" fill="#5d9c68" stroke="#4f8a5c" stroke-width=".8" stroke-linejoin="round"/></g>
+            <g class="dn-legB"><path d="M29 48 Q28 58 30 63 L37 63 Q38 56 37 48 Z" fill="#78b882" stroke="#4f8a5c" stroke-width="1"/>
+              <path d="M30 63 h7.5 q1 0 .6 -1" stroke="#4f8a5c" stroke-width="1" fill="none"/><path d="M31.5 63.5 v-1.5 M34 63.5 v-1.5" stroke="#fff" stroke-width=".8"/></g>
+            <!-- thân -->
+            <path d="M24 44 Q24 28 40 28 Q56 28 56 44 Q56 58 40 58 Q24 58 24 44 Z" fill="url(#dn-skin)" stroke="#4f8a5c" stroke-width="1.1"/>
+            <path d="M46 34 Q56 40 54 50 Q51 57 42 57 Q40 46 46 34 Z" fill="#f4efcf" stroke="#d9d0a4" stroke-width=".7"/>
+            <path d="M46 40 q5 1.4 8 .4 M44.5 45 q6 1.4 9.6 .2 M43.4 50 q6 1.2 9.4 -.2" stroke="#d9d0a4" stroke-width=".8" fill="none"/>
+            <!-- gai lưng -->
+            <path d="M27 36 l-3 -5 l6 2 Z M31 31 l-1.5 -6 l5.2 3.4 Z M37 28.6 l.4 -6 l4 4.6 Z" fill="#5d9c68" stroke="#4f8a5c" stroke-width=".8" stroke-linejoin="round"/>
+            <circle cx="33" cy="40" r="2" fill="#5d9c68" opacity=".7"/><circle cx="29" cy="46" r="1.4" fill="#5d9c68" opacity=".7"/>
+            <g class="dn-legF"><path d="M42 50 Q41 59 43 63 L50 63 Q51 57 50 50 Z" fill="url(#dn-skin)" stroke="#4f8a5c" stroke-width="1"/>
+              <path d="M43 63 h7.5 q1 0 .6 -1" stroke="#4f8a5c" stroke-width="1" fill="none"/><path d="M44.5 63.5 v-1.5 M47 63.5 v-1.5" stroke="#fff" stroke-width=".8"/></g>
+            <!-- đầu -->
+            <g class="dn-head">
+              <path d="M40 30 Q36 10 54 7 Q70 5 74 18 Q78 28 70 32 Q60 36 48 35 Q41 34 40 30 Z" fill="url(#dn-skin)" stroke="#4f8a5c" stroke-width="1.1"/>
+              <path d="M44 11 l-3 -5 l6 2 Z M50 7.6 l-.4 -6 l4.4 4.2 Z" fill="#5d9c68" stroke="#4f8a5c" stroke-width=".8" stroke-linejoin="round"/>
+              <circle cx="48" cy="15" r="2" fill="#5d9c68" opacity=".7"/><circle cx="53" cy="11.6" r="1.4" fill="#5d9c68" opacity=".7"/><circle cx="44.6" cy="20" r="1.3" fill="#5d9c68" opacity=".7"/>
+              <g class="dn-eye"><ellipse cx="59" cy="17.5" rx="4.4" ry="5.2" fill="#2b1d14"/><circle cx="60.6" cy="15.6" r="1.7" fill="#fff"/><circle cx="57.8" cy="19.8" r=".8" fill="#fff"/></g>
+              <circle cx="71" cy="20" r=".9" fill="#3d6b47"/>
+              <path d="M58 27.5 Q66 32 74 25" stroke="#3d2a1f" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+              <path d="M62 28.6 Q66 33.4 71 27.4 Q67 29.6 62 28.6 Z" fill="#e86f7a"/>
+              <path d="M66.5 29.6 l1 2.2 l1 -2.4" fill="#fff" stroke="#e4e4e4" stroke-width=".3"/>
+              <ellipse cx="54" cy="24" rx="3.2" ry="1.9" fill="#ff9aa0" opacity=".55"/>
+            </g>
+            <g class="dn-arm"><path d="M50 42 Q57 43 58 47 Q56 49 54 47.4 Q51 46.4 49 45 Z" fill="url(#dn-skin)" stroke="#4f8a5c" stroke-width=".9"/></g>
+          </g>
+        </svg></div></div>
       <div id="ct-snow"><svg viewBox="0 0 400 64" preserveAspectRatio="none">
           <defs><linearGradient id="ct-snowg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8ff"/><stop offset=".45" stop-color="#dfe8f8"/><stop offset="1" stop-color="#aebfe0"/></linearGradient></defs>
           <path id="ct-snow-back" d="M0 22 L400 22 L400 64 L0 64 Z" fill="#9fb3d8" opacity=".5"/>
@@ -4969,15 +5028,89 @@
       dropBall();
       catTimer = setTimeout(catLoop, 1100 + Math.random() * 1700);
     }
+    // ===== Khủng long con đi tới đi lui trên tuyết, thỉnh thoảng tung tuyết =====
+    const dino = { x: 80, dir: 1, speed: 26, state: 'walk', until: 0, raf: 0, last: 0, nextThrow: 0 };
+    function dinoThrow() {
+      const host = document.getElementById('cat-bg'), el = document.getElementById('ct-dino');
+      const x0 = dino.x + dino.dir * 14, y0 = snowSurfaceAt(x0);
+      // cúi xuống xúc tuyết rồi hất lên cao
+      el.querySelector('.dn-bob').animate([
+        { transform: 'translateY(0) rotate(0deg)' },
+        { transform: 'translateY(3px) rotate(10deg) scaleY(.9)', offset: 0.3 },
+        { transform: 'translateY(-7px) rotate(-8deg)', offset: 0.55 },
+        { transform: 'translateY(0) rotate(0deg)' }
+      ], { duration: 900, easing: 'ease-out' });
+      el.querySelector('.dn-arm').animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(40deg)', offset: 0.3 }, { transform: 'rotate(-75deg)', offset: 0.55 }, { transform: 'rotate(0deg)' }], { duration: 900 });
+      setTimeout(() => {
+        if (!document.getElementById('chat-stage').classList.contains('cat-on')) return;
+        snowImpact(x0, y0 + 1, 22);
+        for (let i = 0; i < 18; i++) {
+          const f = document.createElement('span');
+          f.className = 'ct-flake2';
+          const r = 2.5 + Math.random() * 4.5;
+          f.style.setProperty('--r', r.toFixed(1) + 'px');
+          host.appendChild(f);
+          const h = 70 + Math.random() * 110;                       // tung cao
+          const dx = (dino.dir * (10 + Math.random() * 50)) + (Math.random() - 0.5) * 50;
+          const T = 1300 + Math.random() * 700, kf = [];
+          for (let k = 0; k <= 10; k++) {
+            const t = k / 10, yy = y0 - 4 - (4 * h * t * (1 - t)) + (t > 0.5 ? (t - 0.5) * 2 * 6 : 0);
+            kf.push({ transform: 'translate(' + (x0 + dx * t).toFixed(1) + 'px,' + yy.toFixed(1) + 'px) scale(' + (1 - t * 0.35).toFixed(2) + ')', opacity: t < 0.85 ? 1 : (1 - t) / 0.15 });
+          }
+          f.animate(kf, { duration: T, easing: 'linear', fill: 'forwards' }).onfinish = () => f.remove();
+        }
+      }, 300);
+    }
+    function dinoStep(now) {
+      const host = document.getElementById('cat-bg'), el = document.getElementById('ct-dino');
+      if (!host || !el || !document.getElementById('chat-stage').classList.contains('cat-on')) { dino.raf = 0; return; }
+      const dt = Math.min(0.05, (now - (dino.last || now)) / 1000); dino.last = now;
+      const W = host.clientWidth;
+      if (!document.hidden && W) {
+        if (dino.state === 'walk') {
+          dino.x += dino.dir * dino.speed * dt;
+          if (dino.x > W - 40) { dino.x = W - 40; dino.dir = -1; }
+          if (dino.x < 40) { dino.x = 40; dino.dir = 1; }
+          if (now > dino.nextThrow) {
+            dino.state = 'throw'; dino.until = now + 1500; dino.nextThrow = now + 6000 + Math.random() * 7000;
+            dinoThrow();
+          } else if (Math.random() < dt * 0.12) {            // thỉnh thoảng đứng lại ngắm tuyết, hoặc quay đầu
+            if (Math.random() < 0.5) dino.dir *= -1; else { dino.state = 'idle'; dino.until = now + 1200 + Math.random() * 1600; }
+          }
+        } else if (now > dino.until) {
+          dino.state = 'walk';
+          if (Math.random() < 0.35) dino.dir *= -1;
+        }
+        const y = snowSurfaceAt(dino.x) + 5;                  // chân hơi lún vào tuyết
+        el.style.transform = 'translate(' + dino.x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+        el.classList.toggle('left', dino.dir < 0);
+        el.classList.toggle('walking', dino.state === 'walk');
+      }
+      dino.raf = requestAnimationFrame(dinoStep);
+    }
+    function startDino() {
+      const host = document.getElementById('cat-bg');
+      dino.x = Math.max(40, (host.clientWidth || 300) * 0.3); dino.dir = 1; dino.state = 'walk'; dino.last = 0;
+      dino.nextThrow = performance.now() + 3500 + Math.random() * 3000;
+      if (!dino.raf) dino.raf = requestAnimationFrame(dinoStep);
+    }
+    function stopDino() {
+      if (dino.raf) cancelAnimationFrame(dino.raf);
+      dino.raf = 0;
+      document.querySelectorAll('.ct-flake2').forEach(f => f.remove());
+    }
+
     function startCat() {
       buildCat();
       // đặt mèo ngồi lún nhẹ trên mặt tuyết ở giữa
       const host = document.getElementById('cat-bg');
       clearTimeout(catTimer);
       catTimer = setTimeout(catLoop, 600);
+      startDino();
     }
     function stopCat() {
       clearTimeout(catTimer);
+      stopDino();
       document.querySelectorAll('.ct-ball, .ct-item, .ct-puff, .ct-dent, .ct-ring, .ct-spark').forEach(b => b.remove());
       catBusy = false;
     }

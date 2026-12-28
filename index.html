@@ -842,22 +842,25 @@
     @keyframes ctFlake { from { transform: translate(0, -10px); } 50% { transform: translate(var(--sw), 50vh); } to { transform: translate(0, 105vh); } }
     #ct-snow { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; z-index: 3; }
     #ct-snow svg { width: 100%; height: 100%; display: block; }
-    /* mèo ngồi quay lưng, đội mũ Noel, ngóng quả châu */
-    #ct-cat { position: absolute; left: 50%; bottom: 30px; width: 112px; height: 132px; margin-left: -56px; z-index: 4; }
-    #ct-cat svg { width: 100%; height: 100%; display: block; overflow: visible; }
-    #ct-cat .c-all { transform-box: view-box; transform-origin: 56px 128px; animation: ctWait 3.4s ease-in-out infinite; }
-    @keyframes ctWait { 0%, 100% { transform: rotate(0) translateY(0); } 30% { transform: rotate(-1.5deg) translateY(-1px); } 60% { transform: rotate(1.2deg) translateY(-2px); } }
-    #ct-cat .c-tail { transform-box: view-box; transform-origin: 80px 124px; animation: ctTail 1.8s ease-in-out infinite alternate; }
-    @keyframes ctTail { from { transform: rotate(-6deg); } to { transform: rotate(12deg); } }
-    #ct-cat .c-head { transform-box: view-box; transform-origin: 56px 76px; }
-    #ct-cat .c-armL { transform-box: view-box; transform-origin: 32px 86px; }
-    #ct-cat .c-armR { transform-box: view-box; transform-origin: 80px 86px; }
-    #ct-cat .c-earL, #ct-cat .c-earR { transform-box: view-box; animation: ctEar 6s ease-in-out infinite; }
-    #ct-cat .c-earL { transform-origin: 34px 48px; }
-    #ct-cat .c-earR { transform-origin: 78px 48px; animation-delay: -2.7s; }
-    @keyframes ctEar { 0%, 86%, 100% { transform: rotate(0); } 90% { transform: rotate(-9deg); } 94% { transform: rotate(5deg); } }
-    #ct-cat .c-pom { transform-box: view-box; transform-origin: 74px 22px; animation: ctPom 3.4s ease-in-out infinite; }
-    @keyframes ctPom { 0%, 100% { transform: rotate(0); } 35% { transform: rotate(6deg); } 70% { transform: rotate(-4deg); } }
+    /* mèo mướp ngồi nghiêng, ngước nhìn và giơ tay với quả châu */
+    #ct-cat { position: absolute; left: 50%; bottom: 30px; width: 120px; height: 150px; margin-left: -60px; z-index: 4; }
+    #ct-cat svg { width: 100%; height: 100%; display: block; overflow: visible; transition: transform 0.25s ease; }
+    #ct-cat svg.flip { transform: scaleX(-1); }
+    #ct-cat .c-wait { transform-box: view-box; transform-origin: 56px 146px; animation: ctWait 3.2s ease-in-out infinite; }
+    #ct-cat .c-wait.c-hold { animation-play-state: paused; }
+    #ct-cat .c-pads { opacity: 0; transition: opacity 0.18s ease; }
+    #ct-cat .c-toes { opacity: 1; transition: opacity 0.18s ease; }
+    #ct-cat.reaching .c-pads { opacity: 1; }
+    #ct-cat.reaching .c-toes { opacity: 0; }
+    @keyframes ctWait { 0%, 100% { transform: rotate(0) translateY(0); } 35% { transform: rotate(1.6deg) translateY(-1.5px); } 65% { transform: rotate(-0.8deg) translateY(-0.5px); } }
+    #ct-cat .c-tail { transform-box: view-box; transform-origin: 36px 138px; animation: ctTail 1.7s ease-in-out infinite alternate; }
+    @keyframes ctTail { from { transform: rotate(-5deg); } to { transform: rotate(9deg); } }
+    #ct-cat .c-eye { transform-box: fill-box; transform-origin: center; animation: ctBlink 5s infinite; }
+    @keyframes ctBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.12); } }
+    #ct-cat .c-earB, #ct-cat .c-earF { transform-box: view-box; animation: ctEar 6s ease-in-out infinite; }
+    #ct-cat .c-earB { transform-origin: 40px 34px; }
+    #ct-cat .c-earF { transform-origin: 70px 30px; animation-delay: -2.6s; }
+    @keyframes ctEar { 0%, 86%, 100% { transform: rotate(0); } 90% { transform: rotate(-8deg); } 94% { transform: rotate(4deg); } }
     /* bụi tuyết bắn lên và vết lún khi quả châu rơi xuống */
     .ct-puff { position: absolute; left: 0; top: 0; width: var(--r); height: var(--r); margin: calc(var(--r) / -2) 0 0 calc(var(--r) / -2);
       border-radius: 50%; background: #f4f8ff; z-index: 3; pointer-events: none; }
@@ -2920,42 +2923,73 @@
           <path id="ct-snow-main" d="M0 28 L400 28 L400 64 L0 64 Z" fill="url(#ct-snowg)"/>
           <path id="ct-snow-edge" d="M0 28 L400 28" stroke="#ffffff" stroke-width="1.6" fill="none" opacity=".85" vector-effect="non-scaling-stroke"/>
         </svg></div>
-      <div id="ct-cat"><svg viewBox="0 0 112 132">
+      <div id="ct-cat"><svg viewBox="0 0 120 150">
           <defs>
-            <radialGradient id="ct-fur" cx="50%" cy="30%" r="75%"><stop offset="0" stop-color="#e6b47a"/><stop offset=".7" stop-color="#c98d52"/><stop offset="1" stop-color="#a86e3a"/></radialGradient>
-            <radialGradient id="ct-hat" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#ff5b5b"/><stop offset="1" stop-color="#b3121c"/></radialGradient>
+            <linearGradient id="ct-tab" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a99785"/><stop offset="1" stop-color="#7d6b5c"/></linearGradient>
+            <radialGradient id="ct-bib" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#efe4d6"/></radialGradient>
           </defs>
-          <ellipse cx="56" cy="127" rx="38" ry="4.5" fill="#7e93c2" opacity=".45"/>
-          <g class="c-all">
-            <!-- tay nằm sau lưng, chỉ ló ra khi vươn lên vờn -->
-            <g class="c-armL"><path d="M32 86 Q28 100 31 116" stroke="#c98d52" stroke-width="11" fill="none" stroke-linecap="round"/>
-              <ellipse cx="31" cy="117" rx="6.6" ry="6" fill="#f3dcc0"/><path d="M28 120 v-3 M31 121 v-3 M34 120 v-3" stroke="#b98a5c" stroke-width="1" stroke-linecap="round"/></g>
-            <g class="c-armR"><path d="M80 86 Q84 100 81 116" stroke="#c98d52" stroke-width="11" fill="none" stroke-linecap="round"/>
-              <ellipse cx="81" cy="117" rx="6.6" ry="6" fill="#f3dcc0"/><path d="M78 120 v-3 M81 121 v-3 M84 120 v-3" stroke="#b98a5c" stroke-width="1" stroke-linecap="round"/></g>
-            <!-- thân nhìn từ phía sau -->
-            <path d="M56 68 Q24 72 20 106 Q18 126 40 127 L72 127 Q94 126 92 106 Q88 72 56 68 Z" fill="url(#ct-fur)"/>
-            <path d="M22 98 l-4 3 l5 0 M21 108 l-4 4 l5 -1 M90 98 l4 3 l-5 0 M91 108 l4 4 l-5 -1" stroke="#b07440" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-            <path d="M38 84 Q56 78 74 84 M33 96 Q56 89 79 96 M30 108 Q56 101 82 108 M31 119 Q56 113 81 119" stroke="#8d5a2c" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".55"/>
-            <path d="M56 72 V122" stroke="#8d5a2c" stroke-width="2" opacity=".35" stroke-linecap="round"/>
-            <!-- đuôi sọc cuộn trên tuyết, đầu đuôi ve vẩy háo hức -->
-            <g class="c-tail">
-              <path d="M78 124 Q100 128 104 112 Q107 98 98 92" stroke="#c98d52" stroke-width="9" fill="none" stroke-linecap="round"/>
-              <path d="M78 124 Q100 128 104 112 Q107 98 98 92" stroke="#8d5a2c" stroke-width="9" fill="none" stroke-dasharray="4 5" opacity=".7"/>
+          <ellipse cx="60" cy="146" rx="42" ry="4" fill="#7e93c2" opacity=".45"/>
+          <g class="c-wait"><g class="c-all">
+            <!-- đuôi mướp cuộn trên tuyết -->
+            <g class="c-tail"><path d="M38 140 Q12 146 8 128 Q6 116 16 110" stroke="#8c7a6a" stroke-width="10" fill="none" stroke-linecap="round"/>
+              <path d="M38 140 Q12 146 8 128 Q6 116 16 110" stroke="#4f4239" stroke-width="10" fill="none" stroke-dasharray="4 6" opacity=".75"/></g>
+            <!-- chân trước phía sau -->
+            <path d="M64 96 Q62 120 63 140" stroke="#8c7a6a" stroke-width="11" fill="none" stroke-linecap="round"/>
+            <ellipse cx="63" cy="141" rx="7" ry="4.5" fill="#f4ece2"/>
+            <!-- đùi sau + thân -->
+            <ellipse cx="44" cy="120" rx="30" ry="25" fill="url(#ct-tab)"/>
+            <path d="M32 100 Q30 68 56 62 Q82 60 88 92 Q92 124 80 143 L46 143 Q32 132 32 100 Z" fill="url(#ct-tab)"/>
+            <path d="M22 108 q8 -6 16 -2 M18 120 q10 -6 20 -1 M22 132 q8 -5 16 -1 M36 80 q6 -5 12 -2 M33 92 q8 -6 15 -2" stroke="#4f4239" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+            <path d="M42 68 Q50 62 60 64 Q52 74 40 80 Z" fill="#e3995a" opacity=".85"/>
+            <!-- yếm trắng xù -->
+            <path d="M64 66 Q86 66 89 94 Q92 122 80 143 L64 143 Q58 120 60 96 Q60 78 64 66 Z" fill="url(#ct-bib)"/>
+            <path d="M62 88 l-3 3 l4 1 M61 104 l-3 3 l4 1 M62 120 l-3 3 l4 1" stroke="#e4d6c4" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+            <ellipse cx="46" cy="143" rx="9" ry="4" fill="#f4ece2"/>
+            <!-- đầu: hơi ngửa lên nhìn quả châu -->
+            <g class="c-head"><g transform="rotate(-9 56 76)">
+              <g class="c-earB"><path d="M32 42 L28 12 Q30 10 33 12 L52 30 Z" fill="#8c7a6a"/><path d="M34 36 L31 18 L46 31 Z" fill="#f3a7a7"/></g>
+              <g class="c-earF"><path d="M62 28 L80 8 Q83 8 83 11 L82 40 Z" fill="#a99785"/><path d="M66 29 L79 14 L79 34 Z" fill="#f6b2b2"/>
+                <path d="M72 20 l4 -6 M75 22 l5 -5" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/></g>
+              <ellipse cx="56" cy="48" rx="27" ry="23" fill="url(#ct-tab)"/>
+              <path d="M30 44 Q34 26 48 25 Q42 36 40 50 Z" fill="#e3995a" opacity=".9"/>
+              <path d="M52 27 v8 M58 26 v9 M64 28 l-1 7" stroke="#4f4239" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>
+              <path d="M31 50 h6 M30 56 l6 -1" stroke="#4f4239" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+              <!-- mặt trắng -->
+              <path d="M58 34 Q62 40 64 48 Q76 50 78 60 Q72 70 58 70 Q46 70 42 62 Q46 52 54 48 Q55 40 58 34 Z" fill="url(#ct-bib)"/>
+              <g class="c-eye"><ellipse cx="48" cy="46" rx="5.6" ry="6.2" fill="#f5c542"/><circle cx="49.6" cy="43.4" r="3.2" fill="#2a2018"/><circle cx="48.4" cy="42.2" r="1.2" fill="#fff"/></g>
+              <g class="c-eye"><ellipse cx="67" cy="44" rx="5.6" ry="6.2" fill="#f5c542"/><circle cx="68.8" cy="41.4" r="3.2" fill="#2a2018"/><circle cx="67.6" cy="40.2" r="1.2" fill="#fff"/></g>
+              <path d="M44 39 q4 -2 8 0 M63 37 q4 -2 8 0" stroke="#4f4239" stroke-width="1" fill="none" stroke-linecap="round" opacity=".6"/>
+              <path d="M58 53 h5 l-2.5 2.8 Z" fill="#f08a96"/>
+              <path d="M60.5 56 q-1.5 3.5 -5 2.6 M60.5 56 q1.5 3.5 5 2.6" stroke="#5b463a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+              <path d="M70 56 l14 -3 M70 59 l14 1 M50 57 l-14 -2 M50 60 l-14 2" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".85"/>
+              <ellipse cx="74" cy="54" rx="3.4" ry="2" fill="#ff9c8a" opacity=".4"/>
+            </g></g>
+            <!-- tay trước phía trước: nghỉ chống xuống tuyết, vươn lên khi vờn -->
+            <g class="c-armR">
+              <!-- cánh tay trên: vai -> khuỷu -->
+              <path d="M74.5 92 Q74 104 77 114 L87 114 Q89 102 86 91 Z" fill="#a99785"/>
+              <path d="M75.5 101 q5 1.5 10 -0.5" stroke="#4f4239" stroke-width="2.3" fill="none" stroke-linecap="round" opacity=".6"/>
+              <g class="c-fore">
+                <!-- cẳng tay thon dần, khớp khuỷu liền mạch -->
+                <path d="M76.8 114 Q76.6 125 78.2 134.5 L85 134.5 Q87.2 125 87.2 114 A5.2 5.2 0 0 0 76.8 114 Z" fill="#a99785"/>
+                <path d="M77 119.5 q5 1.6 10.1 -0.4 M77.4 125.5 q4.6 1.4 9.4 -0.4 M77.9 131 q3.8 1.2 7.5 -0.3" stroke="#4f4239" stroke-width="2.1" fill="none" stroke-linecap="round" opacity=".65"/>
+                <g class="c-paw">
+                  <!-- bàn chân trắng tròn -->
+                  <circle cx="81.5" cy="139.4" r="7.9" fill="#fbf6ef" stroke="#e5d7c6" stroke-width=".7"/>
+                  <!-- đệm thịt hồng: chỉ lộ ra khi giơ chân lên -->
+                  <g class="c-pads">
+                    <path d="M78.1 139.4 Q77.8 136.3 79.8 136.3 Q80.8 136.3 81.5 137.2 Q82.2 136.3 83.2 136.3 Q85.2 136.3 84.9 139.4 Q84.5 141.9 81.5 141.9 Q78.5 141.9 78.1 139.4 Z" fill="#f29aa8"/>
+                    <ellipse cx="76.2" cy="142.6" rx="1.45" ry="1.75" fill="#f29aa8" transform="rotate(25 76.2 142.6)"/>
+                    <ellipse cx="79.5" cy="144.6" rx="1.5" ry="1.8" fill="#f29aa8" transform="rotate(8 79.5 144.6)"/>
+                    <ellipse cx="83.5" cy="144.6" rx="1.5" ry="1.8" fill="#f29aa8" transform="rotate(-8 83.5 144.6)"/>
+                    <ellipse cx="86.8" cy="142.6" rx="1.45" ry="1.75" fill="#f29aa8" transform="rotate(-25 86.8 142.6)"/>
+                  </g>
+                  <!-- ngón chân khi úp xuống tuyết -->
+                  <path class="c-toes" d="M77 145.2 v-2.6 M80.3 146.6 v-2.8 M83.7 146.6 v-2.8 M86 145.2 v-2.6" stroke="#e2d3c2" stroke-width=".9" stroke-linecap="round"/>
+                </g>
+              </g>
             </g>
-            <g class="c-head">
-              <g class="c-earL"><path d="M27 58 L13 36 Q14 33 18 34 L40 44 Z" fill="#c98d52" stroke="#a86e3a" stroke-width="1"/><path d="M15 35 L10 32 M17 34 L14 29" stroke="#e6b47a" stroke-width="1.2" stroke-linecap="round"/></g>
-              <g class="c-earR"><path d="M85 58 L99 36 Q98 33 94 34 L72 44 Z" fill="#c98d52" stroke="#a86e3a" stroke-width="1"/><path d="M97 35 L102 32 M95 34 L98 29" stroke="#e6b47a" stroke-width="1.2" stroke-linecap="round"/></g>
-              <ellipse cx="56" cy="54" rx="31" ry="26" fill="url(#ct-fur)"/>
-              <path d="M25 56 l-5 1 l4 3 M26 64 l-5 3 l5 1 M87 56 l5 1 l-4 3 M86 64 l5 3 l-5 1" stroke="#b07440" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-              <path d="M50 50 l-1 8 M56 49 v9 M62 50 l1 8 M44 64 l-2 6 M56 66 v7 M68 64 l2 6" stroke="#8d5a2c" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".45"/><path d="M36 74 l3 4 l2 -4 l3 4 l2 -4 l3 4 l3 -4 l3 4 l3 -4 l3 4 l3 -4 l3 4 l2 -4 l3 4 l2 -4" stroke="#e6b47a" stroke-width="1.3" fill="none" stroke-linejoin="round" opacity=".8"/>
-              <!-- mũ ông già Noel -->
-              <path d="M30 38 Q40 8 66 6 Q84 6 96 22 Q90 26 86 24 Q78 14 68 16 Q74 26 82 36 Z" fill="url(#ct-hat)"/>
-              <path d="M66 6 Q84 6 96 22" stroke="#ff8a8a" stroke-width="1.2" fill="none" opacity=".6"/>
-              <path d="M26 40 Q56 28 86 38 Q88 44 84 46 Q56 38 28 48 Q23 45 26 40 Z" fill="#fbfbfb"/>
-              <path d="M30 45 q3 -3 6 0 q3 -3 6 0 q3 -3 6 0 q3 -3 6 0 q3 -3 6 0 q3 -3 6 0 q3 -3 6 0 q3 -3 6 0" stroke="#d9e2ee" stroke-width="1.1" fill="none"/>
-              <g class="c-pom"><circle cx="97" cy="24" r="6" fill="#ffffff"/><circle cx="95" cy="22" r="2.4" fill="#fff" opacity=".9"/><circle cx="99" cy="27" r="2.6" fill="#dfe6f1"/></g>
-            </g>
-          </g>
+          </g></g>
         </svg></div>
     </div>
     <!-- Chủ đề "Hồ đêm" (chỉ hiện khi chọn nền Hồ đêm) -->
@@ -4741,14 +4775,11 @@
     }
     // mèo nghiêng đầu ngóng theo quả châu vừa xuất hiện
     function catLook(x) {
-      const host = document.getElementById('cat-bg'), cat = document.getElementById('ct-cat');
+      const cat = document.getElementById('ct-cat');
       if (!cat || catBusy) return;
-      const cx = cat.offsetLeft + cat.offsetWidth / 2;
-      const a = Math.max(-10, Math.min(10, (x - cx) / host.clientWidth * 26));
-      cat.querySelector('.c-head').animate([
-        { transform: 'rotate(0deg)' }, { transform: 'rotate(' + a.toFixed(1) + 'deg) translateY(-1.5px)', offset: 0.25 },
-        { transform: 'rotate(' + a.toFixed(1) + 'deg) translateY(-1.5px)', offset: 0.8 }, { transform: 'rotate(0deg)' }
-      ], { duration: 2600, easing: 'ease-in-out' });
+      catFace(x);
+      const head = cat.querySelector('.c-head');
+      catAnimate([{ el: head, c: '56 76', v: [0, -6, -6, 0], dy: [0, -1.5, -1.5, 0] }], [0, 0.25, 0.8, 1], 2600);
     }
     function snowImpact(x, y, size) {
       const host = document.getElementById('cat-bg');
@@ -4783,37 +4814,69 @@
         '<path d="M-9.2 5 Q0 9 9.2 5" stroke="#fff" stroke-width=".8" fill="none" opacity=".3"/>' +
         '<ellipse cx="-4" cy="-3.5" rx="3.2" ry="2.2" fill="#fff" opacity=".7" transform="rotate(-30 -4 -3.5)"/></svg>';
     }
-    // mèo giơ tay về phía (tx, ty) — toạ độ trong khung cat-bg
+    // quay mặt mèo về phía quả châu (hình gốc nhìn sang phải)
+    function catFace(tx) {
+      const host = document.getElementById('cat-bg'), cat = document.getElementById('ct-cat');
+      const hr = host.getBoundingClientRect(), cr = cat.getBoundingClientRect();
+      const right = tx > cr.left - hr.left + cr.width / 2;
+      cat.querySelector('svg').classList.toggle('flip', !right);
+      return right;
+    }
+    // chạy chuyển động: mỗi track xoay quanh 1 khớp (toạ độ SVG), êm dần ở từng đoạn
+    function catAnimate(tracks, T, dur, done) {
+      const ease = u => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      const at = (arr, p) => {
+        let i = 0; while (i < T.length - 2 && p > T[i + 1]) i++;
+        const u = ease(Math.max(0, Math.min(1, (p - T[i]) / (T[i + 1] - T[i]))));
+        return arr[i] + (arr[i + 1] - arr[i]) * u;
+      };
+      const t0 = performance.now(), token = {};
+      tracks.forEach(tr => { tr.el._catTok = token; }); // chuyển động mới thay chuyển động cũ trên cùng khớp
+      (function step(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        tracks.forEach(tr => {
+          if (tr.el._catTok !== token) return;
+          const a = at(tr.v, p), dy = tr.dy ? at(tr.dy, p) : 0;
+          if (p >= 1) tr.el.removeAttribute('transform');
+          else tr.el.setAttribute('transform', (dy ? 'translate(0 ' + dy.toFixed(2) + ') ' : '') + 'rotate(' + a.toFixed(2) + ' ' + tr.c + ')');
+        });
+        if (p < 1) requestAnimationFrame(step); else if (done) done();
+      })(t0);
+    }
+    // mèo vươn tay về phía (tx, ty) — toạ độ trong khung cat-bg
     function catSwipe(tx, ty) {
       const host = document.getElementById('cat-bg'), cat = document.getElementById('ct-cat');
       if (!cat || catBusy) return;
+      const right = catFace(tx);
       const hr = host.getBoundingClientRect(), cr = cat.getBoundingClientRect();
-      const k = cr.width / 112; // khung mèo rộng 112
-      const right = tx > cr.left - hr.left + cr.width / 2;
-      const sx = cr.left - hr.left + (right ? 80 : 32) * k, sy = cr.top - hr.top + 86 * k;
-      let ang = Math.atan2(ty - sy, tx - sx) * 180 / Math.PI - 90;
+      const k = cr.width / 120; // khung mèo rộng 120
+      const sx = cr.left - hr.left + (right ? 80 : 120 - 80) * k, sy = cr.top - hr.top + 90 * k;
+      const dx = (tx - sx) * (right ? 1 : -1), dy = ty - sy; // tính trong hướng gốc (nhìn sang phải)
+      let ang = Math.atan2(dy, dx) * 180 / Math.PI - 90;
       while (ang > 180) ang -= 360; while (ang <= -180) ang += 360;
-      // giới hạn góc để tay vươn ra ngoài, không che mặt
-      ang = right ? Math.max(-148, Math.min(-55, ang)) : Math.max(55, Math.min(148, ang));
-      const arm = cat.querySelector(right ? '.c-armR' : '.c-armL'), head = cat.querySelector('.c-head');
+      if (ang > 0) ang = ang > 90 ? -178 : -70; // quả ở phía sau đầu: vươn thẳng lên
+      ang = Math.max(-178, Math.min(-70, ang)); // chỉ vươn lên trên / ra phía trước, không che mặt
+      const arm = cat.querySelector('.c-armR'), fore = arm.querySelector('.c-fore'), paw = arm.querySelector('.c-paw');
+      const head = cat.querySelector('.c-head'), body = cat.querySelector('.c-all');
       catBusy = true;
-      const over = ang + (right ? 12 : -12); // vờn qua lại, hướng ra ngoài
-      // xoay quanh vai và duỗi dài tay ra khi vươn lên
-      const R = (a, st) => ({ transform: 'rotate(' + a.toFixed(0) + 'deg) scaleY(' + st + ')' });
-      arm.animate([
-        R(0, 1),
-        Object.assign(R(ang * 0.75, 1.2), { offset: 0.28 }),
-        Object.assign(R(over, 1.35), { offset: 0.42 }),
-        Object.assign(R(ang * 0.9, 1.25), { offset: 0.56 }),
-        Object.assign(R(over, 1.35), { offset: 0.68 }),
-        R(0, 1)
-      ], { duration: 1100, easing: 'ease-in-out' });
-      const tilt = right ? 9 : -9;
-      head.animate([
-        { transform: 'rotate(0deg)' }, { transform: 'rotate(' + tilt + 'deg) translateY(-2px)', offset: 0.3 },
-        { transform: 'rotate(' + tilt + 'deg) translateY(-2px)', offset: 0.7 }, { transform: 'rotate(0deg)' }
-      ], { duration: 1150, easing: 'ease-in-out' });
-      setTimeout(() => { catBusy = false; }, 1200);
+      // tay 3 khớp: vai (xoay hướng), khuỷu (gập/duỗi), cổ chân (cong bàn chân vờn)
+      // t = 0: với ra phía trước, t = 1: với thẳng lên. Khuỷu gập về phía không che mặt.
+      const t = Math.max(0, Math.min(1, (-ang - 70) / 108));
+      const L = (a0, a1) => a0 + (a1 - a0) * t;
+      const cock = L(-95, 40), reach = L(-10, 8), bat = L(-38, 26), curl = L(-14, -10);
+      const T = [0, 0.16, 0.36, 0.5, 0.62, 0.72, 0.86, 1];
+      // 1) nhấc chân, gập khuỷu  2) duỗi vươn lên  3) cụp bàn chân vờn 2 nhịp  4) rút về, đặt xuống
+      const tracks = [
+        { el: arm,  c: '80 90',    v: [0, ang * 0.55, ang, ang + 9, ang - 3, ang + 7, ang * 0.5, 0] },
+        { el: fore, c: '82 114',   v: [0, cock, reach, bat, reach, bat * 0.8, cock * 0.8, 0] },
+        { el: paw,  c: '81.5 134', v: [0, curl * 0.6, curl * 0.3, -curl, curl * 0.4, -curl * 0.8, curl * 0.7, 0] },
+        { el: head, c: '56 76',    v: [0, -4, -7, -7, -7, -7, -4, 0], dy: [0, -1, -2, -2, -2, -2, -1, 0] },
+        { el: body, c: '56 146',   v: [0, 2, 3, 3, 3, 3, 2, 0], dy: [0, -2, -4, -4, -4, -4, -2, 0] }
+      ];
+      body.parentNode.classList.add('c-hold'); // tạm dừng nhún nhẹ khi đang rướn
+      cat.classList.add('reaching');               // lật lòng bàn chân ra: thấy đệm thịt hồng
+      setTimeout(() => cat.classList.remove('reaching'), 1350 * 0.9);
+      catAnimate(tracks, T, 1350, () => { body.parentNode.classList.remove('c-hold'); catBusy = false; });
     }
     function dropBall() {
       const host = document.getElementById('cat-bg'), cat = document.getElementById('ct-cat');
@@ -4882,7 +4945,7 @@
       buildCat();
       // đặt mèo ngồi lún nhẹ trên mặt tuyết ở giữa
       const host = document.getElementById('cat-bg');
-      document.getElementById('ct-cat').style.bottom = (64 - snowY(0.5) - 7).toFixed(0) + 'px';
+      document.getElementById('ct-cat').style.bottom = (64 - snowY(0.5) - 6).toFixed(0) + 'px';
       clearTimeout(catTimer);
       catTimer = setTimeout(catLoop, 600);
     }

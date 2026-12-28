@@ -824,6 +824,59 @@
     @keyframes xmStarGlow { 0%, 100% { transform: scale(0.88); } 50% { transform: scale(1.15); } }
     .xm-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: #f3dde0; }
 
+    /* ===== Chủ đề "Hồ đêm": mặt nước đêm phẳng lặng, bóng trăng, 2 cá chép phát sáng thỉnh thoảng bơi qua ===== */
+    #chat-box.bg-pond { background: transparent; }
+    #pond-bg {
+      position: absolute; inset: 0; overflow: hidden; display: none; pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 45% at 50% 55%, rgba(30, 70, 86, 0.55) 0%, rgba(30, 70, 86, 0) 70%),
+        linear-gradient(180deg, #06121c 0%, #0a1f2c 45%, #0b2431 70%, #06141d 100%);
+    }
+    .chat-stage.pond-on #pond-bg { display: block; }
+    /* bóng trăng in trên mặt nước, lung linh rất nhẹ */
+    .pd-moon {
+      position: absolute; right: 12%; top: 14%; width: 70px; height: 70px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 248, 214, 0.55) 0%, rgba(255, 244, 200, 0.22) 32%, rgba(255, 240, 190, 0.06) 55%, rgba(255, 240, 190, 0) 70%);
+      filter: blur(1px); animation: pdMoon 7s ease-in-out infinite alternate;
+    }
+    .pd-moon::before {
+      content: ""; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%;
+      background: radial-gradient(circle at 40% 38%, #fffbe8 0%, #f1e6b6 70%, #d8ca90 100%); opacity: 0.8;
+    }
+    @keyframes pdMoon { from { transform: scale(1, 0.96); opacity: 0.85; } to { transform: scale(1.04, 1); opacity: 1; } }
+    .pd-glint {
+      position: absolute; left: var(--x); top: var(--y); width: var(--w); height: 2px; border-radius: 2px;
+      background: rgba(255, 246, 210, 0.55); opacity: 0;
+      animation: pdGlint var(--dur, 6s) ease-in-out infinite; animation-delay: var(--delay, 0s);
+    }
+    @keyframes pdGlint { 0%, 100% { opacity: 0; transform: scaleX(0.4); } 45% { opacity: 0.7; transform: scaleX(1); } 60% { opacity: 0.25; } }
+    .pd-dot {
+      position: absolute; left: var(--x); top: var(--y); width: 2px; height: 2px; border-radius: 50%;
+      background: #e9f3ff; opacity: 0; animation: pdDot var(--dur, 7s) ease-in-out infinite; animation-delay: var(--delay, 0s);
+    }
+    @keyframes pdDot { 0%, 100% { opacity: 0; } 50% { opacity: 0.55; } }
+    .pd-pad { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); transform: rotate(var(--r)); opacity: 0.9; }
+    .pd-pad svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .pd-ripple {
+      position: absolute; left: var(--x); top: var(--y); width: 90px; height: 34px; margin: -17px 0 0 -45px; border-radius: 50%;
+      border: 1px solid rgba(190, 225, 240, 0.35); animation: pdRipple 4.5s ease-out forwards;
+    }
+    @keyframes pdRipple { from { transform: scale(0.1); opacity: 0.9; } to { transform: scale(1); opacity: 0; } }
+    /* cá chép: bơi theo đường cong do JS tính, thân và đuôi uốn nhẹ */
+    .pd-koi { position: absolute; left: 0; top: 0; width: 108px; height: 44px; margin: -22px 0 0 -54px; opacity: 0; will-change: transform; }
+    .pd-koi svg {
+      width: 100%; height: 100%; display: block; overflow: visible;
+      filter: drop-shadow(0 0 4px var(--glow)) drop-shadow(0 0 10px var(--glow2));
+    }
+    .pd-koi .k-tail { transform-box: view-box; transform-origin: 40px 20px; animation: koiSwish 0.85s ease-in-out infinite alternate; }
+    .pd-koi .k-body { transform-box: view-box; transform-origin: 62px 20px; animation: koiBody 0.85s ease-in-out infinite alternate; }
+    .pd-koi .k-finL, .pd-koi .k-finR { transform-box: view-box; animation: koiFin 1.1s ease-in-out infinite alternate; }
+    .pd-koi .k-finL { transform-origin: 66px 14px; }
+    .pd-koi .k-finR { transform-origin: 66px 26px; animation-delay: -0.55s; }
+    @keyframes koiSwish { from { transform: rotate(-11deg); } to { transform: rotate(11deg); } }
+    @keyframes koiBody { from { transform: rotate(3deg); } to { transform: rotate(-3deg); } }
+    @keyframes koiFin { from { transform: rotate(-14deg); } to { transform: rotate(10deg); } }
+    @media (prefers-reduced-motion: reduce) { .pd-moon, .pd-glint, .pd-dot, .pd-koi * { animation: none !important; } .pd-koi, .pd-ripple { display: none; } }
     /* ===== Chủ đề "Đêm Noel": trời đêm đen, sao lấp lánh, xe tuần lộc phát sáng bay ngang ===== */
     #chat-box.bg-night { background: transparent; }
     #night-bg {
@@ -2773,6 +2826,8 @@
         <path d="M6 58 H28" stroke="#c9d3dc" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
       </svg>
     </div>
+    <!-- Chủ đề "Hồ đêm" (chỉ hiện khi chọn nền Hồ đêm) -->
+    <div id="pond-bg" aria-hidden="true"><div class="pd-moon"></div></div>
     <!-- Chủ đề "Đêm Noel" (chỉ hiện khi chọn nền Đêm Noel) -->
     <div id="night-bg" aria-hidden="true">
       <div class="nt-moon"></div>
@@ -2935,7 +2990,7 @@
     let lastBuzzTimestamp = localStorage.getItem('ios6_last_buzz') || '';
 
     // 9 kiểu nền chat (4 kiểu cuối có chuyển động: "Núi rừng" chuyển mùa, "Hồ bơi", "Đại dương" chạm được, "Giáng sinh")
-    const BG_MODES = ['bg-plain', 'bg-doodle', 'bg-dots', 'bg-grid', 'bg-stripes', 'bg-forest', 'bg-pool', 'bg-ocean', 'bg-xmas', 'bg-glitter', 'bg-night'];
+    const BG_MODES = ['bg-plain', 'bg-doodle', 'bg-dots', 'bg-grid', 'bg-stripes', 'bg-forest', 'bg-pool', 'bg-ocean', 'bg-xmas', 'bg-glitter', 'bg-night', 'bg-pond'];
     let currentBgIndex = parseInt(localStorage.getItem('ios6_bg_idx') || '0', 10);
 
     // Bộ Sticker "bựa" — CHỈ dùng emoji Unicode 6.0 (2010): Windows 7, 8, 8.1, 10 đều hiển thị được
@@ -3001,7 +3056,7 @@
     }
 
     // Đổi 5 kiểu hình nền
-    const BG_NAMES = ['Trơn', 'Họa tiết', 'Chấm bi', 'Ô kẻ', 'Sọc', 'Núi rừng 🌲', 'Hồ bơi 🏊', 'Đại dương 🐙', 'Giáng sinh 🎄', 'Lấp lánh ✨', 'Đêm Noel 🛷'];
+    const BG_NAMES = ['Trơn', 'Họa tiết', 'Chấm bi', 'Ô kẻ', 'Sọc', 'Núi rừng 🌲', 'Hồ bơi 🏊', 'Đại dương 🐙', 'Giáng sinh 🎄', 'Lấp lánh ✨', 'Đêm Noel 🛷', 'Hồ đêm 🎏'];
     function cycleBackground() {
       currentBgIndex = (currentBgIndex + 1) % BG_MODES.length;
       localStorage.setItem('ios6_bg_idx', String(currentBgIndex));
@@ -3022,7 +3077,9 @@
       if (mode === 'bg-glitter') buildGlitter();
       stage.classList.toggle('night-on', mode === 'bg-night');
       if (mode === 'bg-night') startNight(); else stopNight();
-      stage.classList.toggle('scenery-on', ['bg-forest', 'bg-pool', 'bg-ocean', 'bg-night'].includes(mode));
+      stage.classList.toggle('pond-on', mode === 'bg-pond');
+      if (mode === 'bg-pond') startPond(); else stopPond();
+      stage.classList.toggle('scenery-on', ['bg-forest', 'bg-pool', 'bg-ocean', 'bg-night', 'bg-pond'].includes(mode));
       if (mode === 'bg-ocean') startOcean(); else stopOcean();
     }
 
@@ -4362,6 +4419,170 @@
       el.style.setProperty('--x', (6 + Math.random() * 88).toFixed(1) + '%');
       el.style.setProperty('--y', (6 + Math.random() * 88).toFixed(1) + '%');
       el.style.setProperty('--s', Math.round(minS + Math.random() * (maxS - minS)) + 'px');
+    }
+
+    // ===== Chủ đề "Hồ đêm": mặt nước phẳng lặng + 2 cá chép phát sáng thỉnh thoảng bơi qua =====
+    let pondBuilt = false, pondTimer = null, rippleTimer = null, koiAnims = [];
+    const KOI_STYLES = [
+      // Kohaku: thân trắng, mảng đỏ cam
+      { body: '#fff6ec', patch: '#ff6a2b', fin: 'rgba(255,240,228,0.75)', glow: 'rgba(255,150,90,0.75)', glow2: 'rgba(255,120,60,0.35)' },
+      // Ogon/Yamabuki: thân vàng kim, mảng cam đậm
+      { body: '#ffd36a', patch: '#ff9a1f', fin: 'rgba(255,226,150,0.75)', glow: 'rgba(255,214,110,0.8)', glow2: 'rgba(255,190,70,0.35)' }
+    ];
+    function koiSvg(st) {
+      return '<svg viewBox="0 0 100 40">' +
+        '<g class="k-body">' +
+          '<path class="k-finL" d="M66 14 Q60 2 52 4 Q57 10 60 15 Z" fill="' + st.fin + '"/>' +
+          '<path class="k-finR" d="M66 26 Q60 38 52 36 Q57 30 60 25 Z" fill="' + st.fin + '"/>' +
+          '<g class="k-tail">' +
+            '<path d="M42 16 Q30 17 22 19 Q12 10 2 8 Q8 20 2 32 Q12 30 22 21 Q30 23 42 24 Z" fill="' + st.fin + '"/>' +
+            '<path d="M44 14.5 Q32 16 24 20 Q32 24 44 25.5 Z" fill="' + st.body + '"/>' +
+            '<ellipse cx="34" cy="20" rx="6" ry="2.6" fill="' + st.patch + '" opacity="0.9"/>' +
+          '</g>' +
+          '<path d="M94 20 Q93 12 82 10.5 Q64 9 50 12.5 Q42 15 40 20 Q42 25 50 27.5 Q64 31 82 29.5 Q93 28 94 20 Z" fill="' + st.body + '"/>' +
+          '<path d="M86 14 Q80 12 74 13.5 Q72 20 76 26 Q82 27.5 86 26 Q90 20 86 14 Z" fill="' + st.patch + '"/>' +
+          '<path d="M66 12 Q58 12.5 52 16 Q56 22 62 27 Q68 27 70 22 Q70 16 66 12 Z" fill="' + st.patch + '"/>' +
+          '<path d="M82 12 Q66 11 52 14.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.45"/>' +
+          '<circle cx="88" cy="15.6" r="1.1" fill="#1d1712"/><circle cx="88" cy="24.4" r="1.1" fill="#1d1712"/>' +
+        '</g></svg>';
+    }
+    function buildPond() {
+      if (pondBuilt) return;
+      pondBuilt = true;
+      const host = document.getElementById('pond-bg');
+      // vệt sáng trăng gợn rất nhẹ quanh bóng trăng
+      for (let i = 0; i < 6; i++) {
+        const g = document.createElement('span');
+        g.className = 'pd-glint';
+        g.style.setProperty('--x', (70 + Math.random() * 18).toFixed(1) + '%');
+        g.style.setProperty('--y', (12 + Math.random() * 14).toFixed(1) + '%');
+        g.style.setProperty('--w', Math.round(8 + Math.random() * 16) + 'px');
+        g.style.setProperty('--dur', (4.5 + Math.random() * 4).toFixed(1) + 's');
+        g.style.setProperty('--delay', (-Math.random() * 6).toFixed(1) + 's');
+        host.appendChild(g);
+      }
+      // sao phản chiếu li ti
+      for (let i = 0; i < 16; i++) {
+        const d = document.createElement('span');
+        d.className = 'pd-dot';
+        d.style.setProperty('--x', (3 + Math.random() * 94).toFixed(1) + '%');
+        d.style.setProperty('--y', (3 + Math.random() * 94).toFixed(1) + '%');
+        d.style.setProperty('--dur', (5 + Math.random() * 6).toFixed(1) + 's');
+        d.style.setProperty('--delay', (-Math.random() * 8).toFixed(1) + 's');
+        host.appendChild(d);
+      }
+      // vài lá sen tối ở mép hồ
+      [['-4%', '62%', 74, 20], ['84%', '78%', 58, 140], ['-3%', '8%', 46, 250], ['88%', '40%', 34, 80]].forEach(function (pd) {
+        const el = document.createElement('div');
+        el.className = 'pd-pad';
+        el.style.setProperty('--x', pd[0]); el.style.setProperty('--y', pd[1]);
+        el.style.setProperty('--s', pd[2] + 'px'); el.style.setProperty('--r', pd[3] + 'deg');
+        el.innerHTML = '<svg viewBox="-20 -20 40 40"><path d="M0 0 L17.6 -3.8 A18 18 0 1 0 17.6 3.8 Z" fill="#0f3a2c"/>' +
+          '<path d="M0 0 L17.6 -3.8 A18 18 0 1 0 17.6 3.8 Z" fill="none" stroke="#2e6b50" stroke-width="0.8" opacity="0.6"/>' +
+          '<path d="M0 0 L-12 -9 M0 0 L-14 6 M0 0 L-2 -15 M0 0 L3 14" stroke="#1f5240" stroke-width="0.6" opacity="0.8"/></svg>';
+        host.appendChild(el);
+      });
+      // 2 con cá chép
+      KOI_STYLES.forEach(function (st, i) {
+        const k = document.createElement('div');
+        k.className = 'pd-koi'; k.id = 'pd-koi' + i;
+        k.style.setProperty('--glow', st.glow); k.style.setProperty('--glow2', st.glow2);
+        k.innerHTML = koiSvg(st);
+        host.appendChild(k);
+      });
+    }
+    function pondRipple(x, y) {
+      const host = document.getElementById('pond-bg');
+      const r = document.createElement('span');
+      r.className = 'pd-ripple';
+      r.style.setProperty('--x', x + 'px'); r.style.setProperty('--y', y + 'px');
+      host.appendChild(r);
+      setTimeout(() => r.remove(), 4600);
+    }
+    function loopRipples() {
+      const host = document.getElementById('pond-bg');
+      const W = host.clientWidth, H = host.clientHeight;
+      if (W) pondRipple(Math.round(W * (0.08 + Math.random() * 0.84)), Math.round(H * (0.08 + Math.random() * 0.84)));
+      rippleTimer = setTimeout(loopRipples, 3500 + Math.random() * 4500);
+    }
+    // đường bơi cong: vào từ một mép, ra mép đối diện
+    function koiPath(W, H) {
+      const m = 70, horiz = Math.random() < 0.6;
+      let p0, p3;
+      if (horiz) {
+        const y0 = H * (0.15 + Math.random() * 0.7), y3 = H * (0.15 + Math.random() * 0.7);
+        p0 = [-m, y0]; p3 = [W + m, y3];
+      } else {
+        const x0 = W * (0.15 + Math.random() * 0.7), x3 = W * (0.15 + Math.random() * 0.7);
+        p0 = [x0, H + m]; p3 = [x3, -m];
+      }
+      if (Math.random() < 0.5) { const t = p0; p0 = p3; p3 = t; }
+      const p1 = [W * (0.15 + Math.random() * 0.7), H * (0.15 + Math.random() * 0.7)];
+      const p2 = [W * (0.15 + Math.random() * 0.7), H * (0.15 + Math.random() * 0.7)];
+      return [p0, p1, p2, p3];
+    }
+    function bez(P, t) {
+      const u = 1 - t;
+      return [0, 1].map(j => u*u*u*P[0][j] + 3*u*u*t*P[1][j] + 3*u*t*t*P[2][j] + t*t*t*P[3][j]);
+    }
+    function swimKoi(el, P, dur, delay) {
+      const n = 36, frames = [];
+      let prevAng = null;
+      for (let i = 0; i <= n; i++) {
+        const t = i / n, a = bez(P, t), b = bez(P, Math.min(1, t + 0.01)), c = bez(P, Math.max(0, t - 0.01));
+        let ang = Math.atan2(b[1] - c[1], b[0] - c[0]) * 180 / Math.PI;
+        if (prevAng !== null) { while (ang - prevAng > 180) ang -= 360; while (ang - prevAng < -180) ang += 360; }
+        prevAng = ang;
+        frames.push({ transform: 'translate(' + a[0].toFixed(1) + 'px,' + a[1].toFixed(1) + 'px) rotate(' + ang.toFixed(1) + 'deg)',
+          opacity: i === 0 || i === n ? 0 : (i < 3 || i > n - 3 ? 0.6 : 0.95), offset: t });
+      }
+      const anim = el.animate(frames, { duration: dur, delay: delay, easing: 'linear', fill: 'both' });
+      koiAnims.push(anim);
+      // gợn nước nhẹ ở đoạn giữa đường bơi
+      setTimeout(() => { const q = bez(P, 0.45); if (document.getElementById('chat-stage').classList.contains('pond-on')) pondRipple(Math.round(q[0]), Math.round(q[1])); }, delay + dur * 0.45);
+      return anim;
+    }
+    function koiVisit() {
+      const host = document.getElementById('pond-bg');
+      const W = host.clientWidth, H = host.clientHeight;
+      koiAnims.forEach(a => a.cancel()); koiAnims = [];
+      if (!W) { pondTimer = setTimeout(koiVisit, 3000); return; }
+      const k0 = document.getElementById('pd-koi0'), k1 = document.getElementById('pd-koi1');
+      const dur = 15000 + Math.random() * 7000;
+      const P = koiPath(W, H);
+      const r = Math.random();
+      let total;
+      if (r < 0.45) {
+        // cả 2 con bơi cùng nhau, con sau lệch đường một chút
+        const off = 26 + Math.random() * 14, sgn = Math.random() < 0.5 ? -1 : 1;
+        const Q = P.map((p, i) => i === 0 || i === 3 ? [p[0] + sgn * off * 0.6, p[1] - sgn * off * 0.6] : [p[0] + sgn * off, p[1] - sgn * off]);
+        const lead = Math.random() < 0.5 ? [k0, k1] : [k1, k0];
+        swimKoi(lead[0], P, dur, 0);
+        swimKoi(lead[1], Q, dur * 1.04, 900 + Math.random() * 1200);
+        total = dur * 1.04 + 2100;
+      } else if (r < 0.75) {
+        // 2 con bơi ngược chiều nhau, lướt qua nhau
+        const Q = koiPath(W, H).reverse();
+        swimKoi(k0, P, dur, 0);
+        swimKoi(k1, Q, dur * (0.9 + Math.random() * 0.2), 2000 + Math.random() * 3000);
+        total = dur * 1.1 + 5000;
+      } else {
+        // chỉ 1 con lững lờ bơi qua
+        swimKoi(Math.random() < 0.5 ? k0 : k1, P, dur * 1.1, 0);
+        total = dur * 1.1;
+      }
+      pondTimer = setTimeout(koiVisit, total + 5000 + Math.random() * 9000);
+    }
+    function startPond() {
+      buildPond();
+      clearTimeout(pondTimer); clearTimeout(rippleTimer);
+      pondTimer = setTimeout(koiVisit, 1500);
+      rippleTimer = setTimeout(loopRipples, 1200);
+    }
+    function stopPond() {
+      clearTimeout(pondTimer); clearTimeout(rippleTimer);
+      koiAnims.forEach(a => a.cancel()); koiAnims = [];
+      document.querySelectorAll('.pd-ripple').forEach(r => r.remove());
     }
 
     // ===== Chủ đề "Đêm Noel": sao lấp lánh ẩn hiện + xe tuần lộc phát sáng thỉnh thoảng bay ngang =====

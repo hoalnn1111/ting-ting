@@ -824,7 +824,7 @@
     @keyframes xmStarGlow { 0%, 100% { transform: scale(0.88); } 50% { transform: scale(1.15); } }
     .xm-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: #f3dde0; }
 
-    /* ===== Chủ đề "Mèo bắt châu": đêm tuyết, mèo ngồi trên tuyết vờn quả châu rơi ===== */
+    /* ===== Chủ đề "Quà rơi trên tuyết": đêm tuyết, quà bánh kẹo rơi xuống, lún tuyết ===== */
     #chat-box.bg-cat { background: transparent; padding-bottom: 64px; }
     #cat-bg {
       position: absolute; inset: 0; overflow: hidden; display: none; pointer-events: none;
@@ -861,6 +861,19 @@
     #ct-cat .c-earB { transform-origin: 40px 34px; }
     #ct-cat .c-earF { transform-origin: 70px 30px; animation-delay: -2.6s; }
     @keyframes ctEar { 0%, 86%, 100% { transform: rotate(0); } 90% { transform: rotate(-8deg); } 94% { transform: rotate(4deg); } }
+    /* vật rơi: kẹo, bánh, hộp quà, ngôi sao... */
+    .ct-item { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+      will-change: transform; z-index: 2; pointer-events: none; }
+    .ct-item svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 0 3px var(--glow)); }
+    .ct-item.glow svg { filter: drop-shadow(0 0 3px var(--glow)) drop-shadow(0 0 9px var(--glow)); }
+    .ct-item .cb-halo { position: absolute; left: -55%; top: -55%; width: 210%; height: 210%; border-radius: 50%;
+      background: radial-gradient(circle, var(--glow) 0%, rgba(255, 220, 140, 0) 62%); animation: ctHalo 1.1s ease-in-out infinite alternate; }
+    .ct-ring { position: absolute; left: 0; top: 0; height: 8px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.85);
+      z-index: 3; pointer-events: none; }
+    .ct-spark { position: absolute; left: 0; top: 0; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; z-index: 3; pointer-events: none;
+      background: radial-gradient(circle, #fff 0 18%, transparent 20%),
+        linear-gradient(0deg, transparent 42%, var(--c) 42% 58%, transparent 58%),
+        linear-gradient(90deg, transparent 42%, var(--c) 42% 58%, transparent 58%); border-radius: 50%; }
     /* bụi tuyết bắn lên và vết lún khi quả châu rơi xuống */
     .ct-puff { position: absolute; left: 0; top: 0; width: var(--r); height: var(--r); margin: calc(var(--r) / -2) 0 0 calc(var(--r) / -2);
       border-radius: 50%; background: #f4f8ff; z-index: 3; pointer-events: none; }
@@ -2907,7 +2920,7 @@
         <path d="M6 58 H28" stroke="#c9d3dc" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
       </svg>
     </div>
-    <!-- Chủ đề "Mèo bắt châu" (chỉ hiện khi chọn nền Mèo bắt châu) -->
+    <!-- Chủ đề "Quà rơi trên tuyết" -->
     <div id="cat-bg" aria-hidden="true">
       <svg width="0" height="0" style="position:absolute"><defs>
           <radialGradient id="cb-red" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ff8a8a"/><stop offset=".55" stop-color="#e3242f"/><stop offset="1" stop-color="#8e0f18"/></radialGradient>
@@ -2922,74 +2935,6 @@
           <path id="ct-snow-back" d="M0 22 L400 22 L400 64 L0 64 Z" fill="#9fb3d8" opacity=".5"/>
           <path id="ct-snow-main" d="M0 28 L400 28 L400 64 L0 64 Z" fill="url(#ct-snowg)"/>
           <path id="ct-snow-edge" d="M0 28 L400 28" stroke="#ffffff" stroke-width="1.6" fill="none" opacity=".85" vector-effect="non-scaling-stroke"/>
-        </svg></div>
-      <div id="ct-cat"><svg viewBox="0 0 120 150">
-          <defs>
-            <linearGradient id="ct-tab" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a99785"/><stop offset="1" stop-color="#7d6b5c"/></linearGradient>
-            <radialGradient id="ct-bib" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#efe4d6"/></radialGradient>
-          </defs>
-          <ellipse cx="60" cy="146" rx="42" ry="4" fill="#7e93c2" opacity=".45"/>
-          <g class="c-wait"><g class="c-all">
-            <!-- đuôi mướp cuộn trên tuyết -->
-            <g class="c-tail"><path d="M38 140 Q12 146 8 128 Q6 116 16 110" stroke="#8c7a6a" stroke-width="10" fill="none" stroke-linecap="round"/>
-              <path d="M38 140 Q12 146 8 128 Q6 116 16 110" stroke="#4f4239" stroke-width="10" fill="none" stroke-dasharray="4 6" opacity=".75"/></g>
-            <!-- chân trước phía sau -->
-            <path d="M64 96 Q62 120 63 140" stroke="#8c7a6a" stroke-width="11" fill="none" stroke-linecap="round"/>
-            <ellipse cx="63" cy="141" rx="7" ry="4.5" fill="#f4ece2"/>
-            <!-- đùi sau + thân -->
-            <ellipse cx="44" cy="120" rx="30" ry="25" fill="url(#ct-tab)"/>
-            <path d="M32 100 Q30 68 56 62 Q82 60 88 92 Q92 124 80 143 L46 143 Q32 132 32 100 Z" fill="url(#ct-tab)"/>
-            <path d="M22 108 q8 -6 16 -2 M18 120 q10 -6 20 -1 M22 132 q8 -5 16 -1 M36 80 q6 -5 12 -2 M33 92 q8 -6 15 -2" stroke="#4f4239" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
-            <path d="M42 68 Q50 62 60 64 Q52 74 40 80 Z" fill="#e3995a" opacity=".85"/>
-            <!-- yếm trắng xù -->
-            <path d="M64 66 Q86 66 89 94 Q92 122 80 143 L64 143 Q58 120 60 96 Q60 78 64 66 Z" fill="url(#ct-bib)"/>
-            <path d="M62 88 l-3 3 l4 1 M61 104 l-3 3 l4 1 M62 120 l-3 3 l4 1" stroke="#e4d6c4" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-            <ellipse cx="46" cy="143" rx="9" ry="4" fill="#f4ece2"/>
-            <!-- đầu: hơi ngửa lên nhìn quả châu -->
-            <g class="c-head"><g transform="rotate(-9 56 76)">
-              <g class="c-earB"><path d="M32 42 L28 12 Q30 10 33 12 L52 30 Z" fill="#8c7a6a"/><path d="M34 36 L31 18 L46 31 Z" fill="#f3a7a7"/></g>
-              <g class="c-earF"><path d="M62 28 L80 8 Q83 8 83 11 L82 40 Z" fill="#a99785"/><path d="M66 29 L79 14 L79 34 Z" fill="#f6b2b2"/>
-                <path d="M72 20 l4 -6 M75 22 l5 -5" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/></g>
-              <ellipse cx="56" cy="48" rx="27" ry="23" fill="url(#ct-tab)"/>
-              <path d="M30 44 Q34 26 48 25 Q42 36 40 50 Z" fill="#e3995a" opacity=".9"/>
-              <path d="M52 27 v8 M58 26 v9 M64 28 l-1 7" stroke="#4f4239" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>
-              <path d="M31 50 h6 M30 56 l6 -1" stroke="#4f4239" stroke-width="2" stroke-linecap="round" opacity=".6"/>
-              <!-- mặt trắng -->
-              <path d="M58 34 Q62 40 64 48 Q76 50 78 60 Q72 70 58 70 Q46 70 42 62 Q46 52 54 48 Q55 40 58 34 Z" fill="url(#ct-bib)"/>
-              <g class="c-eye"><ellipse cx="48" cy="46" rx="5.6" ry="6.2" fill="#f5c542"/><circle cx="49.6" cy="43.4" r="3.2" fill="#2a2018"/><circle cx="48.4" cy="42.2" r="1.2" fill="#fff"/></g>
-              <g class="c-eye"><ellipse cx="67" cy="44" rx="5.6" ry="6.2" fill="#f5c542"/><circle cx="68.8" cy="41.4" r="3.2" fill="#2a2018"/><circle cx="67.6" cy="40.2" r="1.2" fill="#fff"/></g>
-              <path d="M44 39 q4 -2 8 0 M63 37 q4 -2 8 0" stroke="#4f4239" stroke-width="1" fill="none" stroke-linecap="round" opacity=".6"/>
-              <path d="M58 53 h5 l-2.5 2.8 Z" fill="#f08a96"/>
-              <path d="M60.5 56 q-1.5 3.5 -5 2.6 M60.5 56 q1.5 3.5 5 2.6" stroke="#5b463a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
-              <path d="M70 56 l14 -3 M70 59 l14 1 M50 57 l-14 -2 M50 60 l-14 2" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".85"/>
-              <ellipse cx="74" cy="54" rx="3.4" ry="2" fill="#ff9c8a" opacity=".4"/>
-            </g></g>
-            <!-- tay trước phía trước: nghỉ chống xuống tuyết, vươn lên khi vờn -->
-            <g class="c-armR">
-              <!-- cánh tay trên: vai -> khuỷu -->
-              <path d="M74.5 92 Q74 104 77 114 L87 114 Q89 102 86 91 Z" fill="#a99785"/>
-              <path d="M75.5 101 q5 1.5 10 -0.5" stroke="#4f4239" stroke-width="2.3" fill="none" stroke-linecap="round" opacity=".6"/>
-              <g class="c-fore">
-                <!-- cẳng tay thon dần, khớp khuỷu liền mạch -->
-                <path d="M76.8 114 Q76.6 125 78.2 134.5 L85 134.5 Q87.2 125 87.2 114 A5.2 5.2 0 0 0 76.8 114 Z" fill="#a99785"/>
-                <path d="M77 119.5 q5 1.6 10.1 -0.4 M77.4 125.5 q4.6 1.4 9.4 -0.4 M77.9 131 q3.8 1.2 7.5 -0.3" stroke="#4f4239" stroke-width="2.1" fill="none" stroke-linecap="round" opacity=".65"/>
-                <g class="c-paw">
-                  <!-- bàn chân trắng tròn -->
-                  <circle cx="81.5" cy="139.4" r="7.9" fill="#fbf6ef" stroke="#e5d7c6" stroke-width=".7"/>
-                  <!-- đệm thịt hồng: chỉ lộ ra khi giơ chân lên -->
-                  <g class="c-pads">
-                    <path d="M78.1 139.4 Q77.8 136.3 79.8 136.3 Q80.8 136.3 81.5 137.2 Q82.2 136.3 83.2 136.3 Q85.2 136.3 84.9 139.4 Q84.5 141.9 81.5 141.9 Q78.5 141.9 78.1 139.4 Z" fill="#f29aa8"/>
-                    <ellipse cx="76.2" cy="142.6" rx="1.45" ry="1.75" fill="#f29aa8" transform="rotate(25 76.2 142.6)"/>
-                    <ellipse cx="79.5" cy="144.6" rx="1.5" ry="1.8" fill="#f29aa8" transform="rotate(8 79.5 144.6)"/>
-                    <ellipse cx="83.5" cy="144.6" rx="1.5" ry="1.8" fill="#f29aa8" transform="rotate(-8 83.5 144.6)"/>
-                    <ellipse cx="86.8" cy="142.6" rx="1.45" ry="1.75" fill="#f29aa8" transform="rotate(-25 86.8 142.6)"/>
-                  </g>
-                  <!-- ngón chân khi úp xuống tuyết -->
-                  <path class="c-toes" d="M77 145.2 v-2.6 M80.3 146.6 v-2.8 M83.7 146.6 v-2.8 M86 145.2 v-2.6" stroke="#e2d3c2" stroke-width=".9" stroke-linecap="round"/>
-                </g>
-              </g>
-            </g>
-          </g></g>
         </svg></div>
     </div>
     <!-- Chủ đề "Hồ đêm" (chỉ hiện khi chọn nền Hồ đêm) -->
@@ -3363,7 +3308,7 @@
     }
 
     // Đổi 5 kiểu hình nền
-    const BG_NAMES = ['Trơn', 'Họa tiết', 'Chấm bi', 'Ô kẻ', 'Sọc', 'Núi rừng 🌲', 'Hồ bơi 🏊', 'Đại dương 🐙', 'Giáng sinh 🎄', 'Lấp lánh ✨', 'Đêm Noel 🛷', 'Hồ đêm 🎏', 'Mèo bắt châu 🐱'];
+    const BG_NAMES = ['Trơn', 'Họa tiết', 'Chấm bi', 'Ô kẻ', 'Sọc', 'Núi rừng 🌲', 'Hồ bơi 🏊', 'Đại dương 🐙', 'Giáng sinh 🎄', 'Lấp lánh ✨', 'Đêm Noel 🛷', 'Hồ đêm 🎏', 'Quà rơi trên tuyết 🎁'];
     function cycleBackground() {
       currentBgIndex = (currentBgIndex + 1) % BG_MODES.length;
       localStorage.setItem('ios6_bg_idx', String(currentBgIndex));
@@ -4878,80 +4823,162 @@
       setTimeout(() => cat.classList.remove('reaching'), 1350 * 0.9);
       catAnimate(tracks, T, 1350, () => { body.parentNode.classList.remove('c-hold'); catBusy = false; });
     }
+    // ===== Các vật rơi (vẽ trong khung -14..14) =====
+    const CT_RIB = ['#ffd24a', '#e8343f', '#ffffff', '#2fbf71', '#ffb3c8'];
+    const CT_BOX = ['#e8343f', '#2f7de1', '#1f9d55', '#8e44c9', '#f2b81e', '#ff7aa8', '#f4f4f4'];
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const CT_ITEMS = {
+      bauble: () => { const c = pick(CB_COLORS); return { glow: c[1], halo: true, svg:
+        '<path d="M0 -14 V-9.5" stroke="#d9c27a" stroke-width=".8"/><rect x="-3" y="-11" width="6" height="3.2" rx="1" fill="#e9c75a" stroke="#a88626" stroke-width=".5"/>' +
+        '<circle cx="0" cy="1.5" r="9.6" fill="url(#cb-' + c[0] + ')"/><path d="M-9.2 0 Q0 3.5 9.2 0" stroke="#fff" stroke-width=".9" fill="none" opacity=".45"/>' +
+        '<ellipse cx="-3.5" cy="-2.4" rx="2.8" ry="1.9" fill="#fff" opacity=".7" transform="rotate(-30 -3.5 -2.4)"/>' }; },
+      gift: () => { const b = pick(CT_BOX); let r = pick(CT_RIB); if (r === b) r = '#ffd24a'; return { glow: 'rgba(255,240,200,0.45)', heavy: true, svg:
+        '<rect x="-11" y="-5" width="22" height="17" rx="1.6" fill="' + b + '"/><rect x="-11" y="-5" width="22" height="17" rx="1.6" fill="#000" opacity=".12" transform="translate(11 0) scale(.5 1) translate(-11 0)"/>' +
+        '<rect x="-12.5" y="-10" width="25" height="6.5" rx="1.4" fill="' + b + '"/><rect x="-12.5" y="-10" width="25" height="2" rx="1" fill="#fff" opacity=".3"/>' +
+        '<rect x="-2.2" y="-10" width="4.4" height="22" fill="' + r + '"/><rect x="-12.5" y="-7.8" width="25" height="2.2" fill="' + r + '" opacity=".0"/>' +
+        '<path d="M0 -10 Q-8 -17 -9.5 -12 Q-10 -9 0 -10 Z M0 -10 Q8 -17 9.5 -12 Q10 -9 0 -10 Z" fill="' + r + '"/><circle cx="0" cy="-10.2" r="1.8" fill="' + r + '"/>' }; },
+      cane: () => ({ glow: 'rgba(255,255,255,0.45)', svg:
+        '<path d="M3 13 V-5 A5.5 5.5 0 0 0 -8 -5" stroke="#fdfdfd" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+        '<path d="M3 13 V-5 A5.5 5.5 0 0 0 -8 -5" stroke="#e3242f" stroke-width="5" fill="none" stroke-linecap="butt" stroke-dasharray="2.6 2.6"/>' +
+        '<path d="M2 12 V-5 A4.2 4.2 0 0 0 -6.5 -6" stroke="#fff" stroke-width="1" fill="none" opacity=".55"/>' }),
+      candy: () => { const c = pick(['#e3242f', '#2f7de1', '#2fbf71', '#f2b81e', '#ff6fae', '#9147d6']); return { glow: 'rgba(255,255,255,0.4)', svg:
+        '<path d="M-6 0 L-13 -6 L-12 0 L-13 6 Z M6 0 L13 -6 L12 0 L13 6 Z" fill="' + c + '" opacity=".85"/>' +
+        '<ellipse cx="0" cy="0" rx="7.5" ry="6" fill="' + c + '"/><path d="M-4 -5 Q0 0 -4 5 M0 -6 Q4 0 0 6 M4 -5 Q8 0 4 5" stroke="#fff" stroke-width="1.4" fill="none" opacity=".75"/>' +
+        '<ellipse cx="-2.5" cy="-2.8" rx="2.2" ry="1.2" fill="#fff" opacity=".6"/>' }; },
+      lolly: () => ({ glow: 'rgba(255,255,255,0.4)', svg:
+        '<rect x="-1" y="3" width="2" height="11" rx="1" fill="#f6efe2"/><circle cx="0" cy="-3" r="8.5" fill="#fff"/>' +
+        '<path d="M0 -3 m0 0 a1.6 1.6 0 0 1 1.6 1.6 a3.2 3.2 0 0 1 -3.2 3.2 a4.8 4.8 0 0 1 -4.8 -4.8 a6.4 6.4 0 0 1 6.4 -6.4 a8 8 0 0 1 8 8" stroke="' + pick(['#e3242f', '#ff6fae', '#2f7de1', '#2fbf71']) + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>' }),
+      ginger: () => ({ glow: 'rgba(255,220,170,0.45)', svg:
+        '<path d="M0 -13 a5 5 0 0 1 4.3 7.5 L10 -4.5 a2.6 2.6 0 0 1 0 5 L5 1.5 L8.5 10 a2.7 2.7 0 0 1 -4.8 2.5 L0 6 L-3.7 12.5 a2.7 2.7 0 0 1 -4.8 -2.5 L-5 1.5 L-10 0.5 a2.6 2.6 0 0 1 0 -5 L-4.3 -5.5 A5 5 0 0 1 0 -13 Z" fill="#c27a3a" stroke="#8a4f1f" stroke-width=".6"/>' +
+        '<circle cx="-1.8" cy="-8.6" r=".9" fill="#3a2414"/><circle cx="1.8" cy="-8.6" r=".9" fill="#3a2414"/><path d="M-2 -6.2 Q0 -4.8 2 -6.2" stroke="#fff" stroke-width=".8" fill="none"/>' +
+        '<circle cx="0" cy="-1" r="1" fill="#e3242f"/><circle cx="0" cy="2.4" r="1" fill="#2fbf71"/>' +
+        '<path d="M-9.4 -3 q1 1 0 2 M9.4 -3 q-1 1 0 2 M-6 9.8 q1.2 -.6 2 .4 M6 9.8 q-1.2 -.6 -2 .4" stroke="#fff" stroke-width=".8" fill="none"/>' }),
+      star: () => ({ glow: 'rgba(255,215,90,0.9)', halo: true, svg:
+        '<path d="M0 -12 L3.3 -4 L11.8 -3.6 L5.2 1.8 L7.4 10.2 L0 5.6 L-7.4 10.2 L-5.2 1.8 L-11.8 -3.6 L-3.3 -4 Z" fill="#ffd54a" stroke="#d99a12" stroke-width=".8" stroke-linejoin="round"/>' +
+        '<path d="M0 -8 L1.8 -3 L-1 -2 Z" fill="#fff" opacity=".7"/>' }),
+      cookie: () => ({ glow: 'rgba(255,220,170,0.4)', svg:
+        '<circle cx="0" cy="0" r="10" fill="#d9a35b" stroke="#a8722f" stroke-width=".7"/>' +
+        '<circle cx="-4" cy="-3" r="1.6" fill="#4a2a12"/><circle cx="3.5" cy="-4.5" r="1.4" fill="#4a2a12"/><circle cx="4.5" cy="2.5" r="1.7" fill="#4a2a12"/><circle cx="-2.5" cy="4" r="1.4" fill="#4a2a12"/><circle cx="0.5" cy="0" r="1.1" fill="#4a2a12"/>' }),
+      cupcake: () => ({ glow: 'rgba(255,200,220,0.45)', svg:
+        '<path d="M-8 1 L8 1 L6 12 L-6 12 Z" fill="#7ec8e3"/><path d="M-5 1 L-4 12 M0 1 V12 M5 1 L4 12" stroke="#5aa9c7" stroke-width="1"/>' +
+        '<path d="M-9.5 2 Q-11 -4 -5 -5 Q-4 -11 1 -9 Q6 -12 7 -6 Q11 -5 9.5 2 Z" fill="#ffc3d9"/>' +
+        '<circle cx="0.5" cy="-11.5" r="2.4" fill="#e3242f"/><path d="M0.5 -13.8 q1 -2 2.5 -2.2" stroke="#3b7a2a" stroke-width=".8" fill="none"/>' +
+        '<path d="M-6 -3 l1 .4 M-2 -6 l.8 .6 M3 -4 l1 -.4 M5 -1 l.8 .6" stroke="#fff" stroke-width="1" stroke-linecap="round"/>' })
+    };
+    // tỉ lệ xuất hiện: quả châu và hộp quà nhiều hơn một chút
+    const CT_POOL = ['bauble', 'bauble', 'gift', 'gift', 'cane', 'candy', 'lolly', 'ginger', 'star', 'cookie', 'cupcake'];
+    const CT_SPEC = { // kích thước, độ lún (theo cỡ), nảy, xoay khi rơi
+      bauble: { s: [22, 30], sink: 0.28, bounce: 0, spin: 50 },
+      gift: { s: [30, 42], sink: 0.16, bounce: 0, spin: 25 },
+      cane: { s: [24, 32], sink: 0.08, bounce: 9, spin: 260, lie: 90 },
+      candy: { s: [22, 28], sink: 0.1, bounce: 8, spin: 220, lie: 0 },
+      lolly: { s: [22, 30], sink: 0.1, bounce: 7, spin: 200, lie: 70 },
+      ginger: { s: [26, 34], sink: 0.1, bounce: 6, spin: 120, lie: 0 },
+      star: { s: [22, 30], sink: 0.2, bounce: 4, spin: 160 },
+      cookie: { s: [20, 26], sink: 0.12, bounce: 6, spin: 180 },
+      cupcake: { s: [24, 30], sink: 0.12, bounce: 3, spin: 40, lie: 0 }
+    };
+    function sparkBurst(x, y, color, n) {
+      const host = document.getElementById('cat-bg');
+      for (let i = 0; i < n; i++) {
+        const sp = document.createElement('span');
+        sp.className = 'ct-spark';
+        sp.style.setProperty('--c', color);
+        host.appendChild(sp);
+        const a = -Math.PI * (0.1 + 0.8 * Math.random()), d = 14 + Math.random() * 20;
+        sp.animate([
+          { transform: 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(.3) rotate(0deg)', opacity: 1 },
+          { transform: 'translate(' + (x + Math.cos(a) * d).toFixed(1) + 'px,' + (y + Math.sin(a) * d).toFixed(1) + 'px) scale(1) rotate(10deg)', opacity: 1, offset: 0.55 },
+          { transform: 'translate(' + (x + Math.cos(a) * d * 1.2).toFixed(1) + 'px,' + (y + Math.sin(a) * d * 1.2 + 4).toFixed(1) + 'px) scale(.4) rotate(20deg)', opacity: 0 }
+        ], { duration: 700 + Math.random() * 400, easing: 'ease-out', fill: 'forwards' }).onfinish = () => sp.remove();
+      }
+    }
+    function snowRing(x, y, w) {
+      const host = document.getElementById('cat-bg');
+      const r = document.createElement('span');
+      r.className = 'ct-ring';
+      r.style.width = w.toFixed(0) + 'px';
+      host.appendChild(r);
+      r.animate([
+        { transform: 'translate(' + (x - w / 2).toFixed(1) + 'px,' + (y - 4).toFixed(1) + 'px) scale(.3, .3)', opacity: 0.9 },
+        { transform: 'translate(' + (x - w / 2).toFixed(1) + 'px,' + (y - 4).toFixed(1) + 'px) scale(1.4, 1)', opacity: 0 }
+      ], { duration: 650, easing: 'ease-out', fill: 'forwards' }).onfinish = () => r.remove();
+    }
     function dropBall() {
-      const host = document.getElementById('cat-bg'), cat = document.getElementById('ct-cat');
+      const host = document.getElementById('cat-bg');
       const W = host.clientWidth, H = host.clientHeight;
       if (!W || document.hidden) return;
-      const cr = cat.getBoundingClientRect(), hr = host.getBoundingClientRect();
-      const catX = cr.left - hr.left + cr.width / 2, catTop = cr.top - hr.top;
-      // khoảng 6/10 quả rơi gần mèo để mèo vờn
-      const near = Math.random() < 0.6;
-      let x = near ? catX + (Math.random() < 0.5 ? -1 : 1) * (38 + Math.random() * 70) : 20 + Math.random() * (W - 40);
-      x = Math.max(16, Math.min(W - 16, x));
-      const c = CB_COLORS[Math.floor(Math.random() * CB_COLORS.length)];
-      const size = 18 + Math.random() * 10;
+      const type = pick(CT_POOL), spec = CT_SPEC[type], it = CT_ITEMS[type]();
+      const size = spec.s[0] + Math.random() * (spec.s[1] - spec.s[0]);
+      const x = Math.max(size / 2 + 4, Math.min(W - size / 2 - 4, 16 + Math.random() * (W - 32)));
       const el = document.createElement('div');
-      el.className = 'ct-ball';
+      el.className = 'ct-item' + (it.halo ? ' glow' : '');
       el.style.setProperty('--s', size.toFixed(0) + 'px');
-      el.style.setProperty('--glow', c[1]);
-      el.innerHTML = '<span class="cb-halo"></span>' + ballSvg(c[0]);
-      host.insertBefore(el, cat);
-      catLook(x);
-      // tâm quả châu nằm ở ~0.71 chiều cao khung (khung cao 1.25 × size)
-      const cOff = size * 0.71, surf = snowSurfaceAt(x);
-      const y0 = -40, yLand = surf - cOff - size * 0.3;           // vừa chạm mặt tuyết
-      const ySunk = surf - cOff + size * (0.02 + Math.random() * 0.1); // lún xuống gần nửa quả
-      const dur = 5200 + Math.random() * 2600;
-      const sway = (8 + Math.random() * 14) * (Math.random() < 0.5 ? -1 : 1), rot = (Math.random() - 0.5) * 50;
+      el.style.setProperty('--glow', it.glow);
+      el.innerHTML = (it.halo ? '<span class="cb-halo"></span>' : '') + '<svg viewBox="-14 -14 28 28">' + it.svg + '</svg>';
+      host.appendChild(el);
+      const surf = snowSurfaceAt(x);
+      const y0 = -size, yLand = surf - size * 0.42, ySunk = surf - size * (0.42 - spec.sink);
+      const dur = (spec.s[1] > 36 ? 4300 : 5200) + Math.random() * 2400; // hộp quà rơi nhanh hơn
+      const sway = (6 + Math.random() * 14) * (Math.random() < 0.5 ? -1 : 1);
+      const spin = spec.spin * (Math.random() < 0.5 ? -1 : 1), r0 = (Math.random() - 0.5) * 40;
+      const rEnd = r0 + spin;
       const frames = [];
-      for (let i = 0; i <= 10; i++) {
-        const t = i / 10;
-        frames.push({ transform: 'translate(' + (x + Math.sin(t * Math.PI * 2) * sway).toFixed(1) + 'px,' + (y0 + (yLand - y0) * t).toFixed(1) + 'px) rotate(' + (Math.sin(t * Math.PI * 3) * rot).toFixed(1) + 'deg)' });
+      for (let i = 0; i <= 12; i++) {
+        const t = i / 12, ty = t * t * 0.35 + t * 0.65; // nhanh dần nhẹ
+        frames.push({ transform: 'translate(' + (x + Math.sin(t * Math.PI * 2) * sway).toFixed(1) + 'px,' + (y0 + (yLand - y0) * ty).toFixed(1) + 'px) rotate(' + (r0 + spin * t).toFixed(1) + 'deg)' });
       }
       el.animate(frames, { duration: dur, easing: 'linear', fill: 'forwards' });
-      // chạm tuyết: lún xuống, bụi tuyết bắn lên, nằm yên một lúc rồi mờ dần
       setTimeout(() => {
         if (!el.isConnected) return;
-        snowImpact(x, surf + 1, size);
-        const tilt = (Math.random() - 0.5) * 24, T = v => 'translate(' + x.toFixed(1) + 'px,' + v.toFixed(1) + 'px) rotate(' + tilt.toFixed(1) + 'deg)';
-        const a = el.animate([
-          { transform: T(yLand), opacity: 1 },
-          { transform: T(ySunk + 2), opacity: 1, offset: 0.06 },
-          { transform: T(ySunk), opacity: 1, offset: 0.1 },
-          { transform: T(ySunk), opacity: 1, offset: 0.78 },
-          { transform: T(ySunk + 4), opacity: 0 }
-        ], { duration: 4200, easing: 'ease-out', fill: 'forwards' });
+        // hiệu ứng chạm tuyết theo từng loại
+        if (spec.heavy || type === 'gift') {
+          snowImpact(x, surf + 1, size * 1.3); snowRing(x, surf, size * 1.8);
+          setTimeout(() => snowImpact(x, surf + 1, size * 0.8), 90);
+        } else {
+          snowImpact(x, surf + 1, size * 0.8); snowRing(x, surf, size * 1.3);
+        }
+        if (type === 'star' || type === 'bauble') sparkBurst(x, surf - size * 0.3, type === 'star' ? '#ffe27a' : '#ffffff', type === 'star' ? 8 : 5);
+        // góc nằm cuối cùng: kẹo gậy, kẹo mút nằm nghiêng; hộp quà, bánh nằm thẳng
+        let rest = spec.lie == null ? rEnd : spec.lie * (rEnd >= 0 ? 1 : -1) + (Math.random() - 0.5) * 16;
+        if (type === 'gift' || type === 'cupcake') rest = (Math.random() - 0.5) * 10;
+        const T = (y, r, sx, sy) => 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + r.toFixed(1) + 'deg) scale(' + sx + ',' + sy + ')';
+        const kf = [{ transform: T(yLand, rEnd, 1, 1), opacity: 1 }];
+        if (type === 'gift') {
+          // hộp quà: nện xuống, dẹt nhẹ rồi bật lại, lún vào tuyết
+          kf.push({ transform: T(ySunk + 2, rest, 1.12, 0.86), opacity: 1, offset: 0.05 });
+          kf.push({ transform: T(ySunk - 1, rest, 0.96, 1.05), opacity: 1, offset: 0.1 });
+          kf.push({ transform: T(ySunk, rest, 1, 1), opacity: 1, offset: 0.14 });
+        } else if (spec.bounce) {
+          // vật nhẹ: nảy lên một nhịp rồi nằm xuống
+          kf.push({ transform: T(yLand - spec.bounce, (rEnd + rest) / 2, 1, 1), opacity: 1, offset: 0.07 });
+          kf.push({ transform: T(ySunk + 1, rest, 1, 1), opacity: 1, offset: 0.13 });
+          kf.push({ transform: T(ySunk, rest, 1, 1), opacity: 1, offset: 0.16 });
+        } else {
+          // quả châu, ngôi sao: lún dần vào tuyết
+          kf.push({ transform: T(ySunk + 2, rest, 1, 1), opacity: 1, offset: 0.07 });
+          kf.push({ transform: T(ySunk, rest, 1, 1), opacity: 1, offset: 0.12 });
+        }
+        kf.push({ transform: T(ySunk, rest, 1, 1), opacity: 1, offset: 0.8 });
+        kf.push({ transform: T(ySunk + 4, rest, 1, 1), opacity: 0 });
+        const a = el.animate(kf, { duration: 5000, easing: 'ease-out', fill: 'forwards' });
         a.onfinish = () => el.remove();
       }, dur);
-      // khi quả châu rơi tới tầm tay, mèo giơ tay vờn (không nhất thiết trúng)
-      const reachY = catTop + 6;
-      if (Math.abs(x - catX) < 135 && reachY > y0) {
-        const tHit = (reachY - y0) / (yLand - y0) * dur;
-        const miss = (Math.random() - 0.5) * 360; // vờn sớm/muộn một chút cho tự nhiên
-        setTimeout(() => {
-          if (!document.getElementById('chat-stage').classList.contains('cat-on')) return;
-          catSwipe(x, reachY - 10);
-        }, Math.max(0, tHit - 420 + miss));
-      } else if (Math.random() < 0.35) {
-        // quả ở xa: mèo vẫn ngước lên giơ tay đòi
-        setTimeout(() => { if (document.getElementById('chat-stage').classList.contains('cat-on')) catSwipe(x, H * 0.45); }, dur * 0.45);
-      }
     }
     function catLoop() {
       dropBall();
-      catTimer = setTimeout(catLoop, 1800 + Math.random() * 2600);
+      catTimer = setTimeout(catLoop, 1100 + Math.random() * 1700);
     }
     function startCat() {
       buildCat();
       // đặt mèo ngồi lún nhẹ trên mặt tuyết ở giữa
       const host = document.getElementById('cat-bg');
-      document.getElementById('ct-cat').style.bottom = (64 - snowY(0.5) - 6).toFixed(0) + 'px';
       clearTimeout(catTimer);
       catTimer = setTimeout(catLoop, 600);
     }
     function stopCat() {
       clearTimeout(catTimer);
-      document.querySelectorAll('.ct-ball, .ct-puff, .ct-dent').forEach(b => b.remove());
+      document.querySelectorAll('.ct-ball, .ct-item, .ct-puff, .ct-dent, .ct-ring, .ct-spark').forEach(b => b.remove());
       catBusy = false;
     }
 

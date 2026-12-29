@@ -526,6 +526,17 @@
     .seen-txt { font-size: 11px; color: #8a8f99; margin-right: 3px; }
     .chat-stage.scenery-on .seen-txt { color: rgba(255, 255, 255, 0.75); }
     @keyframes seenPop { from { transform: scale(0); } to { transform: scale(1); } }
+    /* Sửa / thu hồi */
+    .bubble.recalled .recall-text { font-style: italic; color: #7a7f88; font-size: 14px; }
+    .msg-row.outgoing .bubble.recalled .recall-text { color: #3f5f1f; }
+    .bubble.recalled { opacity: .85; }
+    .edited-tag { font-size: 10.5px; color: #8a8f99; margin: 1px 12px 0; font-style: italic; }
+    .msg-row.outgoing .edited-tag { text-align: right; }
+    .msg-row.incoming .edited-tag { text-align: left; }
+    .chat-stage.scenery-on .edited-tag { color: rgba(255, 255, 255, 0.75); }
+    #reply-bar.editing .reply-bar-line { background: #f0a020; }
+    #reply-bar.editing .reply-bar-title { color: #c97a00; }
+    .msg-menu-actions button.danger { color: #ff7b7b; }
     /* Dòng tin nhắn */
     .msg-row {
       display: flex;
@@ -2126,10 +2137,10 @@
     <div id="reply-bar">
       <div class="reply-bar-line"></div>
       <div class="reply-bar-body">
-        <div class="reply-bar-title">Trả lời <b id="reply-bar-name"></b></div>
+        <div class="reply-bar-title"><span id="reply-bar-label">Trả lời</span> <b id="reply-bar-name"></b></div>
         <div class="reply-bar-text" id="reply-bar-text"></div>
       </div>
-      <button class="reply-bar-close" onclick="cancelReply()" title="Hủy trả lời">✕</button>
+      <button class="reply-bar-close" onclick="editTarget ? cancelEdit() : cancelReply()" title="Hủy">✕</button>
     </div>
 
     <div class="input-bar">
@@ -2147,6 +2158,8 @@
       <div class="msg-menu-actions">
         <button onclick="menuReply()">↩ Trả lời</button>
         <button id="menu-copy-btn" onclick="menuCopy()">📋 Sao chép</button>
+        <button id="menu-edit-btn" onclick="menuEdit()">✏️ Sửa</button>
+        <button id="menu-recall-btn" class="danger" onclick="menuRecall()">🗑 Thu hồi</button>
       </div>
     </div>
   </div>
@@ -2490,6 +2503,7 @@
 
     function handleSend() {
       const text = msgInput.value.trim();
+      if (editTarget) { if (text) submitEdit(text); return; }
       if (!text) return;
       msgInput.value = '';
       sendRawMessage(text);
@@ -2980,6 +2994,7 @@
       if (rep) return previewOf(rep.m);
       if (t.startsWith('__STICKER__')) return t.replace('__STICKER__', '').split('|')[0];
       if (t === '__YAHOO_BUZZ__') return 'Buzz!';
+      if (t === '__RECALLED__') return 'Tin nhắn đã được thu hồi';
       if (t.startsWith('__IMG__') || t.startsWith('data:image/')) return '📷 Hình ảnh';
       const oneLine = t.replace(/\s+/g, ' ');
       return oneLine.length > 80 ? oneLine.slice(0, 80) + '…' : oneLine;
@@ -3000,7 +3015,7 @@
       const box = document.getElementById('chat-box');
 
       const sig = currentUser + '#' + messages.map(m =>
-        (m.pending ? 'p' : '') + (m.failed ? 'f' : '') + hashStr(`${m.rowIndex || ''}|${m.timestamp || ''}|${m.sender || ''}|${m.message || ''}|${JSON.stringify(m.reactions || {})}`)
+        (m.pending ? 'p' : '') + (m.failed ? 'f' : '') + hashStr(`${m.rowIndex || ''}|${m.timestamp || ''}|${m.sender || ''}|${m.message || ''}|${JSON.stringify(m.reactions || {})}|${m.edited ? 1 : 0}`)
       ).join(',');
       if (sig === lastRenderSig && !forceScroll) return;
       lastRenderSig = sig;
@@ -3035,7 +3050,9 @@
           sender,
           raw: body,
           preview: previewOf(body),
-          isText: !/^(__STICKER__|__YAHOO_BUZZ__|__IMG__|data:image\/)/.test(body.trim()),
+          isText: !/^(__STICKER__|__YAHOO_BUZZ__|__IMG__|data:image\/)/.test(body.trim()) && body.trim() !== RECALLED,
+          recalled: body.trim() === RECALLED,
+          reply: reply || null,
           pending: !!msg.pending,
           rowIndex: msg.rowIndex ? Number(msg.rowIndex) : null
         };
@@ -3048,10 +3065,15 @@
       // 2) Dựng HTML
       let failedIdx = 0;
       box.innerHTML = rows.map(({ msg, id, sender, reply, body }, i) => {
+        if (body.trim() === RECALLED) reply = null;
         const isMine = sender === currentUser;
         // cùng người gửi với tin ngay trước -> chung cụm, chỉ hiện tên ở tin đầu
         const isCont = i > 0 && rows[i - 1].sender === sender;
-        const isNoBubble = checkNoBubble(body);
+        const recalled = body.trim() === RECALLED;
+        const isNoBubble = !recalled && checkNoBubble(body);
+        // tin gốc được trích dẫn đã bị thu hồi -> không hiện lại nội dung cũ
+        const quoted = reply && reply.t && meta[reply.t];
+        if (reply && quoted && quoted.recalled) reply = Object.assign({}, reply, { p: 'Tin nhắn đã được thu hồi' });
 
         const quoteHtml = reply ? `
           <div class="reply-quote" data-jump="${escapeHtml(reply.t || '')}" title="Xem tin nhắn gốc">
@@ -3059,7 +3081,7 @@
             <span class="rq-text">${escapeHtml(reply.p || '')}</span>
           </div>` : '';
 
-        const actionBtn = msg.pending ? '' :
+        const actionBtn = (msg.pending || recalled) ? '' :
           `<button class="msg-action-btn" data-menu-for="${id}" title="Thả cảm xúc / Trả lời">☺</button>`;
 
         return `
@@ -3067,10 +3089,11 @@
             ${isCont ? '' : `<div class="sender-name">${escapeHtml(sender || 'Ẩn danh')}</div>`}
             ${quoteHtml}
             <div class="bubble-wrap" title="${escapeHtml(formatTime(msg.timestamp))}">
-              <div class="bubble ${isNoBubble ? 'no-bubble' : ''}">${formatMessageContent(body)}${isNoBubble ? '' : '<span class="bubble-bg"></span>' + (isMine ? '' : candyLayerHtml(id)) + '<span class="bubble-gloss"></span>' + (isMine ? baubleLayerHtml(id) : '')}</div>
+              <div class="bubble ${isNoBubble ? 'no-bubble' : ''}${recalled ? ' recalled' : ''}">${recalled ? '<span class="recall-text">🚫 Tin nhắn đã được thu hồi</span>' : formatMessageContent(body)}${isNoBubble ? '' : '<span class="bubble-bg"></span>' + (isMine || recalled ? '' : candyLayerHtml(id)) + '<span class="bubble-gloss"></span>' + (isMine && !recalled ? baubleLayerHtml(id) : '')}</div>
               ${actionBtn}
             </div>
-            ${renderReactionRow(id)}
+            ${msg.edited && !recalled ? '<div class="edited-tag">đã chỉnh sửa</div>' : ''}
+            ${recalled ? '' : renderReactionRow(id)}
             ${msg.failed
               ? `<div class="msg-failed" data-retry="${failedIdx++}" title="${escapeHtml(msg.error || '')}">⚠️ Chưa lưu được · Bấm để gửi lại</div>`
               : ''}
@@ -3342,10 +3365,78 @@
         });
     }
 
+
+    // ===== Sửa / thu hồi tin nhắn của mình =====
+    const RECALLED = '__RECALLED__';
+    let editTarget = null;      // { id, rowIndex, reply, old }
+    function setLocalMessage(rowIndex, message, edited) {
+      const m = (serverMessages || []).find(x => Number(x.rowIndex) === rowIndex);
+      if (m) { m.message = message; if (edited !== undefined) m.edited = edited; if (message === RECALLED) m.reactions = {}; }
+      refreshView();
+    }
+    function menuEdit() {
+      const id = menuMsgId, meta = messageMeta[id];
+      closeMsgMenu();
+      if (!meta || meta.sender !== currentUser || !meta.rowIndex || !meta.isText) return;
+      cancelReply();
+      editTarget = { id, rowIndex: meta.rowIndex, reply: meta.reply, old: msgInput.value };
+      document.getElementById('reply-bar-label').textContent = '✏️ Đang sửa tin nhắn';
+      document.getElementById('reply-bar-name').textContent = '';
+      document.getElementById('reply-bar-text').textContent = meta.preview;
+      document.getElementById('reply-bar').classList.add('open', 'editing');
+      msgInput.value = meta.raw;
+      msgInput.focus();
+      msgInput.setSelectionRange(msgInput.value.length, msgInput.value.length);
+      msgInput.dispatchEvent(new Event('input'));
+    }
+    function cancelEdit(keepText) {
+      if (!editTarget) return;
+      const old = editTarget.old;
+      editTarget = null;
+      document.getElementById('reply-bar').classList.remove('open', 'editing');
+      document.getElementById('reply-bar-label').textContent = 'Trả lời';
+      if (!keepText) msgInput.value = old || '';
+      msgInput.dispatchEvent(new Event('input'));
+    }
+    function submitEdit(text) {
+      const t = editTarget;
+      cancelEdit(true);
+      msgInput.value = '';
+      msgInput.dispatchEvent(new Event('input'));
+      const msg = (serverMessages || []).find(x => Number(x.rowIndex) === t.rowIndex);
+      const newRaw = t.reply ? REPLY_PREFIX + JSON.stringify(Object.assign({}, t.reply, { m: text })) : text;
+      if (msg && String(msg.message) === newRaw) return;           // không đổi gì
+      const before = msg ? msg.message : null, beforeEd = msg ? msg.edited : false;
+      setLocalMessage(t.rowIndex, newRaw, true);                    // hiện ngay, máy chủ xác nhận sau
+      callServer('editMessage', { rowIndex: t.rowIndex, user: currentUser, message: newRaw })
+        .then(res => { if (res && Array.isArray(res.messages)) handleIncomingData(res.messages, true); })
+        .catch(err => {
+          if (before !== null) setLocalMessage(t.rowIndex, before, beforeEd);
+          showToast('⚠️ Không sửa được: ' + ((err && err.message) || err), 5000);
+        });
+    }
+    function menuRecall() {
+      const id = menuMsgId, meta = messageMeta[id];
+      closeMsgMenu();
+      if (!meta || meta.sender !== currentUser || !meta.rowIndex) return;
+      if (!confirm('Thu hồi tin nhắn này?\nMọi người sẽ chỉ thấy "Tin nhắn đã được thu hồi".')) return;
+      if (editTarget && editTarget.rowIndex === meta.rowIndex) cancelEdit();
+      const msg = (serverMessages || []).find(x => Number(x.rowIndex) === meta.rowIndex);
+      const before = msg ? { m: msg.message, r: msg.reactions, e: msg.edited } : null;
+      setLocalMessage(meta.rowIndex, RECALLED, false);
+      callServer('deleteMessage', { rowIndex: meta.rowIndex, user: currentUser })
+        .then(res => { if (res && Array.isArray(res.messages)) handleIncomingData(res.messages, true); showToast('Đã thu hồi tin nhắn'); })
+        .catch(err => {
+          if (before && msg) { msg.message = before.m; msg.reactions = before.r; msg.edited = before.e; refreshView(); }
+          showToast('⚠️ Không thu hồi được: ' + ((err && err.message) || err), 5000);
+        });
+    }
+
     // ===== Trả lời =====
     function startReply(id) {
       const meta = messageMeta[id];
       if (!meta || meta.pending) return;
+      if (editTarget) cancelEdit();
       replyTarget = { id, sender: meta.sender, preview: meta.preview };
       document.getElementById('reply-bar-name').textContent = meta.sender;
       document.getElementById('reply-bar-text').textContent = meta.preview;
@@ -3376,7 +3467,7 @@
 
     function openMsgMenu(id) {
       const meta = messageMeta[id];
-      if (!meta || meta.pending) return;
+      if (!meta || meta.pending || meta.recalled) return;
       const row = document.querySelector(`.msg-row[data-id="${CSS.escape(id)}"]`);
       if (!row) return;
       const bubble = row.querySelector('.bubble');
@@ -3388,6 +3479,9 @@
         `<button class="${mineReacts.includes(e) ? 'selected' : ''}" data-menu-react="${e}">${e}</button>`
       ).join('');
       document.getElementById('menu-copy-btn').style.display = meta.isText ? '' : 'none';
+      const mine = meta.sender === currentUser && !!meta.rowIndex;
+      document.getElementById('menu-edit-btn').style.display = mine && meta.isText ? '' : 'none';
+      document.getElementById('menu-recall-btn').style.display = mine ? '' : 'none';
 
       document.querySelectorAll('.msg-row.menu-target').forEach(r => r.classList.remove('menu-target'));
       row.classList.add('menu-target');
@@ -3459,6 +3553,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (document.getElementById('msg-menu-overlay').classList.contains('open')) closeMsgMenu();
+        else if (editTarget) cancelEdit();
         else if (replyTarget) cancelReply();
       }
     });

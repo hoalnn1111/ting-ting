@@ -274,11 +274,12 @@
         linear-gradient(90deg, transparent 42%, var(--c) 42% 58%, transparent 58%); border-radius: 50%; }
     /* mèo vẫy tay ngồi trên tuyết (ảnh WebP động) */
     /* mèo đi qua lại trên tuyết (ảnh WebP động, hình gốc đi sang phải) */
-    #ct-meo { position: absolute; left: 0; top: 0; width: 116px; height: 96px; margin: -96px 0 0 -58px; z-index: 3;
+    /* khủng long đi qua lại trên tuyết (ảnh WebP động, hình gốc hướng sang trái) */
+    #ct-meo { position: absolute; left: 0; top: 0; width: 88px; height: 100px; margin: -100px 0 0 -44px; z-index: 3;
       pointer-events: none; will-change: transform; }
     #ct-meo img { width: 100%; height: 100%; display: block; user-select: none; transition: transform 0.3s ease;
       filter: drop-shadow(0 3px 3px rgba(10, 20, 50, 0.35)); }
-    #ct-meo.left img { transform: scaleX(-1); }
+    #ct-meo.right img { transform: scaleX(-1); }
     /* khủng long con đi tới đi lui trên tuyết (hiện không dùng) */
     #ct-dino { position: absolute; left: 0; top: 0; width: 66px; height: 58px; margin: -54px 0 0 -33px; z-index: 4; pointer-events: none; will-change: transform; }
     #ct-dino .dn-flip { width: 100%; height: 100%; transition: transform 0.25s ease; }
@@ -2100,7 +2101,7 @@
           <radialGradient id="cb-purple" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e4c2ff"/><stop offset=".55" stop-color="#9147d6"/><stop offset="1" stop-color="#4a1880"/></radialGradient>
           <radialGradient id="cb-silver" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#c5d0e0"/><stop offset="1" stop-color="#6d7d96"/></radialGradient>
         </defs></svg>
-      <div id="ct-meo"><img src="theme/meo-di.webp" alt="" draggable="false" onerror="this.parentNode.style.display='none'; console.warn('Chưa có file theme/meo-di.webp trên GitHub')" /></div>
+      <div id="ct-meo"><img src="theme/khung-long-di.webp" alt="" draggable="false" onerror="this.parentNode.style.display='none'; console.warn('Chưa có file theme/khung-long-di.webp trên GitHub')" /></div>
       <div id="ct-snow"><svg viewBox="0 0 400 64" preserveAspectRatio="none">
           <defs><linearGradient id="ct-snowg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8ff"/><stop offset=".45" stop-color="#dfe8f8"/><stop offset="1" stop-color="#aebfe0"/></linearGradient></defs>
           <path id="ct-snow-back" d="M0 22 L400 22 L400 64 L0 64 Z" fill="#9fb3d8" opacity=".5"/>
@@ -4624,7 +4625,7 @@
     }
 
     // ===== Mèo đi qua lại trên tuyết =====
-    const meoW = { x: 120, dir: 1, speed: 38, raf: 0, last: 0, puffAt: 0, turnLock: 0 };
+    const meoW = { x: 120, dir: 1, speed: 26, raf: 0, last: 0, puffAt: 0, turnLock: 0 };
     function meoStep(now) {
       const host = document.getElementById('cat-bg'), el = document.getElementById('ct-meo');
       if (!host || !el || !document.getElementById('chat-stage').classList.contains('cat-on')) { meoW.raf = 0; return; }
@@ -4632,20 +4633,20 @@
       const W = host.clientWidth;
       if (!document.hidden && W) {
         meoW.x += meoW.dir * meoW.speed * dt;
-        if (meoW.x > W - 58) { meoW.x = W - 58; meoW.dir = -1; meoW.turnLock = now + 4000; }
-        if (meoW.x < 58) { meoW.x = 58; meoW.dir = 1; meoW.turnLock = now + 4000; }
+        if (meoW.x > W - 48) { meoW.x = W - 48; meoW.dir = -1; meoW.turnLock = now + 4000; }
+        if (meoW.x < 48) { meoW.x = 48; meoW.dir = 1; meoW.turnLock = now + 4000; }
         // thỉnh thoảng đổi ý quay đầu giữa chừng
         if (now > meoW.turnLock && Math.random() < dt * 0.06) { meoW.dir *= -1; meoW.turnLock = now + 5000; }
         // mèo nằm sau lớp tuyết: lấy mặt tuyết dưới chân trước và chân sau, nghiêng theo dốc, 4 chân lún ~6px
-        const yF = snowSurfaceAt(meoW.x + 34), yB = snowSurfaceAt(meoW.x - 34);
+        const yF = snowSurfaceAt(meoW.x + 18), yB = snowSurfaceAt(meoW.x - 18);
         const y = (yF + yB) / 2 + 6;
-        const tilt = Math.atan2(yF - yB, 68) * 180 / Math.PI;
+        const tilt = Math.atan2(yF - yB, 36) * 180 / Math.PI * 0.6;
         el.style.transform = 'translate(' + meoW.x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + tilt.toFixed(2) + 'deg)';
-        el.classList.toggle('left', meoW.dir < 0);
+        el.classList.toggle('right', meoW.dir > 0);
         // bụi tuyết lấm tấm sau chân
         if (now > meoW.puffAt) {
           meoW.puffAt = now + 480 + Math.random() * 260;
-          const fx = meoW.x - meoW.dir * (20 + Math.random() * 26);
+          const fx = meoW.x - meoW.dir * (8 + Math.random() * 16);
           kickPuff(fx, snowSurfaceAt(fx) + 2, -meoW.dir);
         }
       }

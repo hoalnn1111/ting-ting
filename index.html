@@ -517,6 +517,15 @@
       .gl-spark { opacity: 0; }
     }
 
+    /* "Đã xem": hình đại diện tí hon dưới tin */
+    .seen-mark { display: flex; align-items: center; gap: 3px; margin: 2px 8px 0; min-height: 15px; }
+    .msg-row.outgoing .seen-mark { justify-content: flex-end; }
+    .msg-row.incoming .seen-mark { justify-content: flex-start; padding-left: 4px; }
+    .seen-av { width: 15px; height: 15px; border-radius: 50%; color: #fff; font: bold 9px/15px "Helvetica Neue", Arial, sans-serif; text-align: center;
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.25); animation: seenPop .35s cubic-bezier(.2, 1.6, .4, 1); cursor: default; }
+    .seen-txt { font-size: 11px; color: #8a8f99; margin-right: 3px; }
+    .chat-stage.scenery-on .seen-txt { color: rgba(255, 255, 255, 0.75); }
+    @keyframes seenPop { from { transform: scale(0); } to { transform: scale(1); } }
     /* Dòng tin nhắn */
     .msg-row {
       display: flex;
@@ -2821,6 +2830,73 @@
       refreshView();
     }
 
+    // ===== "Đã xem": hình đại diện tí hon dưới tin cuối cùng mà người kia đã đọc =====
+    let seenMap = {}, seenSig = '', seenReported = 0;
+    // số dòng mới nhất mình đã thật sự nhìn thấy: app đang mở, cửa sổ đang được chọn, khung chat ở gần cuối
+    function seenToReport() {
+      if (!currentUser || document.hidden || !document.hasFocus()) return 0;
+      const box = document.getElementById('chat-box');
+      if (box.scrollHeight - box.scrollTop - box.clientHeight > 140) return 0;
+      let mx = 0;
+      (serverMessages || []).forEach(m => { const r = Number(m.rowIndex); if (r > mx) mx = r; });
+      if (mx <= seenReported) return 0;
+      seenReported = mx;
+      return mx;
+    }
+    function updateSeen(map) {
+      const sig = JSON.stringify(map || {});
+      if (sig === seenSig) return;
+      seenSig = sig; seenMap = map || {};
+      applySeenMarks();
+    }
+    function avatarColor(name) {
+      let h = 0; for (const ch of String(name)) h = (h * 31 + ch.codePointAt(0)) % 360;
+      return 'hsl(' + h + ', 55%, 52%)';
+    }
+    function seenTime(t) {
+      const d = new Date(Number(t) || 0); if (!t) return '';
+      const p = n => String(n).padStart(2, '0');
+      const today = new Date().toDateString() === d.toDateString();
+      return p(d.getHours()) + ':' + p(d.getMinutes()) + (today ? '' : ' ' + p(d.getDate()) + '/' + p(d.getMonth() + 1));
+    }
+    function applySeenMarks() {
+      const box = document.getElementById('chat-box');
+      if (!box) return;
+      box.querySelectorAll('.seen-mark').forEach(el => el.remove());
+      const msgs = (serverMessages || []).filter(m => Number(m.rowIndex));
+      if (!msgs.length || !currentUser) return;
+      const lastRow = Number(msgs[msgs.length - 1].rowIndex);
+      const groups = {};
+      Object.keys(seenMap).forEach(user => {
+        if (!user || user === currentUser) return;
+        const r = Number(seenMap[user] && seenMap[user].r);
+        if (!r) return;
+        // tin mới nhất mà người này đã đọc tới
+        let target = null;
+        for (let i = msgs.length - 1; i >= 0; i--) { if (Number(msgs[i].rowIndex) <= r) { target = msgs[i]; break; } }
+        if (!target || (target.sender || '').trim() === user) return; // tin của chính họ thì không cần báo
+        (groups[target.rowIndex] = groups[target.rowIndex] || []).push({ user, t: seenMap[user].t });
+      });
+      Object.keys(groups).forEach(row => {
+        const el = box.querySelector('.msg-row[data-id="r' + row + '"]');
+        if (!el) return;
+        const list = groups[row];
+        const isLastMine = Number(row) === lastRow && el.classList.contains('outgoing');
+        const mark = document.createElement('div');
+        mark.className = 'seen-mark';
+        mark.innerHTML = (isLastMine ? '<span class="seen-txt">Đã xem</span>' : '') + list.map(o =>
+          '<span class="seen-av" style="background:' + avatarColor(o.user) + '" title="' + escapeHtml(o.user) + ' đã xem lúc ' + seenTime(o.t) + '">' +
+          escapeHtml(Array.from(o.user.trim())[0] || '?').toUpperCase() + '</span>').join('');
+        el.appendChild(mark);
+      });
+    }
+    // quay lại cửa sổ chat / cuộn xuống cuối -> báo "đã xem" sớm
+    window.addEventListener('focus', () => { if (currentUser && seenToReportPeek()) loadMessages(); });
+    function seenToReportPeek() {
+      let mx = 0; (serverMessages || []).forEach(m => { const r = Number(m.rowIndex); if (r > mx) mx = r; });
+      return mx > seenReported;
+    }
+
     // Tải 50 tin nhắn gần nhất
     function loadMessages() {
       if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -2828,15 +2904,18 @@
           .withSuccessHandler(data => {
             handleIncomingData(Array.isArray(data) ? data : ((data && data.messages) || []), false);
             if (data && Array.isArray(data.typing)) showTypers(data.typing);
+            if (data && data.seen) updateSeen(data.seen);
           })
           .withFailureHandler(err => console.error('Không tải được tin nhắn:', err))
-          .getMessagesWithTyping(currentUser || '');
+          .getMessagesWithTyping(currentUser || '', seenToReport());
       } else if (API_URL) {
-        fetch(`${API_URL}?action=getMessages&limit=50&me=${encodeURIComponent(currentUser || '')}`)
+        const sr = seenToReport();
+        fetch(`${API_URL}?action=getMessages&limit=50&me=${encodeURIComponent(currentUser || '')}` + (sr ? '&seen=' + sr : ''))
           .then(r => r.json())
           .then(data => {
             handleIncomingData(Array.isArray(data) ? data : (data.messages || []), false);
             if (data && Array.isArray(data.typing)) showTypers(data.typing);
+            if (data && data.seen) updateSeen(data.seen);
           })
           .catch(() => {});
       }
@@ -3003,6 +3082,7 @@
         box.scrollTop = box.scrollHeight;
       }
       watchSeaLayers();
+      applySeenMarks();
     }
 
     // Số giả ngẫu nhiên cố định theo ID: mỗi tin có vị trí / tốc độ riêng, tải lại không bị xáo

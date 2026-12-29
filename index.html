@@ -906,6 +906,9 @@
     @keyframes ctBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.12); } }
     .ct-flake2 { position: absolute; left: 0; top: 0; width: var(--r); height: var(--r); margin: calc(var(--r) / -2) 0 0 calc(var(--r) / -2);
       border-radius: 50%; background: #f7faff; box-shadow: 0 0 4px rgba(255, 255, 255, 0.7); z-index: 5; pointer-events: none; }
+    .ct-confetti { position: absolute; left: 0; top: 0; width: 6px; height: 3.5px; margin: -2px 0 0 -3px; border-radius: 1px; z-index: 5; pointer-events: none; }
+    .ct-pop { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; font: 900 15px/1 "Arial Rounded MT Bold", "Comic Sans MS", sans-serif;
+      color: #fff; text-shadow: 0 0 6px #ff4d9a, 0 0 12px #ffd23f, 0 2px 0 #c2185b; white-space: nowrap; }
     /* bụi tuyết bắn lên và vết lún khi quả châu rơi xuống */
     .ct-puff { position: absolute; left: 0; top: 0; width: var(--r); height: var(--r); margin: calc(var(--r) / -2) 0 0 calc(var(--r) / -2);
       border-radius: 50%; background: #f4f8ff; z-index: 3; pointer-events: none; }
@@ -4892,6 +4895,69 @@
       cookie: () => ({ glow: 'rgba(255,220,170,0.4)', svg:
         '<circle cx="0" cy="0" r="10" fill="#d9a35b" stroke="#a8722f" stroke-width=".7"/>' +
         '<circle cx="-4" cy="-3" r="1.6" fill="#4a2a12"/><circle cx="3.5" cy="-4.5" r="1.4" fill="#4a2a12"/><circle cx="4.5" cy="2.5" r="1.7" fill="#4a2a12"/><circle cx="-2.5" cy="4" r="1.4" fill="#4a2a12"/><circle cx="0.5" cy="0" r="1.1" fill="#4a2a12"/>' }),
+      teddy: () => ({ glow: 'rgba(255,210,150,0.6)', svg:
+        '<circle cx="-7" cy="-9" r="3.6" fill="#b5793f"/><circle cx="7" cy="-9" r="3.6" fill="#b5793f"/><circle cx="-7" cy="-9" r="1.8" fill="#e8b98a"/><circle cx="7" cy="-9" r="1.8" fill="#e8b98a"/>' +
+        '<ellipse cx="0" cy="6" rx="8.5" ry="7.5" fill="#b5793f"/><ellipse cx="0" cy="7" rx="4.6" ry="4.4" fill="#e8b98a"/>' +
+        '<circle cx="-8.6" cy="3" r="3" fill="#a96c35"/><circle cx="8.6" cy="3" r="3" fill="#a96c35"/><circle cx="-5.6" cy="12.4" r="3.2" fill="#a96c35"/><circle cx="5.6" cy="12.4" r="3.2" fill="#a96c35"/>' +
+        '<circle cx="0" cy="-4.5" r="7.5" fill="#c08446"/><ellipse cx="0" cy="-2.2" rx="3.4" ry="2.6" fill="#e8b98a"/>' +
+        '<circle cx="-2.8" cy="-6" r="1" fill="#2a1a10"/><circle cx="2.8" cy="-6" r="1" fill="#2a1a10"/><ellipse cx="0" cy="-3" rx="1.2" ry=".9" fill="#2a1a10"/>' +
+        '<path d="M-1.6 -1.2 q1.6 1.2 3.2 0" stroke="#2a1a10" stroke-width=".6" fill="none"/><path d="M-3.6 1.6 L0 3.4 L3.6 1.6 L0 2.4 Z" fill="#e3242f"/>' }),
+      balloon: () => { const c = pick([['#ff4d6d', '#ffb3c1'], ['#4dabff', '#bde0ff'], ['#ffd23f', '#fff1a8'], ['#7bd389', '#c9f2cf'], ['#b07cff', '#e2ceff']]); return { glow: c[1], svg:
+        '<path d="M0 6 Q-2 9 0 11 Q2 13 0 16" stroke="#e8e8f0" stroke-width=".7" fill="none"/>' +
+        '<ellipse cx="0" cy="-3" rx="9" ry="10.6" fill="' + c[0] + '"/><path d="M-1.6 7.2 L1.6 7.2 L0 5.4 Z" fill="' + c[0] + '"/>' +
+        '<ellipse cx="-3.4" cy="-7.4" rx="2.4" ry="3.6" fill="#fff" opacity=".55" transform="rotate(-20 -3.4 -7.4)"/><circle cx="3.6" cy="-9" r=".9" fill="#fff" opacity=".7"/>' }; },
+      beachball: () => ({ glow: 'rgba(255,255,255,0.6)', svg:
+        '<circle cx="0" cy="0" r="11" fill="#ffffff"/>' +
+        '<path d="M0 -11 Q-6 0 0 11 Q-11 6 -11 0 Q-11 -6 0 -11 Z" fill="#e3242f"/><path d="M0 -11 Q6 0 0 11 Q11 6 11 0 Q11 -6 0 -11 Z" fill="#2f7de1"/>' +
+        '<path d="M0 -11 Q-2.4 0 0 11 Q2.4 0 0 -11 Z" fill="#ffd23f"/><circle cx="0" cy="0" r="2.2" fill="#fff"/><circle cx="0" cy="0" r="11" fill="none" stroke="#d6d9e3" stroke-width=".6"/>' +
+        '<ellipse cx="-4" cy="-5" rx="3" ry="1.8" fill="#fff" opacity=".5" transform="rotate(-35 -4 -5)"/>' }),
+      soccer: () => ({ glow: 'rgba(255,255,255,0.6)', svg:
+        '<circle cx="0" cy="0" r="11" fill="#fdfdfd" stroke="#c9ccd6" stroke-width=".6"/>' +
+        '<path d="M0 -3.6 L3.4 -1.1 L2.1 2.9 L-2.1 2.9 L-3.4 -1.1 Z" fill="#222"/>' +
+        '<path d="M0 -11 L3 -9.6 L2.4 -6.6 L-2.4 -6.6 L-3 -9.6 Z M10.4 -3.4 L10.6 0.4 L8 1.4 L6.4 -1.8 L8.2 -4.4 Z M-10.4 -3.4 L-10.6 0.4 L-8 1.4 L-6.4 -1.8 L-8.2 -4.4 Z M6.6 8.8 L3.4 10.6 L1.6 8.2 L3.6 5.6 L6.8 6.2 Z M-6.6 8.8 L-3.4 10.6 L-1.6 8.2 L-3.6 5.6 L-6.8 6.2 Z" fill="#222"/>' +
+        '<path d="M0 -3.6 V-6.6 M3.4 -1.1 L6.4 -1.8 M2.1 2.9 L3.6 5.6 M-2.1 2.9 L-3.6 5.6 M-3.4 -1.1 L-6.4 -1.8" stroke="#444" stroke-width=".6"/>' }),
+      duck: () => ({ glow: 'rgba(255,230,90,0.7)', svg:
+        '<path d="M-11 2 Q-12 12 0 12 Q11 12 11 3 Q11 -1 6 -1 Q2 -1 -2 1 Q-6 3 -11 2 Z" fill="#ffd23f"/>' +
+        '<path d="M-6 5 Q-1 3 3 6 Q-1 9 -6 5 Z" fill="#f2b81e"/>' +
+        '<circle cx="5" cy="-5" r="6" fill="#ffd23f"/><path d="M10 -5 Q15 -5 14 -2.4 Q12 -1.4 9.6 -2.6 Z" fill="#ff8a1f"/>' +
+        '<circle cx="6.4" cy="-6.4" r="1.2" fill="#222"/><circle cx="6.8" cy="-6.8" r=".4" fill="#fff"/><ellipse cx="2.4" cy="-7.4" rx="1.6" ry="1" fill="#fff" opacity=".5"/>' }),
+      donut: () => ({ glow: 'rgba(255,180,210,0.6)', svg:
+        '<circle cx="0" cy="0" r="11" fill="#d9a35b"/><path d="M-10 -1 Q-11 -9 -3 -10.4 Q6 -11.6 10 -4 Q11.6 3 7 5 Q4 3 2 6 Q-2 3 -5 6 Q-8 3 -10 -1 Z" fill="#ff8fbd"/>' +
+        '<circle cx="0" cy="0" r="3.6" fill="#1a2240"/><circle cx="0" cy="0" r="3.6" fill="none" stroke="#c48a45" stroke-width="1"/>' +
+        '<path d="M-6 -5 l1.6 -1 M-2 -8 l1.8 .4 M4 -7 l1 1.4 M7 -2 l-.4 1.8 M-7.6 0 l1 1.4 M3 2.6 l1.6 -.6" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/>' +
+        '<path d="M-4 -7 l1 1.4 M1 -6 l1.6 -.6 M6 -5 l.4 1.6 M-8 -3 l1.6 .2" stroke="#4dabff" stroke-width="1.1" stroke-linecap="round"/>' }),
+      pizza: () => ({ glow: 'rgba(255,200,90,0.6)', svg:
+        '<path d="M0 13 L-10 -8 Q0 -13 10 -8 Z" fill="#ffd25a"/><path d="M-10.6 -8.6 Q0 -14 10.6 -8.6 L9.6 -6.2 Q0 -11 -9.6 -6.2 Z" fill="#c98a3c"/>' +
+        '<circle cx="-3" cy="-4" r="2.2" fill="#d9342f"/><circle cx="3.4" cy="-2" r="2" fill="#d9342f"/><circle cx="0" cy="4" r="1.8" fill="#d9342f"/>' +
+        '<path d="M-5 0 q1 1 2 0 M4 4 q1 1 2 0" stroke="#3d8a3a" stroke-width="1" fill="none"/>' }),
+      icecream: () => ({ glow: 'rgba(255,220,240,0.6)', svg:
+        '<path d="M-6 1 L0 14 L6 1 Z" fill="#e0a85a"/><path d="M-4.6 3 L2.6 10 M-1 2 L4.4 6 M4.6 3 L-2.6 10 M1 2 L-4.4 6" stroke="#b97f35" stroke-width=".7"/>' +
+        '<circle cx="-3" cy="-1" r="5" fill="#ffb6d2"/><circle cx="3.4" cy="-1.4" r="5" fill="#bdf0c8"/><circle cx="0" cy="-7" r="5.4" fill="#fff4d6"/>' +
+        '<circle cx="1" cy="-13" r="2" fill="#e3242f"/><path d="M-4 -8 l.8 1 M2 -9 l1 .4 M-1 -5 l.8 .8" stroke="#ff6fae" stroke-width="1" stroke-linecap="round"/>' }),
+      slipper: () => ({ glow: 'rgba(140,200,255,0.6)', svg:
+        '<path d="M-5 -12 Q5 -13 6 -3 Q7 8 2 12 Q-4 14 -6 8 Q-9 -2 -5 -12 Z" fill="#3f7fe0"/>' +
+        '<path d="M-4 -10 Q4 -11 4.6 -3 Q5.4 6 1.6 10 Q-3 11.6 -4.6 7 Q-7 -2 -4 -10 Z" fill="#cfe2ff"/>' +
+        '<g fill="#3f7fe0" opacity=".55"><circle cx="-2" cy="-6" r=".8"/><circle cx="1" cy="-6.4" r=".8"/><circle cx="-2.6" cy="-2" r=".8"/><circle cx=".6" cy="-2.4" r=".8"/><circle cx="3" cy="-2" r=".8"/><circle cx="-2.4" cy="2" r=".8"/><circle cx=".6" cy="1.8" r=".8"/><circle cx="3" cy="2.2" r=".8"/><circle cx="-1.6" cy="6" r=".8"/><circle cx="1.2" cy="6" r=".8"/></g>' +
+        '<path d="M-8.6 -3 Q0 -9 8.6 -3" stroke="#2457b0" stroke-width="3.2" fill="none" stroke-linecap="round"/>' }),
+      banana: () => ({ glow: 'rgba(255,240,120,0.6)', svg:
+        '<path d="M-11 -6 Q-9 10 8 9 Q12 8.4 11 6 Q-2 6 -6 -6 Z" fill="#ffd84a" stroke="#c9a21f" stroke-width=".7"/>' +
+        '<path d="M-6 -6 L-8 -9 L-10.6 -7.6 L-11 -6 Z" fill="#6b4b1e"/><path d="M-8 0 Q-4 6 4 7" stroke="#e8be2c" stroke-width="1" fill="none"/>' }),
+      fish: () => ({ glow: 'rgba(255,170,90,0.6)', svg:
+        '<path d="M-6 0 Q0 -9 8 -3 Q11 0 8 3 Q0 9 -6 0 Z" fill="#ff8a3d"/><path d="M-6 0 L-13 -6 L-11 0 L-13 6 Z" fill="#ff6a1f"/>' +
+        '<path d="M0 -6 Q2 -10 5 -6 Z" fill="#ff6a1f"/><path d="M-1 -4.6 Q-3 0 -1 4.6 M2 -5 Q0 0 2 5" stroke="#fff" stroke-width="1.2" fill="none" opacity=".8"/>' +
+        '<circle cx="6" cy="-1" r="1.3" fill="#222"/><circle cx="6.3" cy="-1.3" r=".45" fill="#fff"/>' }),
+      diamond: () => ({ glow: 'rgba(140,240,255,0.95)', halo: true, svg:
+        '<path d="M-10 -3 L-5 -10 L5 -10 L10 -3 L0 12 Z" fill="#8fe9ff"/><path d="M-10 -3 L10 -3 L0 12 Z" fill="#4cc9f0"/>' +
+        '<path d="M-5 -10 L-3 -3 L0 -10 L3 -3 L5 -10" stroke="#e6fbff" stroke-width=".8" fill="none"/><path d="M-3 -3 L0 12 L3 -3" stroke="#bff3ff" stroke-width=".7" fill="none"/>' +
+        '<path d="M-6 -7 L-4 -8.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>' }),
+      coin: () => ({ glow: 'rgba(255,215,90,0.95)', halo: true, svg:
+        '<circle cx="0" cy="0" r="10.5" fill="#f2b81e" stroke="#b07d08" stroke-width="1"/><circle cx="0" cy="0" r="7.6" fill="none" stroke="#ffe27a" stroke-width="1"/>' +
+        '<path d="M0 -5 L1.5 -1.6 L5 -1.4 L2.3 .9 L3.2 4.3 L0 2.4 L-3.2 4.3 L-2.3 .9 L-5 -1.4 L-1.5 -1.6 Z" fill="#fff3b0"/>' +
+        '<path d="M-6 -6 Q-3 -8.6 1 -8.6" stroke="#fff" stroke-width="1.2" fill="none" opacity=".7"/>' }),
+      sock: () => ({ glow: 'rgba(255,120,120,0.6)', svg:
+        '<path d="M-5 -8 L5 -8 L5 3 Q5 4 7 5 L11 7 Q13 10 10 12 L1 12 Q-5 12 -5 6 Z" fill="#e3242f"/>' +
+        '<rect x="-6.4" y="-13" width="12.8" height="6" rx="2.4" fill="#fdfdfd"/>' +
+        '<path d="M-5 -2 L5 -2 M-5 2.6 L5 2.6" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 1.6"/><circle cx="9" cy="9.4" r="1.6" fill="#1f9d55"/>' }),
       cupcake: () => ({ glow: 'rgba(255,200,220,0.45)', svg:
         '<path d="M-8 1 L8 1 L6 12 L-6 12 Z" fill="#7ec8e3"/><path d="M-5 1 L-4 12 M0 1 V12 M5 1 L4 12" stroke="#5aa9c7" stroke-width="1"/>' +
         '<path d="M-9.5 2 Q-11 -4 -5 -5 Q-4 -11 1 -9 Q6 -12 7 -6 Q11 -5 9.5 2 Z" fill="#ffc3d9"/>' +
@@ -4899,7 +4965,8 @@
         '<path d="M-6 -3 l1 .4 M-2 -6 l.8 .6 M3 -4 l1 -.4 M5 -1 l.8 .6" stroke="#fff" stroke-width="1" stroke-linecap="round"/>' })
     };
     // tỉ lệ xuất hiện: quả châu và hộp quà nhiều hơn một chút
-    const CT_POOL = ['bauble', 'bauble', 'gift', 'gift', 'cane', 'candy', 'lolly', 'ginger', 'star', 'cookie', 'cupcake'];
+    const CT_POOL = ['bauble', 'bauble', 'gift', 'gift', 'cane', 'candy', 'lolly', 'ginger', 'star', 'cookie', 'cupcake',
+      'teddy', 'teddy', 'balloon', 'balloon', 'beachball', 'soccer', 'duck', 'donut', 'pizza', 'icecream', 'slipper', 'banana', 'fish', 'diamond', 'coin', 'coin', 'sock'];
     const CT_SPEC = { // kích thước, độ lún (theo cỡ), nảy, xoay khi rơi
       bauble: { s: [22, 30], sink: 0.28, bounce: 0, spin: 50 },
       gift: { s: [30, 42], sink: 0.16, bounce: 0, spin: 25 },
@@ -4909,7 +4976,21 @@
       ginger: { s: [26, 34], sink: 0.1, bounce: 6, spin: 120, lie: 0 },
       star: { s: [22, 30], sink: 0.2, bounce: 4, spin: 160 },
       cookie: { s: [20, 26], sink: 0.12, bounce: 6, spin: 180 },
-      cupcake: { s: [24, 30], sink: 0.12, bounce: 3, spin: 40, lie: 0 }
+      cupcake: { s: [24, 30], sink: 0.12, bounce: 3, spin: 40, lie: 0 },
+      teddy: { s: [30, 38], sink: 0.14, bounce: 0, spin: 140, soft: true, lie: 0 },
+      balloon: { s: [28, 36], sink: 0, bounce: 0, spin: 20, pop: true, slow: 1.9 },
+      beachball: { s: [28, 36], sink: 0.12, bounce: 0, spin: 200, balls: true },
+      soccer: { s: [24, 30], sink: 0.12, bounce: 0, spin: 260, balls: true },
+      duck: { s: [26, 32], sink: 0.12, bounce: 7, spin: 160, lie: 0 },
+      donut: { s: [24, 30], sink: 0.12, bounce: 9, spin: 240 },
+      pizza: { s: [26, 32], sink: 0.1, bounce: 5, spin: 300 },
+      icecream: { s: [26, 32], sink: 0.12, bounce: 0, spin: 90, splat: true },
+      slipper: { s: [26, 32], sink: 0.1, bounce: 10, spin: 420 },
+      banana: { s: [24, 30], sink: 0.08, bounce: 8, spin: 360 },
+      fish: { s: [24, 30], sink: 0.08, bounce: 12, spin: 200, flop: true, lie: 0 },
+      diamond: { s: [20, 26], sink: 0.22, bounce: 4, spin: 180 },
+      coin: { s: [18, 24], sink: 0.15, bounce: 9, spin: 500 },
+      sock: { s: [24, 30], sink: 0.1, bounce: 4, spin: 220 }
     };
     function sparkBurst(x, y, color, n) {
       const host = document.getElementById('cat-bg');
@@ -4937,6 +5018,125 @@
         { transform: 'translate(' + (x - w / 2).toFixed(1) + 'px,' + (y - 4).toFixed(1) + 'px) scale(1.4, 1)', opacity: 0 }
       ], { duration: 650, easing: 'ease-out', fill: 'forwards' }).onfinish = () => r.remove();
     }
+    // hiệu ứng chạm tuyết đặc biệt: bóng bay nổ, bóng nảy nhiều nhịp, gấu bông bẹp, cá giãy, kem bẹp
+    function landSpecial(el, type, spec, x, surf, yLand, ySunk, rEnd, size) {
+      const host = document.getElementById('cat-bg');
+      const T = (xx, y, r, sx, sy) => 'translate(' + xx.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + r.toFixed(1) + 'deg) scale(' + sx + ',' + sy + ')';
+      const fade = (kf, dur) => { const a = el.animate(kf, { duration: dur, easing: 'ease-out', fill: 'forwards' }); a.onfinish = () => el.remove(); };
+      if (spec.pop) {
+        // BÙM! bóng bay nổ thành pháo giấy lấp lánh
+        el.animate([{ transform: T(x, yLand, rEnd, 1, 1), opacity: 1 }, { transform: T(x, yLand, rEnd, 1.35, 1.25), opacity: 1, offset: 0.7 }, { transform: T(x, yLand, rEnd, 1.6, 1.6), opacity: 0 }],
+          { duration: 160, fill: 'forwards' }).onfinish = () => el.remove();
+        const cols = ['#ff4d6d', '#ffd23f', '#4dabff', '#7bd389', '#b07cff', '#ffffff'];
+        for (let i = 0; i < 16; i++) {
+          const c = document.createElement('span');
+          c.className = 'ct-confetti';
+          c.style.background = cols[i % cols.length];
+          host.appendChild(c);
+          const a = Math.random() * Math.PI * 2, d = 20 + Math.random() * 36, cy = yLand + size * 0.1;
+          c.animate([
+            { transform: 'translate(' + x.toFixed(1) + 'px,' + cy.toFixed(1) + 'px) rotate(0deg)', opacity: 1 },
+            { transform: 'translate(' + (x + Math.cos(a) * d).toFixed(1) + 'px,' + (cy + Math.sin(a) * d - 10).toFixed(1) + 'px) rotate(' + (Math.random() * 540).toFixed(0) + 'deg)', opacity: 1, offset: 0.45 },
+            { transform: 'translate(' + (x + Math.cos(a) * d * 1.2).toFixed(1) + 'px,' + Math.min(surf, cy + Math.sin(a) * d + 26).toFixed(1) + 'px) rotate(' + (Math.random() * 720).toFixed(0) + 'deg)', opacity: 0 }
+          ], { duration: 1100 + Math.random() * 500, easing: 'ease-out', fill: 'forwards' }).onfinish = () => c.remove();
+        }
+        sparkBurst(x, yLand, '#fff6b0', 8);
+        const t = document.createElement('span');
+        t.className = 'ct-pop'; t.textContent = pick(['BÙM!', 'POP!', 'BỤP!']);
+        host.appendChild(t);
+        t.animate([{ transform: 'translate(' + (x - 20).toFixed(0) + 'px,' + (yLand - 10).toFixed(0) + 'px) scale(.4)', opacity: 0 },
+          { transform: 'translate(' + (x - 20).toFixed(0) + 'px,' + (yLand - 22).toFixed(0) + 'px) scale(1.15)', opacity: 1, offset: 0.25 },
+          { transform: 'translate(' + (x - 20).toFixed(0) + 'px,' + (yLand - 34).toFixed(0) + 'px) scale(1)', opacity: 0 }], { duration: 900, easing: 'ease-out', fill: 'forwards' }).onfinish = () => t.remove();
+        return true;
+      }
+      if (spec.balls) {
+        // bóng nảy 3 nhịp thấp dần, lăn đi một đoạn
+        const dir = Math.random() < 0.5 ? -1 : 1, W = host.clientWidth;
+        const hs = [46, 22, 9], kf = [{ transform: T(x, yLand, rEnd, 1, 1), opacity: 1, offset: 0 }];
+        let t = 0, xx = x, r = rEnd;
+        const seg = [0.2, 0.14, 0.09];
+        snowImpact(x, surf + 1, size * 0.8); snowRing(x, surf, size * 1.3);
+        hs.forEach((h, i) => {
+          const step = 18 + i * -4;
+          const xm = Math.max(size, Math.min(W - size, xx + dir * step / 2)), xe = Math.max(size, Math.min(W - size, xx + dir * step));
+          const yE = snowSurfaceAt(xe) - size * 0.42;
+          kf.push({ transform: T(xm, Math.min(yLand, yE) - h, r + dir * 70, 1, 1), opacity: 1, offset: t + seg[i] / 2 });
+          kf.push({ transform: T(xe, yE, r + dir * 140, 1.08, 0.92), opacity: 1, offset: t + seg[i] });
+          t += seg[i]; xx = xe; r += dir * 140;
+          setTimeout(() => { if (el.isConnected) { snowImpact(xe, snowSurfaceAt(xe) + 1, size * (0.6 - i * 0.15)); } }, (t) * 5200);
+        });
+        const yS = snowSurfaceAt(xx) - size * (0.42 - spec.sink);
+        kf.push({ transform: T(xx + dir * 6, yS, r + dir * 40, 1, 1), opacity: 1, offset: Math.min(0.62, t + 0.1) });
+        kf.push({ transform: T(xx + dir * 6, yS, r + dir * 40, 1, 1), opacity: 1, offset: 0.85 });
+        kf.push({ transform: T(xx + dir * 6, yS + 4, r + dir * 40, 1, 1), opacity: 0, offset: 1 });
+        fade(kf, 5200);
+        return true;
+      }
+      if (spec.soft) {
+        // gấu bông: rơi phịch, bẹp ra rồi phồng lại, ngã ngồi
+        snowImpact(x, surf + 1, size * 1.1); snowRing(x, surf, size * 1.5); sparkBurst(x, surf - size * 0.4, '#ffd9a8', 4);
+        const rest = (Math.random() - 0.5) * 30;
+        fade([{ transform: T(x, yLand, rEnd, 1, 1), opacity: 1 }, { transform: T(x, ySunk + 3, rest, 1.25, 0.72), opacity: 1, offset: 0.06 },
+          { transform: T(x, ySunk - 3, rest, 0.92, 1.1), opacity: 1, offset: 0.12 }, { transform: T(x, ySunk, rest, 1.04, 0.97), opacity: 1, offset: 0.17 },
+          { transform: T(x, ySunk, rest, 1, 1), opacity: 1, offset: 0.82 }, { transform: T(x, ySunk + 4, rest, 1, 1), opacity: 0 }], 5200);
+        return true;
+      }
+      if (spec.flop) {
+        // cá: giãy đành đạch trên tuyết
+        snowImpact(x, surf + 1, size * 0.8); snowRing(x, surf, size * 1.2);
+        const kf = [{ transform: T(x, yLand, rEnd, 1, 1), opacity: 1, offset: 0 }];
+        for (let i = 1; i <= 6; i++) kf.push({ transform: T(x + (i % 2 ? 3 : -3), ySunk - (i % 2 ? 9 - i : 0), i % 2 ? -25 : 20, 1, 1), opacity: 1, offset: i * 0.07 });
+        kf.push({ transform: T(x, ySunk, 90, 1, 1), opacity: 1, offset: 0.5 });
+        kf.push({ transform: T(x, ySunk, 90, 1, 1), opacity: 1, offset: 0.85 });
+        kf.push({ transform: T(x, ySunk + 4, 90, 1, 1), opacity: 0, offset: 1 });
+        fade(kf, 5200);
+        return true;
+      }
+      if (spec.splat) {
+        // kem: cắm ngược xuống tuyết, toé kem
+        snowImpact(x, surf + 1, size * 0.9);
+        for (let i = 0; i < 6; i++) {
+          const c = document.createElement('span');
+          c.className = 'ct-puff';
+          c.style.setProperty('--r', (3 + Math.random() * 3).toFixed(1) + 'px');
+          c.style.background = pick(['#ffb6d2', '#bdf0c8', '#fff4d6']);
+          host.appendChild(c);
+          const dx = (Math.random() - 0.5) * 40, up = 6 + Math.random() * 14;
+          c.animate([{ transform: 'translate(' + x.toFixed(1) + 'px,' + surf.toFixed(1) + 'px)', opacity: 1 },
+            { transform: 'translate(' + (x + dx * 0.6).toFixed(1) + 'px,' + (surf - up).toFixed(1) + 'px)', opacity: 1, offset: 0.4 },
+            { transform: 'translate(' + (x + dx).toFixed(1) + 'px,' + (surf + 2).toFixed(1) + 'px)', opacity: 0 }], { duration: 800, easing: 'ease-out', fill: 'forwards' }).onfinish = () => c.remove();
+        }
+        fade([{ transform: T(x, yLand, rEnd, 1, 1), opacity: 1 }, { transform: T(x, ySunk + size * 0.08, 180, 1.1, 0.85), opacity: 1, offset: 0.07 },
+          { transform: T(x, ySunk + size * 0.08, 180, 1, 1), opacity: 1, offset: 0.12 }, { transform: T(x, ySunk + size * 0.08, 180, 1, 1), opacity: 1, offset: 0.82 },
+          { transform: T(x, ySunk + size * 0.08 + 4, 180, 1, 1), opacity: 0 }], 5200);
+        return true;
+      }
+      return false;
+    }
+    // vệt lấp lánh theo sau các vật đang rơi
+    let ctTrailTimer = null;
+    function ctTrail() {
+      const host = document.getElementById('cat-bg');
+      if (!document.hidden && host) {
+        const hr = host.getBoundingClientRect();
+        const falling = [...host.querySelectorAll('.ct-item[data-state="fall"]')];
+        for (let i = 0; i < Math.min(3, falling.length); i++) {
+          const el = falling[Math.floor(Math.random() * falling.length)];
+          const r = el.getBoundingClientRect();
+          if (r.bottom < hr.top) continue;
+          const sp = document.createElement('span');
+          sp.className = 'ct-spark';
+          sp.style.setProperty('--c', pick(['#ffffff', '#fff2a8', '#bfe9ff', '#ffc4e1']));
+          host.appendChild(sp);
+          const x = r.left - hr.left + r.width * (0.2 + Math.random() * 0.6), y = r.top - hr.top + r.height * (0.1 + Math.random() * 0.5);
+          sp.animate([{ transform: 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(.2)', opacity: 0 },
+            { transform: 'translate(' + x.toFixed(1) + 'px,' + (y - 3).toFixed(1) + 'px) scale(1)', opacity: 1, offset: 0.35 },
+            { transform: 'translate(' + (x + (Math.random() - 0.5) * 8).toFixed(1) + 'px,' + (y - 9).toFixed(1) + 'px) scale(.3)', opacity: 0 }],
+            { duration: 650, easing: 'ease-out', fill: 'forwards' }).onfinish = () => sp.remove();
+        }
+      }
+      ctTrailTimer = setTimeout(ctTrail, 160);
+    }
     function dropBall() {
       const host = document.getElementById('cat-bg');
       const W = host.clientWidth, H = host.clientHeight;
@@ -4945,15 +5145,16 @@
       const size = spec.s[0] + Math.random() * (spec.s[1] - spec.s[0]);
       const x = Math.max(size / 2 + 4, Math.min(W - size / 2 - 4, 16 + Math.random() * (W - 32)));
       const el = document.createElement('div');
-      el.className = 'ct-item' + (it.halo ? ' glow' : '');
+      el.className = 'ct-item glow';
+      el.dataset.state = 'fall';
       el.style.setProperty('--s', size.toFixed(0) + 'px');
       el.style.setProperty('--glow', it.glow);
       el.innerHTML = (it.halo ? '<span class="cb-halo"></span>' : '') + '<svg viewBox="-14 -14 28 28">' + it.svg + '</svg>';
       host.appendChild(el);
       const surf = snowSurfaceAt(x);
       const y0 = -size, yLand = surf - size * 0.42, ySunk = surf - size * (0.42 - spec.sink);
-      const dur = (spec.s[1] > 36 ? 4300 : 5200) + Math.random() * 2400; // hộp quà rơi nhanh hơn
-      const sway = (6 + Math.random() * 14) * (Math.random() < 0.5 ? -1 : 1);
+      const dur = ((spec.s[1] > 36 ? 4300 : 5200) + Math.random() * 2400) * (spec.slow || 1); // hộp quà rơi nhanh hơn, bóng bay lơ lửng chậm
+      const sway = (6 + Math.random() * 14) * (spec.slow ? 2.2 : 1) * (Math.random() < 0.5 ? -1 : 1);
       const spin = spec.spin * (Math.random() < 0.5 ? -1 : 1), r0 = (Math.random() - 0.5) * 40;
       const rEnd = r0 + spin;
       const frames = [];
@@ -4964,6 +5165,8 @@
       el.animate(frames, { duration: dur, easing: 'linear', fill: 'forwards' });
       setTimeout(() => {
         if (!el.isConnected) return;
+        el.dataset.state = 'land';
+        if (landSpecial(el, type, spec, x, surf, yLand, ySunk, rEnd, size)) return;
         // hiệu ứng chạm tuyết theo từng loại
         if (spec.heavy || type === 'gift') {
           snowImpact(x, surf + 1, size * 1.3); snowRing(x, surf, size * 1.8);
@@ -5000,7 +5203,7 @@
     }
     function catLoop() {
       dropBall();
-      catTimer = setTimeout(catLoop, 1100 + Math.random() * 1700);
+      catTimer = setTimeout(catLoop, 800 + Math.random() * 1200);
     }
     // ===== Khủng long con đi tới đi lui trên tuyết, thỉnh thoảng tung tuyết =====
     const dino = { x: 80, dir: 1, speed: 26, state: 'walk', until: 0, raf: 0, last: 0, nextThrow: 0 };
@@ -5136,11 +5339,13 @@
       clearTimeout(catTimer);
       catTimer = setTimeout(catLoop, 600);
       startMeo();
+      clearTimeout(ctTrailTimer); ctTrail();
     }
     function stopCat() {
       clearTimeout(catTimer);
+      clearTimeout(ctTrailTimer);
       stopMeo();
-      document.querySelectorAll('.ct-ball, .ct-item, .ct-puff, .ct-dent, .ct-ring, .ct-spark').forEach(b => b.remove());
+      document.querySelectorAll('.ct-ball, .ct-item, .ct-puff, .ct-dent, .ct-ring, .ct-spark, .ct-confetti, .ct-pop').forEach(b => b.remove());
       catBusy = false;
     }
 

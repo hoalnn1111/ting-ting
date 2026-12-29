@@ -1895,6 +1895,14 @@
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
       text-align: center;
     }
+    #lock-overlay {
+      position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px;
+      background: rgba(25, 34, 48, 0.82); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+    .lock-icon { font-size: 30px; margin-bottom: 4px; }
+    .lock-err { color: #d63031; font-size: 13px; min-height: 18px; margin: -6px 0 6px; }
+    .login-card.shake { animation: lockShake .4s; }
+    @keyframes lockShake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
     .login-card h3 {
       font-size: 17px;
       margin-bottom: 10px;
@@ -2178,6 +2186,16 @@
 
   <div id="notify-stack"></div>
 
+  <div id="lock-overlay">
+    <div class="login-card">
+      <div class="lock-icon">🔒</div>
+      <h3>Phòng chat có mật khẩu</h3>
+      <input type="password" id="room-pw-input" placeholder="Nhập mật khẩu phòng" autocomplete="current-password" />
+      <div class="lock-err" id="lock-err"></div>
+      <button id="room-pw-btn" onclick="submitRoomPassword()">Mở khóa</button>
+    </div>
+  </div>
+
   <div id="login-overlay">
     <div class="login-card">
       <h3>Nhập tên của bạn</h3>
@@ -2239,6 +2257,60 @@
       loadMessages();
       startPolling();
       updateNotifyButton();
+    });
+
+    // ===== Mật khẩu phòng chat =====
+    // Chỉ lưu mã băm SHA-256 của mật khẩu trên máy (không lưu mật khẩu gốc)
+    let roomKey = localStorage.getItem('ios6_room_key') || '';
+    let roomLocked = false;
+    async function roomHash(pw) {
+      const data = new TextEncoder().encode('ios6-messages|' + pw);
+      const buf = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function isLockedResult(r) { return r && typeof r === 'object' && r.status === 'locked'; }
+    function showRoomLock(msg) {
+      if (!roomLocked) {
+        roomLocked = true;
+        // ẩn hết tin nhắn đang lưu trên máy cho tới khi mở khóa
+        try { localStorage.removeItem('chat_cache_v1'); } catch (e) {}
+        serverMessages = []; pendingMessages = [];
+        const box = document.getElementById('chat-box'); if (box) box.innerHTML = '';
+        lastRenderSig = '';
+      }
+      document.getElementById('lock-err').textContent = msg || '';
+      document.getElementById('lock-overlay').style.display = 'flex';
+      setTimeout(() => document.getElementById('room-pw-input').focus(), 50);
+    }
+    async function submitRoomPassword() {
+      const inp = document.getElementById('room-pw-input'), btn = document.getElementById('room-pw-btn');
+      const pw = inp.value;
+      if (!pw) return;
+      if (!(window.crypto && crypto.subtle)) { document.getElementById('lock-err').textContent = 'Trình duyệt này không hỗ trợ mã hóa, hãy mở bằng https'; return; }
+      btn.disabled = true; btn.textContent = 'Đang kiểm tra…';
+      const key = await roomHash(pw);
+      const prev = roomKey; roomKey = key;
+      try {
+        const r = await callServer('checkKey', {});
+        if (isLockedResult(r)) throw new Error('locked');
+        localStorage.setItem('ios6_room_key', key);
+        roomLocked = false; inp.value = '';
+        document.getElementById('lock-overlay').style.display = 'none';
+        isFirstLoad = true;
+        loadMessages();
+        if (!currentUser) document.getElementById('login-overlay').style.display = 'flex';
+      } catch (err) {
+        roomKey = prev;
+        const card = document.querySelector('#lock-overlay .login-card');
+        card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+        document.getElementById('lock-err').textContent = String(err && err.message) === 'locked' ? 'Sai mật khẩu, thử lại nhé' : 'Không kết nối được máy chủ: ' + ((err && err.message) || err);
+        inp.select();
+      } finally {
+        btn.disabled = false; btn.textContent = 'Mở khóa';
+      }
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('room-pw-input').addEventListener('keydown', e => { if (e.key === 'Enter') submitRoomPassword(); });
     });
 
     // ===== Xem ảnh phóng to: chạm/bấm vào ảnh trong chat =====
@@ -2515,9 +2587,9 @@
     function sendTypingState(on) {
       if (!currentUser) return;
       if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run.withFailureHandler(() => {}).setTyping({ user: currentUser, on: on });
+        google.script.run.withFailureHandler(() => {}).setTyping({ user: currentUser, on: on, key: roomKey });
       } else if (API_URL) {
-        fetch(`${API_URL}?action=typing&user=${encodeURIComponent(currentUser)}&on=${on ? 1 : 0}`, { keepalive: true }).catch(() => {});
+        fetch(`${API_URL}?action=typing&user=${encodeURIComponent(currentUser)}&on=${on ? 1 : 0}&key=${encodeURIComponent(roomKey)}`, { keepalive: true }).catch(() => {});
       }
     }
     function stopTyping(notify) {
@@ -2664,6 +2736,10 @@
     function callServer(fnName, payload) {
       return new Promise((resolve, reject) => {
         const check = (result) => {
+          if (isLockedResult(result)) {
+            if (fnName !== 'checkKey') showRoomLock(roomKey ? 'Mật khẩu đã thay đổi, nhập lại nhé' : '');
+            return fnName === 'checkKey' ? resolve(result) : reject(new Error('Phòng chat đang khóa, hãy nhập mật khẩu'));
+          }
           if (result && typeof result === 'object') {
             if (result.status === 'error') return reject(new Error(result.message || 'Lỗi máy chủ'));
             if (result.status === 'empty') return reject(new Error('Máy chủ nhận được nội dung trống'));
@@ -2673,11 +2749,11 @@
         if (typeof google !== 'undefined' && google.script && google.script.run) {
           google.script.run
             .withSuccessHandler(check)
-            .withFailureHandler(reject)[fnName](payload);
+            .withFailureHandler(reject)[fnName](Object.assign({ key: roomKey }, payload));
         } else if (API_URL) {
           fetch(API_URL, {
             method: 'POST',
-            body: JSON.stringify(Object.assign({ action: fnName }, payload))
+            body: JSON.stringify(Object.assign({ action: fnName, key: roomKey }, payload))
           })
             .then(r => {
               if (!r.ok) throw new Error('Máy chủ trả về mã ' + r.status);
@@ -2913,20 +2989,23 @@
 
     // Tải 50 tin nhắn gần nhất
     function loadMessages() {
+      if (roomLocked) return;
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         google.script.run
           .withSuccessHandler(data => {
+            if (isLockedResult(data)) { showRoomLock(roomKey ? 'Mật khẩu đã thay đổi, nhập lại nhé' : ''); return; }
             handleIncomingData(Array.isArray(data) ? data : ((data && data.messages) || []), false);
             if (data && Array.isArray(data.typing)) showTypers(data.typing);
             if (data && data.seen) updateSeen(data.seen);
           })
           .withFailureHandler(err => console.error('Không tải được tin nhắn:', err))
-          .getMessagesWithTyping(currentUser || '', seenToReport());
+          .getMessagesWithTyping(currentUser || '', seenToReport(), roomKey);
       } else if (API_URL) {
         const sr = seenToReport();
-        fetch(`${API_URL}?action=getMessages&limit=50&me=${encodeURIComponent(currentUser || '')}` + (sr ? '&seen=' + sr : ''))
+        fetch(`${API_URL}?action=getMessages&limit=50&me=${encodeURIComponent(currentUser || '')}` + (sr ? '&seen=' + sr : '') + '&key=' + encodeURIComponent(roomKey))
           .then(r => r.json())
           .then(data => {
+            if (isLockedResult(data)) { showRoomLock(roomKey ? 'Mật khẩu đã thay đổi, nhập lại nhé' : ''); return; }
             handleIncomingData(Array.isArray(data) ? data : (data.messages || []), false);
             if (data && Array.isArray(data.typing)) showTypers(data.typing);
             if (data && data.seen) updateSeen(data.seen);

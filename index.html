@@ -289,6 +289,15 @@
     .ct-walker.right .ct-say { left: auto; right: -22px; transform-origin: 10% 100%; }
     .ct-walker.right .ct-say::after { right: auto; left: 6px; }
     .ct-say.show { opacity: 1; transform: scale(1); }
+    .ct-walker.away { visibility: hidden; }
+    /* hai bạn ôm nhau (ảnh động riêng, xanh lá bên trái, xanh dương bên phải) */
+    #ct-hug { position: absolute; left: 0; top: 0; width: 130px; height: 84px; margin: -84px 0 0 -65px; z-index: 3; display: none; pointer-events: none; }
+    #ct-hug.show { display: block; animation: hugIn .25s ease-out; }
+    #ct-hug img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 3px rgba(10, 20, 50, 0.35)); }
+    #ct-hug.flip img { transform: scaleX(-1); }
+    @keyframes hugIn { from { opacity: .4; } to { opacity: 1; } }
+    .ct-heart { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; font-size: 14px; color: #ff5c8a;
+      text-shadow: 0 0 6px rgba(255, 120, 170, 0.9); }
     #ct-kl2 .ct-say { top: -24px; } /* so le với bạn kia để 2 bong bóng không chồng lên nhau */
     #ct-meo .ct-say { left: -8px; } #ct-meo.right .ct-say { left: auto; right: -8px; }
     /* khủng long con đi tới đi lui trên tuyết (hiện không dùng) */
@@ -2113,6 +2122,7 @@
           <radialGradient id="cb-silver" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#c5d0e0"/><stop offset="1" stop-color="#6d7d96"/></radialGradient>
         </defs></svg>
       <div id="ct-meo" class="ct-walker"><img src="theme/khung-long-di.webp" alt="" draggable="false" onerror="this.parentNode.style.display='none'; console.warn('Chưa có file theme/khung-long-di.webp trên GitHub')" /><span class="ct-say"></span></div>
+      <div id="ct-hug"><img alt="" draggable="false" /></div>
       <div id="ct-kl2" class="ct-walker"><img src="theme/khung-long-hi.webp" alt="" draggable="false" onerror="this.parentNode.style.display='none'; console.warn('Chưa có file theme/khung-long-hi.webp trên GitHub')" /><span class="ct-say"></span></div>
       <div id="ct-snow"><svg viewBox="0 0 400 64" preserveAspectRatio="none">
           <defs><linearGradient id="ct-snowg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8ff"/><stop offset=".45" stop-color="#dfe8f8"/><stop offset="1" stop-color="#aebfe0"/></linearGradient></defs>
@@ -4676,14 +4686,19 @@
           if (now > w.sayNext) { w.sayNext = now + 9000 + Math.random() * 9000; if (Math.random() < 0.6) walkerSay(w, SAYS[Math.floor(Math.random() * SAYS.length)]); }
           if (w.sayUntil && now > w.sayUntil) { w.sayUntil = 0; el.querySelector('.ct-say').classList.remove('show'); }
         });
-        // hai bạn đi tới gặp nhau: cùng chào "Hi!" rồi mỗi bạn quay đi một hướng
+        // hai bạn đi tới gặp nhau: chào "Hi!", ôm nhau một cái, rồi mỗi bạn quay đi một hướng
         const a = walkers[0], b = walkers[1];
         const d = b.x - a.x;
         if (Math.abs(d) < 84 && now > meoW.meetCool && Math.sign(d) === a.dir && Math.sign(-d) === b.dir) {
-          meoW.meetCool = now + 8000;
-          a.pauseUntil = b.pauseUntil = now + 1300;
-          walkerSay(a, 'Hi!'); walkerSay(b, 'Hi!');
-          setTimeout(() => { a.dir *= -1; b.dir *= -1; a.turnLock = b.turnLock = performance.now() + 4000; }, 1300);
+          meoW.meetCool = now + 14000;
+          walkerSay(a, 'Hi!'); walkerSay(b, 'Hi!', 1000);
+          if (hugBlob) {
+            a.pauseUntil = b.pauseUntil = now + 700 + HUG_MS + 300;
+            setTimeout(() => startHug(a, b), 700);
+          } else {
+            a.pauseUntil = b.pauseUntil = now + 1300;
+            setTimeout(() => { a.dir *= -1; b.dir *= -1; a.turnLock = b.turnLock = performance.now() + 4000; }, 1300);
+          }
         }
       }
       meoW.raf = requestAnimationFrame(meoStep);
@@ -4704,15 +4719,64 @@
         ], { duration: 520 + Math.random() * 200, easing: 'ease-out', fill: 'forwards' }).onfinish = () => f.remove();
       }
     }
+    // ===== Ôm nhau =====
+    // tải ảnh ôm nhau 1 lần vào bộ nhớ; mỗi lần ôm tạo link mới để ảnh động chạy lại từ đầu
+    const HUG_MS = 2160 * 2;            // ôm 2 vòng của ảnh động (~4,3 giây)
+    let hugBlob = null, hugUrl = '';
+    function loadHug() {
+      if (hugBlob || !window.fetch) return;
+      fetch('theme/hai-khung-long-om-nhau.webp').then(r => r.ok ? r.blob() : null).then(bl => { if (bl && bl.size) hugBlob = bl; }).catch(() => {});
+    }
+    function heartPuff(x, y) {
+      const host = document.getElementById('cat-bg');
+      const h = document.createElement('span');
+      h.className = 'ct-heart'; h.textContent = Math.random() < 0.7 ? '♥' : '✨';
+      h.style.fontSize = (11 + Math.random() * 8).toFixed(0) + 'px';
+      host.appendChild(h);
+      const dx = (Math.random() - 0.5) * 50, up = 40 + Math.random() * 40;
+      h.animate([{ transform: 'translate(' + x.toFixed(0) + 'px,' + y.toFixed(0) + 'px) scale(.4)', opacity: 0 },
+        { transform: 'translate(' + (x + dx * 0.4).toFixed(0) + 'px,' + (y - up * 0.4).toFixed(0) + 'px) scale(1)', opacity: 1, offset: 0.3 },
+        { transform: 'translate(' + (x + dx).toFixed(0) + 'px,' + (y - up).toFixed(0) + 'px) scale(.8)', opacity: 0 }], { duration: 1400 + Math.random() * 600, easing: 'ease-out', fill: 'forwards' }).onfinish = () => h.remove();
+    }
+    function startHug(a, b) {
+      const hug = document.getElementById('ct-hug'), elA = document.getElementById(a.id), elB = document.getElementById(b.id);
+      if (!hug || !hugBlob || !document.getElementById('chat-stage').classList.contains('cat-on')) return;
+      const mid = (a.x + b.x) / 2;
+      const y = snowSurfaceAt(mid) + 5;
+      if (hugUrl) URL.revokeObjectURL(hugUrl);
+      hugUrl = URL.createObjectURL(hugBlob);
+      hug.querySelector('img').src = hugUrl;
+      // ảnh gốc: bạn xanh lá (walkers[1]) bên trái; nếu đang đứng ngược thì lật ảnh
+      hug.classList.toggle('flip', b.x > a.x);
+      hug.style.transform = 'translate(' + mid.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+      elA.classList.add('away'); elB.classList.add('away');
+      elA.querySelector('.ct-say').classList.remove('show'); elB.querySelector('.ct-say').classList.remove('show');
+      hug.classList.add('show');
+      const hearts = setInterval(() => heartPuff(mid + (Math.random() - 0.5) * 40, y - 66), 260);
+      setTimeout(() => {
+        clearInterval(hearts);
+        hug.classList.remove('show');
+        // tách ra, mỗi bạn đi về một phía
+        const left = a.x < b.x ? a : b, right = left === a ? b : a;
+        left.x = mid - 40; right.x = mid + 40; left.dir = -1; right.dir = 1;
+        left.turnLock = right.turnLock = performance.now() + 4000;
+        elA.classList.remove('away'); elB.classList.remove('away');
+        walkerSay(a, '♥', 1500); walkerSay(b, '♥', 1500);
+      }, HUG_MS);
+    }
+
     function startMeo() {
       const host = document.getElementById('cat-bg'), W = host.clientWidth || 300;
       walkers[0].x = Math.max(50, W * 0.25); walkers[0].dir = 1;
       walkers[1].x = Math.min(W - 50, W * 0.72); walkers[1].dir = -1;
       walkers.forEach(w => { w.turnLock = performance.now() + 4000; w.sayNext = performance.now() + 2500 + Math.random() * 4000; });
       meoW.last = 0;
+      loadHug();
       if (!meoW.raf) meoW.raf = requestAnimationFrame(meoStep);
     }
     function stopMeo() {
+      const hug = document.getElementById('ct-hug'); if (hug) hug.classList.remove('show');
+      walkers.forEach(w => { const el = document.getElementById(w.id); if (el) el.classList.remove('away'); });
       if (meoW.raf) cancelAnimationFrame(meoW.raf);
       meoW.raf = 0;
     }

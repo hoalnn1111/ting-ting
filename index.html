@@ -223,7 +223,7 @@
     #chat-box.has-typing { padding-bottom: 52px; }
     @media (prefers-reduced-motion: reduce) { .typing-bubble i { animation: none; opacity: 0.8; } }
     /* ===== Chủ đề "Quà rơi trên tuyết": đêm tuyết, quà bánh kẹo rơi xuống, lún tuyết ===== */
-    #chat-box.bg-cat { background: transparent; padding-bottom: 64px; }
+    #chat-box.bg-cat { background: transparent; padding-bottom: 40px; }
     #cat-bg {
       position: absolute; inset: 0; overflow: hidden; display: none; pointer-events: none;
       background:
@@ -274,12 +274,23 @@
         linear-gradient(90deg, transparent 42%, var(--c) 42% 58%, transparent 58%); border-radius: 50%; }
     /* mèo vẫy tay ngồi trên tuyết (ảnh WebP động) */
     /* mèo đi qua lại trên tuyết (ảnh WebP động, hình gốc đi sang phải) */
-    /* khủng long đi qua lại trên tuyết (ảnh WebP động, hình gốc hướng sang trái) */
-    #ct-meo { position: absolute; left: 0; top: 0; width: 88px; height: 100px; margin: -100px 0 0 -44px; z-index: 3;
+    /* 2 khủng long đi qua lại trên tuyết (ảnh WebP động, hình gốc hướng sang trái) */
+    .ct-walker { position: absolute; left: 0; top: 0; width: 72px; height: 82px; margin: -82px 0 0 -36px; z-index: 3;
       pointer-events: none; will-change: transform; }
-    #ct-meo img { width: 100%; height: 100%; display: block; user-select: none; transition: transform 0.3s ease;
+    .ct-walker img { width: 100%; height: 100%; display: block; user-select: none; transition: transform 0.3s ease;
       filter: drop-shadow(0 3px 3px rgba(10, 20, 50, 0.35)); }
-    #ct-meo.right img { transform: scaleX(-1); }
+    .ct-walker.right img { transform: scaleX(-1); }
+    /* bong bóng lời chào trên đầu, luôn ở phía mặt đang hướng tới */
+    .ct-say { position: absolute; top: -4px; left: -22px; padding: 3px 8px; border-radius: 12px; background: #fff; color: #7a3fb0;
+      font: 900 12px/1.1 "Arial Rounded MT Bold", "Helvetica Neue", Arial, sans-serif; white-space: nowrap; border: 2px solid #9b6ad1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); opacity: 0; transform: scale(.3); transform-origin: 90% 100%;
+      transition: opacity .2s ease, transform .25s cubic-bezier(.2, 1.6, .4, 1); }
+    .ct-say::after { content: ""; position: absolute; right: 6px; bottom: -7px; border: 5px solid transparent; border-top-color: #9b6ad1; border-bottom: 0; }
+    .ct-walker.right .ct-say { left: auto; right: -22px; transform-origin: 10% 100%; }
+    .ct-walker.right .ct-say::after { right: auto; left: 6px; }
+    .ct-say.show { opacity: 1; transform: scale(1); }
+    #ct-kl2 .ct-say { top: -24px; } /* so le với bạn kia để 2 bong bóng không chồng lên nhau */
+    #ct-meo .ct-say { left: -8px; } #ct-meo.right .ct-say { left: auto; right: -8px; }
     /* khủng long con đi tới đi lui trên tuyết (hiện không dùng) */
     #ct-dino { position: absolute; left: 0; top: 0; width: 66px; height: 58px; margin: -54px 0 0 -33px; z-index: 4; pointer-events: none; will-change: transform; }
     #ct-dino .dn-flip { width: 100%; height: 100%; transition: transform 0.25s ease; }
@@ -2101,7 +2112,8 @@
           <radialGradient id="cb-purple" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e4c2ff"/><stop offset=".55" stop-color="#9147d6"/><stop offset="1" stop-color="#4a1880"/></radialGradient>
           <radialGradient id="cb-silver" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#c5d0e0"/><stop offset="1" stop-color="#6d7d96"/></radialGradient>
         </defs></svg>
-      <div id="ct-meo"><img src="theme/khung-long-di.webp" alt="" draggable="false" onerror="this.parentNode.style.display='none'; console.warn('Chưa có file theme/khung-long-di.webp trên GitHub')" /></div>
+      <div id="ct-meo" class="ct-walker"><img src="theme/khung-long-di.webp" alt="" draggable="false" onerror="this.parentNode.style.display='none'; console.warn('Chưa có file theme/khung-long-di.webp trên GitHub')" /><span class="ct-say"></span></div>
+      <div id="ct-kl2" class="ct-walker"><img src="theme/khung-long-hi.webp" alt="" draggable="false" onerror="this.parentNode.style.display='none'; console.warn('Chưa có file theme/khung-long-hi.webp trên GitHub')" /><span class="ct-say"></span></div>
       <div id="ct-snow"><svg viewBox="0 0 400 64" preserveAspectRatio="none">
           <defs><linearGradient id="ct-snowg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8ff"/><stop offset=".45" stop-color="#dfe8f8"/><stop offset="1" stop-color="#aebfe0"/></linearGradient></defs>
           <path id="ct-snow-back" d="M0 22 L400 22 L400 64 L0 64 Z" fill="#9fb3d8" opacity=".5"/>
@@ -3958,8 +3970,8 @@
       }
     }
     // mặt tuyết: y (px tính từ đỉnh lớp tuyết cao 64px) theo vị trí u = 0..1 trên bề ngang
-    function snowY(u) { return 27 + 4.5 * Math.sin(u * 7.2 + 0.6) + 2.5 * Math.sin(u * 17 + 1.7); }
-    function snowBackY(u) { return 21 + 4 * Math.sin(u * 5.1 + 2.2) + 2 * Math.sin(u * 13 + 0.3); }
+    function snowY(u) { return 42 + 3 * Math.sin(u * 7.2 + 0.6) + 1.6 * Math.sin(u * 17 + 1.7); }
+    function snowBackY(u) { return 37 + 3 * Math.sin(u * 5.1 + 2.2) + 1.5 * Math.sin(u * 13 + 0.3); }
     function buildSnowSurface() {
       const pts = f => { let d = ''; for (let i = 0; i <= 80; i++) { const u = i / 80; d += (i ? ' L' : 'M') + (u * 400).toFixed(1) + ' ' + f(u).toFixed(1); } return d; };
       const main = pts(snowY);
@@ -4624,30 +4636,54 @@
       document.querySelectorAll('.ct-flake2').forEach(f => f.remove());
     }
 
-    // ===== Mèo đi qua lại trên tuyết =====
-    const meoW = { x: 120, dir: 1, speed: 26, raf: 0, last: 0, puffAt: 0, turnLock: 0 };
+    // ===== 2 khủng long đi qua lại trên tuyết, gặp nhau thì chào =====
+    const SAYS = ['Hi!', 'Chào!', 'Yay!', 'Hihi', 'Ơ kìa!', 'Noel vui!', '♥'];
+    const walkers = [
+      { id: 'ct-meo', x: 120, dir: 1, speed: 24, puffAt: 0, turnLock: 0, sayUntil: 0, sayNext: 0 },
+      { id: 'ct-kl2', x: 260, dir: -1, speed: 30, puffAt: 0, turnLock: 0, sayUntil: 0, sayNext: 0 }
+    ];
+    const meoW = { raf: 0, last: 0, meetCool: 0 };
+    function walkerSay(w, text, ms) {
+      const el = document.getElementById(w.id); if (!el) return;
+      const b = el.querySelector('.ct-say'); b.textContent = text; b.classList.add('show');
+      w.sayUntil = performance.now() + (ms || 2200);
+    }
     function meoStep(now) {
-      const host = document.getElementById('cat-bg'), el = document.getElementById('ct-meo');
-      if (!host || !el || !document.getElementById('chat-stage').classList.contains('cat-on')) { meoW.raf = 0; return; }
+      const host = document.getElementById('cat-bg');
+      if (!host || !document.getElementById('chat-stage').classList.contains('cat-on')) { meoW.raf = 0; return; }
       const dt = Math.min(0.05, (now - (meoW.last || now)) / 1000); meoW.last = now;
       const W = host.clientWidth;
       if (!document.hidden && W) {
-        meoW.x += meoW.dir * meoW.speed * dt;
-        if (meoW.x > W - 48) { meoW.x = W - 48; meoW.dir = -1; meoW.turnLock = now + 4000; }
-        if (meoW.x < 48) { meoW.x = 48; meoW.dir = 1; meoW.turnLock = now + 4000; }
-        // thỉnh thoảng đổi ý quay đầu giữa chừng
-        if (now > meoW.turnLock && Math.random() < dt * 0.06) { meoW.dir *= -1; meoW.turnLock = now + 5000; }
-        // mèo nằm sau lớp tuyết: lấy mặt tuyết dưới chân trước và chân sau, nghiêng theo dốc, 4 chân lún ~6px
-        const yF = snowSurfaceAt(meoW.x + 18), yB = snowSurfaceAt(meoW.x - 18);
-        const y = (yF + yB) / 2 + 6;
-        const tilt = Math.atan2(yF - yB, 36) * 180 / Math.PI * 0.6;
-        el.style.transform = 'translate(' + meoW.x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + tilt.toFixed(2) + 'deg)';
-        el.classList.toggle('right', meoW.dir > 0);
-        // bụi tuyết lấm tấm sau chân
-        if (now > meoW.puffAt) {
-          meoW.puffAt = now + 480 + Math.random() * 260;
-          const fx = meoW.x - meoW.dir * (8 + Math.random() * 16);
-          kickPuff(fx, snowSurfaceAt(fx) + 2, -meoW.dir);
+        walkers.forEach(w => {
+          const el = document.getElementById(w.id);
+          if (!el || el.style.display === 'none') return;
+          if (!(w.pauseUntil > now)) w.x += w.dir * w.speed * dt; // đứng lại khi đang chào nhau
+          if (w.x > W - 40) { w.x = W - 40; w.dir = -1; w.turnLock = now + 4000; }
+          if (w.x < 40) { w.x = 40; w.dir = 1; w.turnLock = now + 4000; }
+          if (now > w.turnLock && Math.random() < dt * 0.05) { w.dir *= -1; w.turnLock = now + 5000; }
+          // chân lún vào tuyết, nghiêng nhẹ theo dốc
+          const yF = snowSurfaceAt(w.x + 16), yB = snowSurfaceAt(w.x - 16);
+          const y = (yF + yB) / 2 + 5;
+          const tilt = Math.atan2(yF - yB, 32) * 180 / Math.PI * 0.6;
+          el.style.transform = 'translate(' + w.x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + tilt.toFixed(2) + 'deg)';
+          el.classList.toggle('right', w.dir > 0);
+          if (now > w.puffAt) {
+            w.puffAt = now + 480 + Math.random() * 260;
+            const fx = w.x - w.dir * (8 + Math.random() * 14);
+            kickPuff(fx, snowSurfaceAt(fx) + 2, -w.dir);
+          }
+          // thỉnh thoảng tự nói một câu
+          if (now > w.sayNext) { w.sayNext = now + 9000 + Math.random() * 9000; if (Math.random() < 0.6) walkerSay(w, SAYS[Math.floor(Math.random() * SAYS.length)]); }
+          if (w.sayUntil && now > w.sayUntil) { w.sayUntil = 0; el.querySelector('.ct-say').classList.remove('show'); }
+        });
+        // hai bạn đi tới gặp nhau: cùng chào "Hi!" rồi mỗi bạn quay đi một hướng
+        const a = walkers[0], b = walkers[1];
+        const d = b.x - a.x;
+        if (Math.abs(d) < 84 && now > meoW.meetCool && Math.sign(d) === a.dir && Math.sign(-d) === b.dir) {
+          meoW.meetCool = now + 8000;
+          a.pauseUntil = b.pauseUntil = now + 1300;
+          walkerSay(a, 'Hi!'); walkerSay(b, 'Hi!');
+          setTimeout(() => { a.dir *= -1; b.dir *= -1; a.turnLock = b.turnLock = performance.now() + 4000; }, 1300);
         }
       }
       meoW.raf = requestAnimationFrame(meoStep);
@@ -4669,9 +4705,11 @@
       }
     }
     function startMeo() {
-      const host = document.getElementById('cat-bg');
-      meoW.x = Math.max(60, (host.clientWidth || 300) * (0.25 + Math.random() * 0.5));
-      meoW.dir = Math.random() < 0.5 ? 1 : -1; meoW.last = 0; meoW.turnLock = performance.now() + 4000;
+      const host = document.getElementById('cat-bg'), W = host.clientWidth || 300;
+      walkers[0].x = Math.max(50, W * 0.25); walkers[0].dir = 1;
+      walkers[1].x = Math.min(W - 50, W * 0.72); walkers[1].dir = -1;
+      walkers.forEach(w => { w.turnLock = performance.now() + 4000; w.sayNext = performance.now() + 2500 + Math.random() * 4000; });
+      meoW.last = 0;
       if (!meoW.raf) meoW.raf = requestAnimationFrame(meoStep);
     }
     function stopMeo() {
